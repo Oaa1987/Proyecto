@@ -11,9 +11,9 @@ class ApiarioController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return Apiario::orderBy('nombre')->get();
+        return $request->user()->apiarios()->orderBy('nombre')->get();
     }
 
     /**
@@ -27,8 +27,11 @@ class ApiarioController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Apiario $apiario)
+    public function show(Request $request, Apiario $apiario)
     {
+        // Un apicultor no puede ver apiarios de otro: respondemos como si no existiera
+        abort_if($apiario->user()->isNot($request->user()), 404);
+
         return $apiario;
     }
 
