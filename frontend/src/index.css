@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+/* Colores propios de Nectara: se usan como bg-miel-500, text-miel-700, etc. */
+@theme {
+  --color-miel-50: #fffbeb;
+  --color-miel-100: #fef3c7;
+  --color-miel-200: #fde68a;
+  --color-miel-300: #fcd34d;
+  --color-miel-400: #fbbf24;
+  --color-miel-500: #f59e0b;
+  --color-miel-600: #d97706;
+  --color-miel-700: #b45309;
+  --color-miel-800: #92400e;
+  --color-miel-900: #78350f;
+}
