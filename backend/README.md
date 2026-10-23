@@ -17,7 +17,7 @@ Proyecto desarrollado con Laravel 12.
 
    ```bash
    git clone <url-del-repositorio> Nectara_app
-   cd Nectara_app
+   cd Nectara_app/backend
    composer install
    npm install
    ```
