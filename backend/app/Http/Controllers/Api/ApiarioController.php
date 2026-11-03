@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Apiario;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ApiarioController extends Controller
 {
@@ -13,7 +14,8 @@ class ApiarioController extends Controller
      */
     public function index(Request $request)
     {
-        return $request->user()->apiarios()->orderBy('nombre')->get();
+        // withCount añade colmenas_count, contado en SQL sin cargar las colmenas (RF-09)
+        return $request->user()->apiarios()->withCount('colmenas')->orderBy('nombre')->get();
     }
 
     /**
@@ -21,7 +23,24 @@ class ApiarioController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $datos = $request->validate([
+            'nombre' => [
+                'required', 'string', 'max:100',
+                // Único, pero solo entre los apiarios del mismo usuario (RF-08)
+                Rule::unique('apiarios')->where('user_id', $request->user()->id),
+            ],
+            'ubicacion' => ['nullable', 'string', 'max:255'],
+            'latitud' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitud' => ['nullable', 'numeric', 'between:-180,180'],
+            'descripcion' => ['nullable', 'string', 'max:2000'],
+        ], [
+            'nombre.unique' => 'Ya tienes un apiario con ese nombre.',
+        ]);
+
+        // La relación pone el user_id: así nadie puede crear apiarios a nombre de otro
+        $apiario = $request->user()->apiarios()->create($datos);
+
+        return response()->json($apiario, 201);
     }
 
     /**
@@ -32,7 +51,7 @@ class ApiarioController extends Controller
         // Un apicultor no puede ver apiarios de otro: respondemos como si no existiera
         abort_if($apiario->user()->isNot($request->user()), 404);
 
-        return $apiario;
+        return $apiario->load(['colmenas' => fn ($consulta) => $consulta->orderBy('codigo')]);
     }
 
     /**

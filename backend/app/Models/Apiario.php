@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Apiario extends Model
 {
@@ -39,5 +40,13 @@ class Apiario extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Colmenas del apiario.
+     */
+    public function colmenas(): HasMany
+    {
+        return $this->hasMany(Colmena::class);
     }
 }
