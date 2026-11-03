@@ -1,0 +1,48 @@
+import { useEffect, useState } from 'react'
+import { CheckCircle, Home, Hexagon } from 'lucide-react'
+import api from '../api/client'
+import { useAuth } from '../context/useAuth'
+import TarjetaResumen from '../components/TarjetaResumen'
+
+// El primer return que se cumple corta la función: nunca salen dos saludos juntos
+function saludo() {
+  const hora = new Date().getHours()
+  if (hora >= 7 && hora < 12) return 'Buenos días'
+  if (hora >= 12 && hora < 20) return 'Buenas tardes'
+  return 'Buenas noches' // de 20:00 a 6:59
+}
+
+// Página de inicio con sesión iniciada (RF-29)
+export default function Panel() {
+  const { user } = useAuth()
+  const nombre = user.name.split(' ')[0] // solo el nombre de pila, como en el prototipo
+  const [resumen, setResumen] = useState(null) // null = aún no ha llegado
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    document.title = 'Panel · Nectara'
+    api
+      .get('/resumen')
+      .then(({ data }) => setResumen(data))
+      .catch(() => setError('No se pudo cargar el resumen.'))
+  }, [])
+
+  return (
+    <>
+      <h1 className="text-[28px]">{saludo()}, {nombre}</h1>
+      <p className="mt-2 text-gris">Aquí tienes un pequeño resumen de tu cuenta.</p>
+
+      {error && <p className="mt-4 text-rojo">{error}</p>}
+
+      {/* Solo pintamos las tarjetas cuando ya hay datos: antes resumen es null y resumen.apiarios fallaría */}
+      {resumen && (
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          {/* icono={Home} sin < />: pasamos el componente y TarjetaResumen decide cómo pintarlo */}
+          <TarjetaResumen icono={Home} valor={resumen.apiarios} texto="Apiarios" />
+          <TarjetaResumen icono={Hexagon} valor={resumen.colmenas} texto="Colmenas" />
+          <TarjetaResumen icono={CheckCircle} valor={resumen.activas} texto="Colmenas activas" />
+        </div>
+      )}
+    </>
+  )
+}
