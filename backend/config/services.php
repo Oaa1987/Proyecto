@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    // IA del asistente. La clave solo vive en el .env del backend, nunca en el frontend
+    'openrouter' => [
+        'key' => env('OPENROUTER_API_KEY'),
+        // Si no se indica modelo, openrouter/free elige uno gratuito que esté disponible
+        'model' => env('OPENROUTER_MODEL', 'openrouter/free'),
+        'url' => 'https://openrouter.ai/api/v1/chat/completions',
+    ],
+
 ];

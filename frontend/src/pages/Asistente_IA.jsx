@@ -1,0 +1,163 @@
+import { useEffect, useRef, useState } from 'react'
+import { CornerDownLeft, LoaderCircle, Mic, MicOff } from 'lucide-react'
+import api from '../api/client'
+import { mensajeDeError } from '../api/errores'
+
+// Dictado por voz del propio navegador (Web Speech API). Chrome y Edge lo tienen; Firefox no,
+// y en ese caso no se muestra el botón del micrófono
+const Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognition
+
+// Preguntas de apicultura al asistente (RF-30). La pregunta va a nuestra API, que es quien llama
+// a la IA: la clave del servicio nunca llega al navegador
+export default function AsistenteIA() {
+  const [pregunta, setPregunta] = useState('')
+  const [respuesta, setRespuesta] = useState('')
+  const [cargando, setCargando] = useState(false)
+  const [error, setError] = useState('')
+  const [escuchando, setEscuchando] = useState(false)
+  const reconocimiento = useRef(null)
+
+  useEffect(() => {
+    document.title = 'Asistente IA · Nectara'
+    // Al salir de la página, apaga el micrófono si se había quedado escuchando
+    return () => reconocimiento.current?.abort()
+  }, [])
+
+  function dictar() {
+    if (escuchando) {
+      reconocimiento.current.stop()
+      return
+    }
+
+    const rec = new Reconocimiento()
+    rec.lang = 'es-ES'
+    // Lo dictado se añade a lo que ya hubiera escrito
+    rec.onresult = (e) => {
+      const texto = e.results[0][0].transcript
+      setPregunta((anterior) => (anterior ? `${anterior} ${texto}` : texto))
+    }
+    rec.onerror = (e) => {
+      if (e.error === 'not-allowed') {
+        setError('Permite el uso del micrófono en el navegador para dictar la pregunta.')
+      }
+    }
+    rec.onend = () => setEscuchando(false)
+
+    reconocimiento.current = rec
+    rec.start()
+    setEscuchando(true)
+  }
+
+  // Enter envía la pregunta; Mayúsculas + Enter hace un salto de línea
+  function handleKeyDown(e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault()
+      e.currentTarget.form.requestSubmit()
+    }
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    if (cargando || !pregunta.trim()) return
+    setCargando(true)
+    setError('')
+    setRespuesta('')
+
+    try {
+      // La IA puede tardar más que los 10 s generales de client.js: a esta petición le damos 60 s
+      const { data } = await api.post('/asistente', { pregunta }, { timeout: 60000 })
+      setRespuesta(data.respuesta)
+    } catch (err) {
+      setError(mensajeDeError(err))
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  return (
+    <>
+      <h1 className="mb-2 text-[28px]">Asistente IA</h1>
+      {/* Reglamento europeo de IA (art. 50): hay que avisar de que se habla con una IA */}
+      <p className="mb-4 text-gris">
+        Pídele información sobre tus datos o también puedes hacer consultas generales sobre apicultura. Las respuestas las genera una inteligencia artificial y son
+        orientativas.
+      </p>
+
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <div>
+          <label htmlFor="pregunta" className="block text-sm font-bold text-gris">
+            Tu pregunta:
+          </label>
+          {/* relative: el botón de enviar se coloca dentro del textarea, en la esquina inferior derecha */}
+          <div className="relative mt-1">
+            <textarea
+              id="pregunta"
+              value={pregunta}
+              onChange={(e) => setPregunta(e.target.value)}
+              onKeyDown={handleKeyDown}
+              required
+              maxLength={1000}
+              rows={4}
+              placeholder="Por ejemplo: ¿Cuántas colmenas tengo vivas?  ¿cuándo conviene tratar contra la varroa?"
+              className="block w-full rounded-lg border border-borde-control bg-white p-3 pr-16 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-miel"
+            />
+            <button
+              type="submit"
+              disabled={cargando || !pregunta.trim()}
+              aria-label={cargando ? 'Enviando la pregunta' : 'Enviar pregunta'}
+              title="Enviar (Enter)"
+              className="absolute right-2 bottom-2 flex size-11 items-center justify-center rounded-lg bg-miel text-pizarra hover:brightness-95 disabled:opacity-60"
+            >
+              {cargando ? (
+                <LoaderCircle size={22} className="animate-spin" aria-hidden="true" />
+              ) : (
+                <CornerDownLeft size={22} aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* role="alert" hace que el lector de pantalla lea el error en cuanto aparece */}
+        <p
+          role="alert"
+          className={error ? 'rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'}
+        >
+          {error}
+        </p>
+
+        {Reconocimiento && (
+          <div className="flex items-center gap-3">
+            {/* aria-pressed: el lector de pantalla anuncia si el micrófono está activo */}
+            <button
+              type="button"
+              onClick={dictar}
+              disabled={cargando}
+              aria-pressed={escuchando}
+              aria-label={escuchando ? 'Dejar de dictar' : 'Dictar la pregunta por voz'}
+              title={escuchando ? 'Dejar de dictar' : 'Dictar por voz'}
+              className={`flex size-14 items-center justify-center rounded-full hover:brightness-95 disabled:opacity-60 ${
+                escuchando ? 'animate-pulse bg-rojo text-white' : 'bg-miel text-pizarra'
+              }`}
+            >
+              {escuchando ? <MicOff size={26} aria-hidden="true" /> : <Mic size={26} aria-hidden="true" />}
+            </button>
+            <span className="text-sm text-gris" aria-live="polite">
+              {escuchando ? 'Escuchando...' : 'Pulsa para preguntar con la voz'}
+            </span>
+          </div>
+        )}
+      </form>
+
+      {/* aria-live: el lector de pantalla lee la respuesta cuando llega */}
+      <div aria-live="polite" className="mt-6">
+        {respuesta && (
+          <div className="rounded-xl bg-white p-4 shadow-sm">
+            <p className="mb-2 text-sm font-bold text-gris">Respuesta generada por IA</p>
+            {/* whitespace-pre-line respeta los saltos de línea de la respuesta */}
+            <p className="whitespace-pre-line">{respuesta}</p>
+          </div>
+        )}
+      </div>
+    </>
+  )
+}
