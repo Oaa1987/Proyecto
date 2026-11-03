@@ -25,3 +25,9 @@ Thumbs.db
 
 /.postman
 /postman
+
+# Herramientas locales del asistente (no forman parte del proyecto)
+/.claude
+/.mcp.json
+/AGENTS.md
+/boost.json
