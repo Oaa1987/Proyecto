@@ -1,8 +1,19 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import EstructuraApp from './components/EstructuraApp'
 import RutaPrivada from './components/RutaPrivada'
 import { AuthProvider } from './context/AuthProvider'
 import Apiarios from './pages/Apiarios'
+import AvisoLegal from './pages/AvisoLegal'
+import Cookies from './pages/Cookies'
+import FichaApiario from './pages/FichaApiario'
+import FichaColmena from './pages/FichaColmena'
 import Login from './pages/Login'
+import NuevoApiario from './pages/NuevoApiario'
+import Panel from './pages/Panel'
+import AsistenteIA from './pages/Asistente_IA'
+import Perfil from './pages/Perfil'
+import Privacidad from './pages/Privacidad'
+import Registro from './pages/Registro'
 
 function App() {
   return (
@@ -10,15 +21,32 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/registro" element={<Registro />} />
+
+          {/* Páginas legales: públicas, con o sin sesión */}
+          <Route path="/aviso-legal" element={<AvisoLegal />} />
+          <Route path="/privacidad" element={<Privacidad />} />
+          <Route path="/cookies" element={<Cookies />} />
+
+          {/* Rutas con sesión: comparten cabecera y menú (EstructuraApp), y cada página
+              se pinta en su <Outlet /> */}
           <Route
-            path="/apiarios"
             element={
               <RutaPrivada>
-                <Apiarios />
+                <EstructuraApp />
               </RutaPrivada>
             }
-          />
-          <Route path="*" element={<Navigate to="/apiarios" replace />} />
+          >
+            <Route path="/" element={<Panel />} />
+            <Route path="/apiarios" element={<Apiarios />} />
+            <Route path="/apiarios/nuevo" element={<NuevoApiario />} />
+            <Route path="/apiarios/:id" element={<FichaApiario />} />
+            <Route path="/colmenas/:id" element={<FichaColmena />} />
+            <Route path="/asistente-ia" element={<AsistenteIA />} />
+            <Route path="/perfil" element={<Perfil />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

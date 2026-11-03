@@ -1,7 +1,12 @@
 <?php
 
 use App\Http\Controllers\Api\ApiarioController;
+use App\Http\Controllers\Api\AsistenteController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ColmenaController;
+use App\Http\Controllers\Api\ResumenController;
+use App\Http\Controllers\Api\RevisionController;
+use App\Http\Controllers\Api\TratamientoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -16,7 +21,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
+    Route::get('/resumen', ResumenController::class);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/apiarios/{apiario}/colmenas', [ColmenaController::class, 'store']);
+    Route::get('/colmenas/{colmena}', [ColmenaController::class, 'show']);
+    Route::post('/colmenas/{colmena}/revisiones', [RevisionController::class, 'store']);
+    Route::post('/colmenas/{colmena}/tratamientos', [TratamientoController::class, 'store']);
+    // Cada pregunta a la IA cuesta dinero: máximo 10 por minuto y usuario
+    Route::post('/asistente', AsistenteController::class)->middleware('throttle:10,1');
 
-    Route::apiResource('apiarios', ApiarioController::class)->only(['index', 'show']);
+    Route::apiResource('apiarios', ApiarioController::class)->only(['index', 'show', 'store']);
 });

@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Colmena;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class TratamientoController extends Controller
+{
+    /**
+     * Registra un tratamiento sanitario de una colmena (FU-09).
+     */
+    public function store(Request $request, Colmena $colmena)
+    {
+        // Igual que en las revisiones: si la colmena es de otro apicultor, como si no existiera
+        abort_if($colmena->apiario->user()->isNot($request->user()), 404);
+
+        $datos = $request->validate([
+            'producto' => ['required', 'string', 'max:100'],
+            'materia_activa' => ['nullable', 'string', 'max:100'],
+            // Los mismos valores que el enum de la migración
+            'motivo' => ['sometimes', Rule::in(['varroa', 'nosemosis', 'loque', 'otro'])],
+            'dosis' => ['nullable', 'string', 'max:50'],
+            'fecha_inicio' => ['required', 'date', 'before_or_equal:today'],
+            // Sin fecha de fin = tratamiento en curso; si la hay, no puede ser anterior al inicio
+            'fecha_fin' => ['nullable', 'date', 'after_or_equal:fecha_inicio'],
+            'observaciones' => ['nullable', 'string', 'max:2000'],
+        ], [
+            'fecha_inicio.before_or_equal' => 'La fecha de inicio no puede ser posterior a hoy.',
+            'fecha_fin.after_or_equal' => 'La fecha de fin no puede ser anterior a la de inicio.',
+        ]);
+
+        // La relación pone el colmena_id
+        $tratamiento = $colmena->tratamientos()->create($datos);
+
+        // refresh() relee la fila para incluir el valor por defecto de motivo
+        return response()->json($tratamiento->refresh(), 201);
+    }
+}
