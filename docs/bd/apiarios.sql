@@ -10,7 +10,7 @@ CREATE DATABASE apiarios CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE apiarios;
 
 -- ---------------------------------------------------------------------
--- USERS (misma estructura que la migración por defecto de Laravel)
+-- USERS (migración por defecto de Laravel + columna `rol`)
 -- ---------------------------------------------------------------------
 CREATE TABLE users (
     id                BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -19,6 +19,7 @@ CREATE TABLE users (
     email_verified_at TIMESTAMP NULL,
     password          VARCHAR(255) NOT NULL,
     remember_token    VARCHAR(100) NULL,
+    rol               ENUM('apicultor','admin') NOT NULL DEFAULT 'apicultor',
     created_at        TIMESTAMP NULL,
     updated_at        TIMESTAMP NULL
 ) ENGINE=InnoDB;
@@ -154,11 +155,11 @@ CREATE TABLE consultas_ia (
 
 -- =====================================================================
 --  DATOS DE EJEMPLO
---  Usuario de prueba: demo@apiarios.test / password
+--  Usuario de prueba: demo@apiarios.test / 1234
 -- =====================================================================
 INSERT INTO users (name, email, password, created_at, updated_at) VALUES
 ('Usuario Demo', 'demo@apiarios.test',
- '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', NOW(), NOW());
+ '$2y$12$g/HdZeLXLWlto/XUP2xjA.16lvJ0Mub6ctQmavxLrDXtDb5aX/1xm', NOW(), NOW());
 
 INSERT INTO apiarios (user_id, nombre, ubicacion, latitud, longitud, descripcion, created_at, updated_at) VALUES
 (1, 'Apiario do Souto', 'Ribeira Sacra', 42.4300000, -7.5100000, 'Zona de castaños, orientado al sur', NOW(), NOW()),
