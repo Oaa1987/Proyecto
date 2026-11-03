@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nectara · Prototipo</title>
+<meta name="description" content="Prototipo navegable de Nectara, aplicación web para gestionar apiarios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Guía de estilo de Nectara */
+  :root {
+    --pizarra: #2A3737;
+    --miel: #FEB520;
+    --crema: #FCF6E4;
+    --blanco: #FFFFFF;
+    --gris: #5B6B6B;
+    --borde: #D9D3C2;
+    --miel-oscuro: #8A5A00;
+    --verde: #356E32;
+    --borde-control: #857F6F;
+    --rojo: #B3261E;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--crema); color: var(--pizarra); font: 16px/1.5 Nunito, sans-serif; }
+  h1, h2, h3 { font-family: Fredoka, sans-serif; font-weight: 600; margin: 0; }
+  h1 { font-size: 28px; } h2 { font-size: 22px; } h3 { font-size: 18px; }
+  a { color: var(--miel-oscuro); font-weight: 700; }
+  .vista { display: flex; min-height: 100vh; flex-direction: column; }
+  [hidden] { display: none !important; }
+  /* Accesibilidad: foco visible, salto al contenido y movimiento reducido */
+  :focus-visible { outline: 3px solid var(--pizarra); outline-offset: 2px; }
+  .cabecera :focus-visible { outline-color: var(--miel); }
+  .saltar { position: absolute; left: 8px; top: -60px; z-index: 10; background: var(--miel); color: var(--pizarra); padding: 10px 16px; border-radius: 8px; }
+  .saltar:focus { top: 8px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  main { flex: 1; padding: 16px 16px 96px; display: flex; flex-direction: column; gap: 16px; }
+
+  .cabecera { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: var(--pizarra); color: var(--crema); }
+  .cabecera img { height: 32px; }
+  .cabecera span { font-family: Fredoka, sans-serif; font-size: 22px; font-weight: 600; }
+
+  .tarjeta { background: var(--blanco); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(42,55,55,.12); }
+  .boton { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 8px; border: 0; font: 700 16px Nunito, sans-serif; cursor: pointer; text-decoration: none; }
+  .primario { background: var(--miel); color: var(--pizarra); }
+  .secundario { background: var(--blanco); color: var(--pizarra); border: 1.5px solid var(--pizarra); }
+  label { display: block; font-size: 14px; font-weight: 700; color: var(--gris); margin-bottom: 4px; }
+  .campo { width: 100%; min-height: 48px; border: 1px solid var(--borde-control); border-radius: 8px; padding: 10px 12px; font: 16px Nunito, sans-serif; color: var(--pizarra); background: var(--blanco); }
+  .campo:focus { outline: none; border-color: var(--miel); box-shadow: 0 0 0 2px var(--miel); }
+
+  .menu { position: fixed; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--blanco); border-top: 1px solid var(--borde); padding: 8px 0 12px; }
+  .menu a { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 600; color: var(--gris); text-decoration: none; }
+  .menu a.actual { color: var(--pizarra); }
+  .menu a.actual svg { background: var(--miel); border-radius: 12px; }
+  .menu svg { width: 40px; height: 28px; padding: 2px 8px; }
+
+  .estado { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .activa { background: #E3EFE1; color: var(--verde); }
+  .aviso { background: #FFF1CC; color: var(--miel-oscuro); }
+  .alerta { background: #F8E1DF; color: var(--rojo); }
+
+  .cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .cifra { text-align: center; padding: 12px 4px; }
+  .cifra b { display: block; font-family: Fredoka, sans-serif; font-size: 30px; line-height: 1.1; }
+  .cifra small { font-size: 13px; color: var(--gris); font-weight: 600; }
+  .fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .lista { display: flex; flex-direction: column; gap: 8px; }
+  .lista .tarjeta { padding: 12px 16px; }
+  .gris { color: var(--gris); font-size: 14px; }
+  .acciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .acciones .boton { flex-direction: column; gap: 2px; font-size: 14px; min-height: 64px; }
+  .historial .tarjeta { display: grid; grid-template-columns: 48px 1fr; gap: 8px; }
+  .historial time { color: var(--gris); font-weight: 700; font-size: 14px; }
+
+  .col { display: flex; flex-direction: column; gap: 16px; }
+  .acceso > main { display: contents; }
+
+  .acceso { min-height: 100vh; flex-direction: column; }
+  /* Captura de pantallas con un ancho fijo (?v=vista&w=ancho) */
+  .fijo body { width: var(--ancho); overflow: hidden; }
+  .fijo .menu { width: var(--ancho); right: auto; }
+
+  /* Tablet y ordenador: dos columnas */
+  @media (min-width: 768px) {
+    main { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 24px 24px 104px; align-items: start; }
+    .boton { min-height: 52px; }
+    .acceso { flex-direction: row; }
+    .acceso .portada { height: auto; flex: 1.1; background-position: center 40%; }
+    .acceso form { flex: 1; margin-top: 0; border-radius: 0; padding: 48px; justify-content: center; }
+  }
+  /* Tablet en horizontal: menú en barra lateral */
+  @media (min-width: 768px) and (orientation: landscape) {
+    main { padding: 24px 32px 24px 136px; }
+    .menu, .fijo .menu { top: 56px; width: 104px; grid-template-columns: 1fr; grid-auto-rows: 84px; align-content: start; border-top: 0; border-right: 1px solid var(--borde); padding-top: 16px; }
+  }
+  .acceso .portada { height: 300px; background: url(../img/nectara-logo-paisaje.png) center 42% / cover; }
+  .acceso form { flex: 1; background: var(--crema); margin-top: -24px; border-radius: 24px 24px 0 0; padding: 24px 16px; display: flex; flex-direction: column; gap: 14px; }
+  .pie { text-align: center; font-size: 13px; color: var(--gris); padding-top: 8px; }
+  .pie a { color: var(--gris); font-weight: 600; }
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<!-- Inicio de sesión -->
+<div class="vista acceso" id="login">
+  <main>
+  <div class="portada" role="img" aria-label="Logo de Nectara sobre un paisaje con colmena"></div>
+  <form onsubmit="location.hash='panel';return false">
+    <h1>Inicia sesión</h1>
+    <div><label for="email">Email</label><input class="campo" id="email" type="email" autocomplete="email" value="omar@nectara.es"></div>
+    <div><label for="pass">Contraseña</label><input class="campo" id="pass" type="password" autocomplete="current-password" value="contraseña"></div>
+    <button class="boton primario" type="submit">Entrar</button>
+    <p style="margin:0;text-align:center">¿No tienes cuenta? <a href="#">Regístrate</a></p>
+    <p class="pie"><a href="#">Aviso legal</a> · <a href="#">Privacidad</a> · <a href="#">Cookies</a></p>
+  </form>
+  </main>
+</div>
+
+<!-- Panel de control -->
+<div class="vista" id="panel" hidden>
+  <header class="cabecera"><img src="../img/nectara-icono.png" alt="" width="29" height="32"><span>Nectara</span></header>
+  <main hidden>
+    <div class="col">
+    <h1>Hola, Omar</h1>
+    <div class="cifras">
+      <div class="tarjeta cifra"><b>12</b><small>colmenas activas</small></div>
+      <div class="tarjeta cifra"><b>2</b><small>tratamientos en curso</small></div>
+      <div class="tarjeta cifra"><b>3</b><small>por revisar</small></div>
+    </div>
+    <a class="boton secundario" href="#">✦ Preguntar al asistente</a>
+    </div>
+    <div class="col">
+    <h2>Necesitan atención</h2>
+    <div class="lista">
+      <a class="tarjeta fila" href="#colmena" style="text-decoration:none;color:inherit"><span><b>S-03</b> · Apiario do Souto<br><span class="gris">34 días sin revisar</span></span><span class="estado alerta">Revisar</span></a>
+      <div class="tarjeta fila"><span><b>S-05</b> · Apiario do Souto<br><span class="gris">Apivar desde el 01/10</span></span><span class="estado aviso">En curso</span></div>
+      <div class="tarjeta fila"><span><b>C-02</b> · Apiario da Serra<br><span class="gris">Reina no vista en la última inspección</span></span><span class="estado aviso">Vigilar</span></div>
+    </div>
+    </div>
+  </main>
+  <nav class="menu" aria-label="Menú principal">
+    <a class="actual" aria-current="page" href="#panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Panel</a>
+    <a href="#colmena"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7z"/></svg>Apiarios</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>Asistente</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Perfil</a>
+  </nav>
+</div>
+
+<!-- Ficha de colmena -->
+<div class="vista" id="colmena" hidden>
+  <header class="cabecera"><img src="../img/nectara-icono.png" alt="" width="29" height="32"><span>Nectara</span></header>
+  <main hidden>
+    <div class="col">
+    <a href="#panel" style="font-weight:600">← Apiario do Souto</a>
+    <div class="fila"><h1>Colmena S-01</h1><span class="estado activa">Activa</span></div>
+    <div class="tarjeta"><p style="margin:0"><b>Reina 2025 · marcada</b><br><span class="gris">Color amarillo · origen propio</span></p></div>
+    <div class="acciones">
+      <a class="boton primario" href="#">＋<span>Inspección</span></a>
+      <a class="boton secundario" href="#">＋<span>Tratamiento</span></a>
+      <a class="boton secundario" href="#">＋<span>Alimentación</span></a>
+    </div>
+    </div>
+    <div class="col">
+    <h2>Historial</h2>
+    <div class="lista historial">
+      <div class="tarjeta"><time datetime="2026-10-12">12/10</time><span><b>Inspección</b><br><span class="gris">Reina vista · 6 cuadros de cría · varroa baja</span></span></div>
+      <div class="tarjeta"><time datetime="2026-10-01">01/10</time><span><b>Tratamiento</b><br><span class="gris">Apivar (amitraz) · varroa · en curso</span></span></div>
+      <div class="tarjeta"><time datetime="2026-09-20">20/09</time><span><b>Alimentación</b><br><span class="gris">Jarabe 1:1 · 2 l</span></span></div>
+    </div>
+    </div>
+  </main>
+  <nav class="menu" aria-label="Menú principal">
+    <a href="#panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Panel</a>
+    <a class="actual" aria-current="page" href="#colmena"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7z"/></svg>Apiarios</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>Asistente</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Perfil</a>
+  </nav>
+</div>
+
+<script>
+  // Muestra la vista indicada en la URL (#login, #panel, #colmena)
+  function mostrar() {
+    const id = location.hash.slice(1) || new URLSearchParams(location.search).get('v') || 'login';
+    document.querySelectorAll('.vista').forEach(v => {
+      v.hidden = v.id !== id;
+      const m = v.querySelector('main');
+      if (m) { m.hidden = v.hidden; m.id = v.hidden ? '' : 'contenido'; }
+    });
+  }
+  const params = new URLSearchParams(location.search);
+  if (params.has('v')) {
+    document.documentElement.classList.add('fijo');
+    document.documentElement.style.setProperty('--ancho', (params.get('w') || 390) + 'px');
+  }
+  addEventListener('hashchange', mostrar);
+  mostrar();
+</script>
+</body>
+</html>

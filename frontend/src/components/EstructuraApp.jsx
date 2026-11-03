@@ -1,0 +1,84 @@
+import { NavLink, Outlet } from 'react-router-dom'
+import { CircleUser, Hexagon, House, LogOut, Sparkles } from 'lucide-react'
+import { useAuth } from '../context/useAuth'
+import icono from '../assets/nectara-icono.webp'
+
+// Secciones del menú: para añadir una nueva basta con otra línea (y su ruta en App.jsx)
+const secciones = [
+  { ruta: '/', texto: 'Panel', Icono: House },
+  { ruta: '/apiarios', texto: 'Apiarios', Icono: Hexagon },
+  { ruta: '/asistente-ia', texto: 'Asistente', Icono: Sparkles },
+  { ruta: '/perfil', texto: 'Perfil', Icono: CircleUser },
+]
+
+// Estructura de las páginas con sesión iniciada: cabecera, menú y, en <Outlet />, la página
+// de la ruta actual. En móvil el menú va abajo, al alcance del pulgar; desde 768 px, a la izquierda
+export default function EstructuraApp() {
+  const { user, logout } = useAuth()
+
+  return (
+    <div className="min-h-screen">
+      {/* Permite a quien usa teclado saltarse el menú (WCAG 2.4.1) */}
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-30 focus:rounded-lg focus:bg-miel focus:px-4 focus:py-2 focus:font-bold"
+      >
+        Saltar al contenido
+      </a>
+
+      <header className="sticky top-0 z-20 flex h-14 items-center justify-between bg-pizarra px-4 text-crema">
+        <div className="flex items-center gap-3">
+          <img src={icono} alt="" width="29" height="32" />
+          <span className="font-titulo text-[22px] font-semibold">nectara</span>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <span className="hidden sm:inline">{user.name}</span>
+          <button
+            type="button"
+            onClick={logout}
+            className="flex min-h-11 items-center gap-2 rounded-lg px-3 font-semibold hover:bg-white/10"
+          >
+            <LogOut size={20} aria-hidden="true" />
+            Salir
+          </button>
+        </div>
+      </header>
+
+      <div className="md:flex">
+        <nav
+          aria-label="Principal"
+          className="fixed inset-x-0 bottom-0 z-10 border-t border-borde bg-white md:sticky md:top-14 md:h-[calc(100vh-3.5rem)] md:w-24 md:shrink-0 md:border-t-0 md:border-r lg:w-56"
+        >
+          <ul className="grid grid-cols-2 md:flex md:flex-col md:gap-2 md:p-3">
+            {secciones.map(({ ruta, texto, Icono }) => (
+              <li key={ruta}>
+                {/* end solo en "Panel" (/): si no, se marcaría en todas las rutas, que empiezan por /.
+                    Las demás siguen marcadas en sus subpáginas (/apiarios/3 marca "Apiarios") */}
+                <NavLink
+                  to={ruta}
+                  end={ruta === '/'}
+                  className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg text-sm text-gris hover:bg-crema aria-[current=page]:font-bold aria-[current=page]:text-pizarra md:min-h-[52px] lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-base"
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span className={`rounded-full px-3 py-1 ${isActive ? 'bg-miel' : ''}`}>
+                        <Icono size={22} aria-hidden="true" />
+                      </span>
+                      {texto}
+                    </>
+                  )}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* pb-24: en móvil deja sitio para que el menú de abajo no tape el final de la página */}
+        <main id="contenido" tabIndex={-1} className="flex-1 px-4 pt-6 pb-24 outline-none md:p-8">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  )
+}

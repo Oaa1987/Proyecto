@@ -1,15 +1,85 @@
 @import "tailwindcss";
 
-/* Colores propios de Nectara: se usan como bg-miel-500, text-miel-700, etc. */
+/* Guía de estilo de Nectara: se usan como bg-miel, text-pizarra, font-titulo, etc. */
 @theme {
-  --color-miel-50: #fffbeb;
-  --color-miel-100: #fef3c7;
-  --color-miel-200: #fde68a;
-  --color-miel-300: #fcd34d;
-  --color-miel-400: #fbbf24;
-  --color-miel-500: #f59e0b;
-  --color-miel-600: #d97706;
-  --color-miel-700: #b45309;
-  --color-miel-800: #92400e;
-  --color-miel-900: #78350f;
+  --color-pizarra: #2a3737;
+  --color-miel: #feb520;
+  --color-crema: #fcf6e4;
+  --color-gris: #5b6b6b;
+  --color-miel-oscuro: #8a5a00;
+  --color-borde: #d9d3c2;
+  --color-borde-control: #857f6f;
+  --color-verde: #356e32;
+  --color-rojo: #b3261e;
+
+  --font-titulo: "Fredoka", sans-serif;
+  --font-texto: "Nunito", sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-crema text-pizarra font-texto leading-normal;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-titulo font-semibold;
+  }
+
+  /* Foco visible en todos los controles (WCAG 2.4.7) */
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-pizarra;
+  }
+}
+
+/* Texto largo de las páginas legales: títulos, párrafos, listas y tablas */
+@layer components {
+  .texto-legal {
+    @apply max-w-prose;
+  }
+  .texto-legal h2 {
+    @apply mt-8 text-[22px];
+  }
+  .texto-legal h3 {
+    @apply mt-6 text-lg;
+  }
+  .texto-legal p,
+  .texto-legal ul,
+  .texto-legal .tabla {
+    @apply mt-3;
+  }
+  .texto-legal ul {
+    @apply list-disc space-y-1 pl-6;
+  }
+  .texto-legal a {
+    @apply font-bold text-miel-oscuro underline;
+  }
+  .texto-legal .tabla {
+    @apply overflow-x-auto rounded-xl bg-white shadow-sm;
+  }
+  .texto-legal table {
+    @apply w-full border-collapse text-left text-[15px];
+  }
+  .texto-legal th,
+  .texto-legal td {
+    @apply border-b border-borde px-3 py-2 align-top;
+  }
+  .texto-legal th {
+    @apply font-bold;
+  }
+  .texto-legal tr:last-child td {
+    @apply border-b-0;
+  }
+}
+
+/* Respeta a quien pide menos movimiento en su sistema */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
 }
