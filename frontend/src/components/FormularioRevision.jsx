@@ -1,17 +1,9 @@
 import { useState } from 'react'
 import api from '../api/client'
 import { mensajeDeError } from '../api/errores'
-import { nivelesVarroa, temperamentos, estadosGenerales } from '../datos/revisiones'
+import { nivelesVarroa, temperamentos, estadosGenerales, hoy } from '../datos/revisiones'
 import Campo from './Campo'
-
-// Fecha de hoy en formato "2026-11-02" (el que usa <input type="date">).
-// No usamos toISOString() porque da la fecha en UTC: de madrugada podría salir el día anterior
-function hoy() {
-  const d = new Date()
-  const mes = String(d.getMonth() + 1).padStart(2, '0')
-  const dia = String(d.getDate()).padStart(2, '0')
-  return `${d.getFullYear()}-${mes}-${dia}`
-}
+import Desplegable from './Desplegable'
 
 // Es una función y no una constante para que hoy() se calcule cada vez que se vacía el formulario
 function formularioVacio() {
@@ -26,43 +18,6 @@ function formularioVacio() {
     estado_general: 'bueno', // el mismo valor por defecto que en la migración
     observaciones: '',
   }
-}
-
-const claseControl =
-  'mt-1 block w-full min-h-12 rounded-lg border border-borde-control bg-white px-3 text-base text-pizarra ' +
-  'focus:border-miel focus:outline-none focus:ring-2 focus:ring-miel aria-[invalid=true]:border-rojo'
-
-// <select> con su etiqueta y su error. opciones es un objeto { valorBD: 'Texto' } de datos/revisiones.js.
-// Si es opcional, la primera opción es "Sin anotar" (valor '', que llega a la BD como null)
-function Desplegable({ id, etiqueta, opciones, opcional = false, error, ...props }) {
-  return (
-    <div>
-      <label htmlFor={id} className="block text-sm font-bold text-gris">
-        {etiqueta}
-      </label>
-      <select
-        id={id}
-        name={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className={claseControl}
-        {...props}
-      >
-        {opcional && <option value="">Sin anotar</option>}
-        {/* Un objeto no tiene .map(): Object.entries lo convierte en [[valor, texto], ...] */}
-        {Object.entries(opciones).map(([valor, texto]) => (
-          <option key={valor} value={valor}>
-            {texto}
-          </option>
-        ))}
-      </select>
-      {error && (
-        <p id={`${id}-error`} className="mt-1 text-sm font-semibold text-rojo">
-          {error}
-        </p>
-      )}
-    </div>
-  )
 }
 
 // Alta de una revisión desde la ficha de su colmena (FU-08)

@@ -19,6 +19,15 @@ export const estadosGenerales = {
   malo: 'Malo',
 }
 
+// Fecha de hoy en formato "2026-11-02" (el que usa <input type="date">).
+// No usamos toISOString() porque da la fecha en UTC: de madrugada podría salir el día anterior
+export function hoy() {
+  const d = new Date()
+  const mes = String(d.getMonth() + 1).padStart(2, '0')
+  const dia = String(d.getDate()).padStart(2, '0')
+  return `${d.getFullYear()}-${mes}-${dia}`
+}
+
 // "2026-11-02" → "2 nov 2026". Se construye la fecha con año, mes y día para que
 // la zona horaria del navegador no la mueva al día anterior
 export function formatearFecha(fecha) {
