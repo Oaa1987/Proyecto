@@ -1,33 +1,40 @@
 import { useState } from 'react'
 import api from '../api/client'
+import { borrarSesion, guardarSesion, leerSesion } from '../api/sesion'
 import { AuthContext } from './authContext'
 
 // Guarda quién ha iniciado sesión y lo comparte con toda la aplicación
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const guardado = sessionStorage.getItem('user')
-    return guardado ? JSON.parse(guardado) : null
-  })
+  const [user, setUser] = useState(() => leerSesion().user)
 
-  async function login(email, password) {
-    const { data } = await api.post('/login', { email, password })
-    sessionStorage.setItem('token', data.token)
-    sessionStorage.setItem('user', JSON.stringify(data.user))
+  // Tanto el login como el registro devuelven { user, token }
+  function iniciarSesion(data, recordar) {
+    guardarSesion(data, recordar)
     setUser(data.user)
+  }
+
+  async function login(email, password, recordar) {
+    const { data } = await api.post('/login', { email, password, recordar })
+    iniciarSesion(data, recordar)
+  }
+
+  // Tras registrarse, la sesión dura lo que la pestaña; "recuérdame" se elige al iniciar sesión
+  async function registro(datos) {
+    const { data } = await api.post('/register', datos)
+    iniciarSesion(data, false)
   }
 
   async function logout() {
     try {
       await api.post('/logout')
     } finally {
-      sessionStorage.removeItem('token')
-      sessionStorage.removeItem('user')
+      borrarSesion()
       setUser(null)
     }
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, login, registro, logout }}>
       {children}
     </AuthContext.Provider>
   )

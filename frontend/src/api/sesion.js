@@ -1,0 +1,39 @@
+// Dónde vive la sesión (token y usuario) en el navegador:
+// - sessionStorage: se borra al cerrar la pestaña (lo normal)
+// - localStorage: se conserva al cerrar el navegador ("Recuérdame en este dispositivo")
+// Solo se usa uno de los dos a la vez
+
+export function leerSesion() {
+  const almacen = localStorage.getItem('token') ? localStorage : sessionStorage
+  const user = almacen.getItem('user')
+  return {
+    token: almacen.getItem('token'),
+    user: user ? JSON.parse(user) : null,
+  }
+}
+
+export function guardarSesion({ token, user }, recordar) {
+  borrarSesion() // por si quedaba una sesión anterior en el otro almacén
+  const almacen = recordar ? localStorage : sessionStorage
+  almacen.setItem('token', token)
+  almacen.setItem('user', JSON.stringify(user))
+
+  // "Recuérdame" también rellena el email en el próximo inicio de sesión.
+  // No se borra al cerrar sesión: solo al entrar con la casilla desmarcada
+  if (recordar) {
+    localStorage.setItem('email', user.email)
+  } else {
+    localStorage.removeItem('email')
+  }
+}
+
+export function leerEmailRecordado() {
+  return localStorage.getItem('email') ?? ''
+}
+
+export function borrarSesion() {
+  for (const almacen of [sessionStorage, localStorage]) {
+    almacen.removeItem('token')
+    almacen.removeItem('user')
+  }
+}

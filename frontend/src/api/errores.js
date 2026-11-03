@@ -1,0 +1,20 @@
+// Traduce un error de la API a un mensaje para el usuario.
+// Con un 422 (validación de Laravel) devuelve el primer error; los formularios que
+// muestran el error junto a cada campo leen antes err.response.data.errors
+export function mensajeDeError(err) {
+  const { status, data } = err.response ?? {}
+
+  if (status === 422) {
+    return Object.values(data.errors)[0][0]
+  }
+  if (status === 429) {
+    return 'Demasiados intentos. Espera un minuto y vuelve a probar.'
+  }
+  if (status === 503) {
+    return data?.message || 'El servicio no está disponible ahora mismo.'
+  }
+  if (status === 403) {
+    return data?.message || 'Tu cuenta está bloqueada.'
+  }
+  return 'No se pudo conectar con el servidor.'
+}

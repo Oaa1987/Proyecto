@@ -1,19 +1,25 @@
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { mensajeDeError } from '../api/errores'
+import { leerEmailRecordado } from '../api/sesion'
+import Campo from '../components/Campo'
+import PantallaAcceso from '../components/PantallaAcceso'
 import { useAuth } from '../context/useAuth'
 
 export default function Login() {
   const { user, login } = useAuth()
   const navigate = useNavigate()
 
-  const [email, setEmail] = useState('')
+  // Si la última vez se marcó "Recuérdame", el email ya viene escrito y la casilla marcada
+  const [email, setEmail] = useState(leerEmailRecordado)
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
+  const [recordar, setRecordar] = useState(() => leerEmailRecordado() !== '')
 
   // Si ya hay sesión, no tiene sentido mostrar el login
   if (user) {
-    return <Navigate to="/apiarios" replace />
+    return <Navigate to="/" replace />
   }
 
   async function handleSubmit(e) {
@@ -22,69 +28,84 @@ export default function Login() {
     setCargando(true)
 
     try {
-      await login(email, password)
-      navigate('/apiarios')
+      await login(email, password, recordar)
+      navigate('/')
     } catch (err) {
-      if (err.response?.status === 422) {
-        // Errores de validación de Laravel: mostramos el primero
-        const errores = Object.values(err.response.data.errors)
-        setError(errores[0][0])
-      } else {
-        setError('No se pudo conectar con el servidor.')
-      }
+      setError(mensajeDeError(err))
     } finally {
       setCargando(false)
     }
   }
 
+  // El error del login afecta a los dos campos: no se dice cuál falla, por seguridad
+  const marcaError = {
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': error ? 'error-login' : undefined,
+  }
+
   return (
-    <main className="min-h-screen bg-miel-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-lg p-8 max-w-sm w-full">
-        <h1 className="text-3xl font-bold text-miel-700 text-center">🐝 Nectara</h1>
-        <p className="mt-1 mb-6 text-stone-500 text-center">Inicia sesión en tu cuenta</p>
+    <PantallaAcceso>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <h1 className="text-[28px]">Inicia sesión</h1>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-stone-700">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 focus:border-miel-500 focus:outline-none focus:ring-2 focus:ring-miel-200"
-            />
-          </div>
+        <Campo
+          id="email"
+          etiqueta="Email"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          {...marcaError}
+        />
 
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-stone-700">
-              Contraseña
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 focus:border-miel-500 focus:outline-none focus:ring-2 focus:ring-miel-200"
-            />
-          </div>
+        <Campo
+          id="password"
+          etiqueta="Contraseña"
+          type="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          {...marcaError}
+        />
 
-          {error && (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
-          )}
+        {/* Sin marcar por defecto: en un equipo compartido la sesión no debe quedarse abierta */}
+        <div className="flex items-center gap-3">
+          <input
+            id="recordar"
+            type="checkbox"
+            checked={recordar}
+            onChange={(e) => setRecordar(e.target.checked)}
+            className="size-6 shrink-0 accent-pizarra"
+          />
+          <label htmlFor="recordar">Recuérdame en este dispositivo</label>
+        </div>
 
-          <button
-            type="submit"
-            disabled={cargando}
-            className="w-full rounded-lg bg-miel-500 px-4 py-2 font-semibold text-white hover:bg-miel-600 disabled:opacity-50"
-          >
-            {cargando ? 'Entrando...' : 'Entrar'}
-          </button>
-        </form>
-      </div>
-    </main>
+        {/* role="alert" hace que el lector de pantalla lea el error en cuanto aparece */}
+        <p
+          id="error-login"
+          role="alert"
+          className={error ? 'rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'}
+        >
+          {error}
+        </p>
+
+        <button
+          type="submit"
+          disabled={cargando}
+          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+        >
+          {cargando ? 'Entrando…' : 'Entrar'}
+        </button>
+      </form>
+
+      <p className="text-center">
+        ¿No tienes cuenta?{' '}
+        <Link to="/registro" className="font-bold text-miel-oscuro underline">
+          Regístrate
+        </Link>
+      </p>
+    </PantallaAcceso>
   )
 }

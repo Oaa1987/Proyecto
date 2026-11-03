@@ -12,6 +12,7 @@ class AuthController extends Controller
 {
     /**
      * Registra un nuevo usuario y devuelve su token.
+     * Exige aceptar la política de privacidad (RF-01), aunque no se guarda en la tabla.
      */
     public function register(Request $request)
     {
@@ -19,24 +20,31 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'acepta_privacidad' => ['accepted'],
         ]);
 
-        $user = User::create($datos);
+        $user = User::create([
+            'name' => $datos['name'],
+            'email' => $datos['email'],
+            'password' => $datos['password'],
+        ]);
 
         return response()->json([
             'user' => $user,
-            'token' => $user->createToken('nectara')->plainTextToken,
+            'token' => $user->createToken('nectara', ['*'], now()->addHours(8))->plainTextToken,
         ], 201);
     }
 
     /**
      * Comprueba las credenciales y devuelve un token nuevo.
+     * Con "Recuérdame en este dispositivo" el token dura 30 días; sin ella, 8 horas.
      */
     public function login(Request $request)
     {
         $datos = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
+            'recordar' => ['boolean'],
         ]);
 
         $user = User::where('email', $datos['email'])->first();
@@ -47,9 +55,11 @@ class AuthController extends Controller
             ]);
         }
 
+        $caduca = $request->boolean('recordar') ? now()->addDays(30) : now()->addHours(8);
+
         return response()->json([
             'user' => $user,
-            'token' => $user->createToken('nectara')->plainTextToken,
+            'token' => $user->createToken('nectara', ['*'], $caduca)->plainTextToken,
         ]);
     }
 
