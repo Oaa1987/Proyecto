@@ -25,7 +25,7 @@ class TratamientoController extends Controller
             'motivo' => ['sometimes', Rule::in(['varroa', 'nosemosis', 'loque', 'otro'])],
             'dosis' => ['nullable', 'string', 'max:50'],
             'fecha_inicio' => ['required', 'date', 'before_or_equal:today'],
-            // Sin fecha de fin = tratamiento en curso; si la hay, no puede ser anterior al inicio
+            // Sin fecha de fin o con un fin previsto futuro = en curso; no puede ser anterior al inicio
             'fecha_fin' => ['nullable', 'date', 'after_or_equal:fecha_inicio'],
             'observaciones' => ['nullable', 'string', 'max:2000'],
         ], [
@@ -46,7 +46,8 @@ class TratamientoController extends Controller
     public function finalizar(Request $request, Tratamiento $tratamiento)
     {
         abort_if($tratamiento->colmena->apiario->user()->isNot($request->user()), 404);
-        abort_if($tratamiento->fecha_fin !== null, 422, 'Este tratamiento ya está finalizado.');
+        // Un fin previsto futuro sigue "en curso" y se puede adelantar; uno de hoy o pasado ya terminó
+        abort_if($tratamiento->fecha_fin && ! $tratamiento->fecha_fin->isFuture(), 422, 'Este tratamiento ya está finalizado.');
 
         $datos = $request->validate([
             // El inicio no viene en la petición: se compara con el guardado

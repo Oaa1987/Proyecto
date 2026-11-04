@@ -115,7 +115,7 @@ export default function FormularioTratamiento({ colmenaId, onCreado }) {
         name="fecha_fin"
         etiqueta="Fecha de fin"
         type="date"
-        ayuda="Déjala vacía si el tratamiento sigue en curso"
+        ayuda="Opcional. Puede ser el fin previsto; deja fecha vacía si aún no lo sabes"
         min={datos.fecha_inicio} // el navegador no deja elegir un fin anterior al inicio (el backend también lo comprueba)
         value={datos.fecha_fin}
         onChange={cambiar}

@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import api from '../api/client'
 import { estadosColmena, tiposColmena } from '../datos/colmenas'
-import { estadosGenerales, formatearFecha, nivelesVarroa, temperamentos } from '../datos/revisiones'
+import { mensajeDeError } from '../api/errores'
+import { estadosGenerales, formatearFecha, hoy, nivelesVarroa, temperamentos } from '../datos/revisiones'
 import { motivosTratamiento } from '../datos/tratamientos'
 import FormularioRevision from '../components/FormularioRevision'
 import FormularioTratamiento from '../components/FormularioTratamiento'
@@ -43,18 +44,84 @@ function TarjetaRevision({ revision }) {
   )
 }
 
-// Un tratamiento: sin fecha de fin está "en curso" (RF-21)
-function TarjetaTratamiento({ tratamiento }) {
+// Pone fecha de fin a un tratamiento en curso (RF-22). Por defecto hoy, pero se puede elegir otro día
+function FinalizarTratamiento({ tratamiento, onFinalizado }) {
+  const [fechaFin, setFechaFin] = useState(hoy())
+  const [error, setError] = useState('')
+  const [cargando, setCargando] = useState(false)
+
+  async function finalizar(e) {
+    e.preventDefault()
+    setError('')
+    setCargando(true)
+    try {
+      const { data } = await api.patch(`/tratamientos/${tratamiento.id}/finalizar`, { fecha_fin: fechaFin })
+      onFinalizado(data)
+    } catch (err) {
+      // 422: fecha no válida (viene en errors) o ya finalizado (solo en message)
+      setError(
+        err.response?.status === 422
+          ? (err.response.data.errors?.fecha_fin?.[0] ?? err.response.data.message)
+          : mensajeDeError(err),
+      )
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  return (
+    <form onSubmit={finalizar} className="mt-3 flex flex-wrap items-end gap-3">
+      <div>
+        {/* id con el del tratamiento: puede haber varios en curso en la misma ficha */}
+        <label htmlFor={`fecha-fin-${tratamiento.id}`} className="block text-sm font-bold text-gris">
+          Fecha de fin
+        </label>
+        <input
+          id={`fecha-fin-${tratamiento.id}`}
+          type="date"
+          required
+          min={tratamiento.fecha_inicio}
+          max={hoy()}
+          value={fechaFin}
+          onChange={(e) => setFechaFin(e.target.value)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `fecha-fin-${tratamiento.id}-error` : undefined}
+          className="mt-1 block min-h-12 rounded-lg border border-borde-control bg-white px-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-miel aria-[invalid=true]:border-rojo"
+        />
+      </div>
+      <button
+        type="submit"
+        disabled={cargando}
+        className="min-h-12 rounded-lg border-2 border-pizarra px-4 font-bold text-pizarra hover:bg-crema disabled:opacity-60"
+      >
+        {cargando ? 'Guardando…' : 'Finalizar'}
+      </button>
+      {error && (
+        <p id={`fecha-fin-${tratamiento.id}-error`} role="alert" className="w-full text-sm font-semibold text-rojo">
+          {error}
+        </p>
+      )}
+    </form>
+  )
+}
+
+// Un tratamiento está "en curso" (RF-21) si no tiene fin o si su fin previsto aún no ha llegado.
+// Las fechas "2026-11-05" se comparan bien como texto
+function TarjetaTratamiento({ tratamiento, onFinalizado }) {
+  const { fecha_inicio, fecha_fin } = tratamiento
+  const enCurso = !fecha_fin || fecha_fin > hoy()
+
+  // Cada texto se calcula solo en su caso: formatearFecha(null) rompería la página
+  let periodo = `En curso desde el ${formatearFecha(fecha_inicio)}`
+  if (fecha_fin && enCurso) periodo += `, fin previsto el ${formatearFecha(fecha_fin)}`
+  else if (fecha_fin) periodo = `Del ${formatearFecha(fecha_inicio)} al ${formatearFecha(fecha_fin)}`
+
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm">
       <p className="font-bold">
         {tratamiento.producto} · {motivosTratamiento[tratamiento.motivo]}
       </p>
-      <p className="text-sm text-gris">
-        {tratamiento.fecha_fin
-          ? `Del ${formatearFecha(tratamiento.fecha_inicio)} al ${formatearFecha(tratamiento.fecha_fin)}`
-          : `En curso desde el ${formatearFecha(tratamiento.fecha_inicio)}`}
-      </p>
+      <p className="text-sm text-gris">{periodo}</p>
 
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
         {tratamiento.materia_activa && <li>Materia activa: {tratamiento.materia_activa}</li>}
@@ -62,6 +129,8 @@ function TarjetaTratamiento({ tratamiento }) {
       </ul>
 
       {tratamiento.observaciones && <p className="mt-2 whitespace-pre-line">{tratamiento.observaciones}</p>}
+
+      {enCurso && <FinalizarTratamiento tratamiento={tratamiento} onFinalizado={onFinalizado} />}
     </li>
   )
 }
@@ -95,6 +164,7 @@ export default function FichaColmena() {
   // Va al principio porque el historial está ordenado de la más reciente a la más antigua
   function anadirRevision(revision) {
     setColmena({ ...colmena, revisiones: [revision, ...colmena.revisiones] })
+    setMostrarFormulario(false) // cerramos el formulario al guardar
   }
 
   // Aquí sí reordenamos por fecha de inicio: se suele anotar un tratamiento días después de empezarlo.
@@ -104,6 +174,15 @@ export default function FichaColmena() {
       b.fecha_inicio.localeCompare(a.fecha_inicio),
     )
     setColmena({ ...colmena, tratamientos })
+    setMostrarFormTratamiento(false) // cerramos el formulario al guardar
+  }
+
+  // Sustituye en la lista el tratamiento que se acaba de finalizar; el orden no cambia
+  function actualizarTratamiento(tratamiento) {
+    setColmena({
+      ...colmena,
+      tratamientos: colmena.tratamientos.map((t) => (t.id === tratamiento.id ? tratamiento : t)),
+    })
   }
 
   if (cargando) {
@@ -178,7 +257,11 @@ export default function FichaColmena() {
           ) : (
             <ul className="grid gap-3">
               {colmena.tratamientos.map((tratamiento) => (
-                <TarjetaTratamiento key={tratamiento.id} tratamiento={tratamiento} />
+                <TarjetaTratamiento
+                  key={tratamiento.id}
+                  tratamiento={tratamiento}
+                  onFinalizado={actualizarTratamiento}
+                />
               ))}
             </ul>
           )}
