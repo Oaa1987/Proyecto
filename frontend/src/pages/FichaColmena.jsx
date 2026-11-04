@@ -129,54 +129,61 @@ export default function FichaColmena() {
       </p>
       {colmena.notas && <p className="mt-2 whitespace-pre-line">{colmena.notas}</p>}
 
-      <h2 className="mt-8 mb-4 text-xl">Revisiones ({colmena.revisiones.length})</h2>
+      {/* Desde 1024 px, revisiones y tratamientos lado a lado; en móvil, una debajo de otra */}
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-2">
+        <section>
+          <h2 className="mb-4 text-xl">Revisiones ({colmena.revisiones.length})</h2>
 
-      {/* El formulario queda oculto hasta que se pide, para que el historial se vea entero */}
-      <button
-        type="button"
-        onClick={() => setMostrarFormulario(!mostrarFormulario)}
-        aria-expanded={mostrarFormulario}
-        className="mb-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
-      >
-        {mostrarFormulario ? 'Cerrar sin guardar' : 'Nueva revisión'}
-      </button>
+          {/* El formulario queda oculto hasta que se pide, para que el historial se vea entero */}
+          <button
+            type="button"
+            onClick={() => setMostrarFormulario(!mostrarFormulario)}
+            aria-expanded={mostrarFormulario}
+            className="mb-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
+          >
+            {mostrarFormulario ? 'Cerrar sin guardar' : 'Nueva revisión'}
+          </button>
 
-      {mostrarFormulario && <FormularioRevision colmenaId={colmena.id} onCreada={anadirRevision} />}
+          {mostrarFormulario && <FormularioRevision colmenaId={colmena.id} onCreada={anadirRevision} />}
 
-      {colmena.revisiones.length === 0 ? (
-        <p className="text-gris">Esta colmena aún no tiene revisiones.</p>
-      ) : (
-        <ul className="grid gap-3">
-          {colmena.revisiones.map((revision) => (
-            <TarjetaRevision key={revision.id} revision={revision} />
-          ))}
-        </ul>
-      )}
+          {colmena.revisiones.length === 0 ? (
+            <p className="text-gris">Esta colmena aún no tiene revisiones.</p>
+          ) : (
+            <ul className="grid gap-3">
+              {colmena.revisiones.map((revision) => (
+                <TarjetaRevision key={revision.id} revision={revision} />
+              ))}
+            </ul>
+          )}
+        </section>
 
-      <h2 className="mt-8 mb-4 text-xl">Tratamientos ({colmena.tratamientos.length})</h2>
+        <section>
+          <h2 className="mb-4 text-xl">Tratamientos ({colmena.tratamientos.length})</h2>
 
-      <button
-        type="button"
-        onClick={() => setMostrarFormTratamiento(!mostrarFormTratamiento)}
-        aria-expanded={mostrarFormTratamiento}
-        className="mb-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
-      >
-        {mostrarFormTratamiento ? 'Cerrar sin guardar' : 'Nuevo tratamiento'}
-      </button>
+          <button
+            type="button"
+            onClick={() => setMostrarFormTratamiento(!mostrarFormTratamiento)}
+            aria-expanded={mostrarFormTratamiento}
+            className="mb-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
+          >
+            {mostrarFormTratamiento ? 'Cerrar sin guardar' : 'Nuevo tratamiento'}
+          </button>
 
-      {mostrarFormTratamiento && (
-        <FormularioTratamiento colmenaId={colmena.id} onCreado={anadirTratamiento} />
-      )}
+          {mostrarFormTratamiento && (
+            <FormularioTratamiento colmenaId={colmena.id} onCreado={anadirTratamiento} />
+          )}
 
-      {colmena.tratamientos.length === 0 ? (
-        <p className="text-gris">Esta colmena aún no tiene tratamientos.</p>
-      ) : (
-        <ul className="grid gap-3">
-          {colmena.tratamientos.map((tratamiento) => (
-            <TarjetaTratamiento key={tratamiento.id} tratamiento={tratamiento} />
-          ))}
-        </ul>
-      )}
+          {colmena.tratamientos.length === 0 ? (
+            <p className="text-gris">Esta colmena aún no tiene tratamientos.</p>
+          ) : (
+            <ul className="grid gap-3">
+              {colmena.tratamientos.map((tratamiento) => (
+                <TarjetaTratamiento key={tratamiento.id} tratamiento={tratamiento} />
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </>
   )
 }

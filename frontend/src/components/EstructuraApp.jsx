@@ -17,7 +17,9 @@ export default function EstructuraApp() {
   const { user, logout } = useAuth()
 
   return (
-    <div className="min-h-screen">
+    // Alto fijo de pantalla: la cabecera y el menú no se mueven y solo hace scroll el <main>,
+    // así la barra de scroll nunca invade la cabecera
+    <div className="flex h-dvh flex-col">
       {/* Permite a quien usa teclado saltarse el menú (WCAG 2.4.1) */}
       <a
         href="#contenido"
@@ -26,7 +28,7 @@ export default function EstructuraApp() {
         Saltar al contenido
       </a>
 
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between bg-pizarra px-4 text-crema">
+      <header className="z-20 flex h-14 shrink-0 items-center justify-between bg-pizarra px-4 text-crema">
         <div className="flex items-center gap-3">
           <img src={icono} alt="" width="29" height="32" />
           <span className="font-titulo text-[22px] font-semibold">nectara</span>
@@ -45,10 +47,10 @@ export default function EstructuraApp() {
         </div>
       </header>
 
-      <div className="md:flex">
+      <div className="min-h-0 flex-1 md:flex">
         <nav
           aria-label="Principal"
-          className="fixed inset-x-0 bottom-0 z-10 border-t border-borde bg-white md:sticky md:top-14 md:h-[calc(100vh-3.5rem)] md:w-24 md:shrink-0 md:border-t-0 md:border-r lg:w-56"
+          className="fixed inset-x-0 bottom-0 z-10 border-t border-borde bg-white md:static md:w-24 md:shrink-0 md:border-t-0 md:border-r lg:w-56"
         >
           <ul className="grid grid-cols-2 md:flex md:flex-col md:gap-2 md:p-3">
             {secciones.map(({ ruta, texto, Icono }) => (
@@ -74,8 +76,13 @@ export default function EstructuraApp() {
           </ul>
         </nav>
 
-        {/* pb-24: en móvil deja sitio para que el menú de abajo no tape el final de la página */}
-        <main id="contenido" tabIndex={-1} className="flex-1 px-4 pt-6 pb-24 outline-none md:p-8">
+        {/* pb-24: en móvil deja sitio para que el menú de abajo no tape el final de la página.
+            scrollbar-gutter: el hueco de la barra siempre reservado, para que el contenido no salte */}
+        <main
+          id="contenido"
+          tabIndex={-1}
+          className="h-full flex-1 overflow-y-auto px-4 pt-6 pb-24 outline-none [scrollbar-gutter:stable] md:p-8"
+        >
           <Outlet />
         </main>
       </div>
