@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
+use Database\Factories\ColmenaFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Colmena extends Model
 {
+    /** @use HasFactory<ColmenaFactory> */
+    use HasFactory;
+
     /**
      * The attributes that are mass assignable.
      *
@@ -55,5 +60,13 @@ class Colmena extends Model
     public function tratamientos(): HasMany
     {
         return $this->hasMany(Tratamiento::class);
+    }
+
+    /**
+     * Alimentaciones de la colmena (FU-09, RF-23).
+     */
+    public function alimentaciones(): HasMany
+    {
+        return $this->hasMany(Alimentacion::class);
     }
 }
