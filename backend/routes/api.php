@@ -27,6 +27,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/colmenas/{colmena}', [ColmenaController::class, 'show']);
     Route::post('/colmenas/{colmena}/revisiones', [RevisionController::class, 'store']);
     Route::post('/colmenas/{colmena}/tratamientos', [TratamientoController::class, 'store']);
+    Route::patch('/tratamientos/{tratamiento}/finalizar', [TratamientoController::class, 'finalizar']);
     // Cada pregunta a la IA cuesta dinero: máximo 10 por minuto y usuario
     Route::post('/asistente', AsistenteController::class)->middleware('throttle:10,1');
 

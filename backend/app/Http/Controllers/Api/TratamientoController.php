@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Colmena;
+use App\Models\Tratamiento;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -37,5 +38,26 @@ class TratamientoController extends Controller
 
         // refresh() relee la fila para incluir el valor por defecto de motivo
         return response()->json($tratamiento->refresh(), 201);
+    }
+
+    /**
+     * Finaliza un tratamiento en curso poniéndole fecha de fin (RF-22).
+     */
+    public function finalizar(Request $request, Tratamiento $tratamiento)
+    {
+        abort_if($tratamiento->colmena->apiario->user()->isNot($request->user()), 404);
+        abort_if($tratamiento->fecha_fin !== null, 422, 'Este tratamiento ya está finalizado.');
+
+        $datos = $request->validate([
+            // El inicio no viene en la petición: se compara con el guardado
+            'fecha_fin' => ['required', 'date', 'before_or_equal:today', 'after_or_equal:'.$tratamiento->fecha_inicio->toDateString()],
+        ], [
+            'fecha_fin.before_or_equal' => 'La fecha de fin no puede ser posterior a hoy.',
+            'fecha_fin.after_or_equal' => 'La fecha de fin no puede ser anterior a la de inicio.',
+        ]);
+
+        $tratamiento->update($datos);
+
+        return response()->json($tratamiento);
     }
 }
