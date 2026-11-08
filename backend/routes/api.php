@@ -34,5 +34,5 @@ Route::middleware('auth:sanctum')->group(function () {
     // Cada pregunta a la IA cuesta dinero: máximo 10 por minuto y usuario
     Route::post('/asistente', AsistenteController::class)->middleware('throttle:10,1');
 
-    Route::apiResource('apiarios', ApiarioController::class)->only(['index', 'show', 'store']);
+    Route::apiResource('apiarios', ApiarioController::class);
 });

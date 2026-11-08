@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UpdateApiarioRequest;
 use App\Models\Apiario;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class ApiarioController extends Controller
@@ -54,19 +58,19 @@ class ApiarioController extends Controller
         return $apiario->load(['colmenas' => fn ($consulta) => $consulta->orderBy('codigo')]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Apiario $apiario)
+    public function update(UpdateApiarioRequest $request, Apiario $apiario): JsonResponse
     {
-        //
+        $apiario->update($request->validated());
+
+        return response()->json($apiario);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Apiario $apiario)
+    public function destroy(Apiario $apiario): Response
     {
-        //
+        Gate::authorize('update', $apiario);
+
+        $apiario->delete();
+
+        return response()->noContent();
     }
 }
