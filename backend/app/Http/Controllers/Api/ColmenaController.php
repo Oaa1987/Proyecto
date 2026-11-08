@@ -20,6 +20,7 @@ class ColmenaController extends Controller
             'apiario:id,nombre',
             'revisiones' => fn ($consulta) => $consulta->orderByDesc('fecha')->orderByDesc('id'),
             'tratamientos' => fn ($consulta) => $consulta->orderByDesc('fecha_inicio')->orderByDesc('id'),
+            'alimentaciones' => fn ($consulta) => $consulta->orderByDesc('fecha')->orderByDesc('id'),
         ]);
     }
 
