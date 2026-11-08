@@ -79,8 +79,8 @@ export default function AsistenteIA() {
       <h1 className="mb-2 text-[28px]">Asistente IA</h1>
       {/* Reglamento europeo de IA (art. 50): hay que avisar de que se habla con una IA */}
       <p className="mb-4 text-gris">
-        Pídele información sobre tus datos o también puedes hacer consultas generales sobre apicultura. Las respuestas las genera una inteligencia artificial y son
-        orientativas.
+        Haz tus consultas generales sobre apicultura. Las respuestas las genera una inteligencia artificial y son
+        orientativas. Por ahora no puede consultar los datos de tus apiarios.
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -98,7 +98,7 @@ export default function AsistenteIA() {
               required
               maxLength={1000}
               rows={4}
-              placeholder="Por ejemplo: ¿Cuántas colmenas tengo vivas?  ¿cuándo conviene tratar contra la varroa?"
+              placeholder="Por ejemplo: ¿cuándo conviene tratar contra la varroa?"
               className="block w-full rounded-lg border border-borde-control bg-white p-3 pr-16 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-miel"
             />
             <button
