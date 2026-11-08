@@ -12,11 +12,13 @@ export default function PantallaAcceso({ children }) {
       <img
         src={portada}
         alt="Nectara"
-        className="h-72 w-full object-cover object-[center_42%] md:h-[52vh] lg:h-full lg:w-1/2 lg:object-[center_40%]"
+        // La imagen es cuadrada. En vertical, la proporción fija encuadra siempre el logo sin cortar la
+        // colmena; en el móvil en horizontal no cabe y se oculta; desde 1024 px se ve entera
+        className="aspect-[8/5] w-full object-cover object-[center_6%] max-lg:landscape:hidden lg:aspect-auto lg:h-full lg:w-1/2 lg:object-contain lg:object-bottom"
       />
 
       {/* lg:my-auto centra el formulario; con justify-center, si no cabe, se cortaría su parte de arriba */}
-      <div className="relative -mt-6 flex flex-1 flex-col rounded-t-3xl bg-crema px-4 py-6 md:px-12 md:py-10 lg:mt-0 lg:overflow-y-auto lg:rounded-none lg:p-12">
+      <div className="flex flex-1 flex-col bg-crema px-4 py-6 md:px-12 md:py-10 lg:overflow-y-auto lg:p-12">
         <div className="mx-auto flex w-full max-w-sm flex-col gap-4 lg:my-auto">
           {children}
           <PieLegal className="pt-2" />
