@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { CircleUser, Hexagon, House, LogOut, Sparkles } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
 import icono from '../assets/nectara-icono.webp'
@@ -28,18 +28,23 @@ export default function EstructuraApp() {
         Saltar al contenido
       </a>
 
-      <header className="z-20 flex h-14 shrink-0 items-center justify-between bg-pizarra px-4 text-crema">
-        <div className="flex items-center gap-3">
+      <header className="z-20 flex h-14 shrink-0 items-center justify-between gap-3 bg-pizarra px-4 text-crema">
+        <Link
+          to="/"
+          aria-label="nectara: ir al panel"
+          className="flex min-h-11 shrink-0 items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-miel"
+        >
           <img src={icono} alt="" width="29" height="32" />
           <span className="font-titulo text-[22px] font-semibold">nectara</span>
-        </div>
+        </Link>
 
-        <div className="flex items-center gap-3">
-          <span className="hidden sm:inline">{user.name}</span>
+        <div className="flex min-w-0 items-center gap-3">
+          {/* truncate: un nombre largo se corta con puntos suspensivos y no empuja el botón */}
+          <span className="truncate">{user.name}</span>
           <button
             type="button"
             onClick={logout}
-            className="flex min-h-11 items-center gap-2 rounded-lg px-3 font-semibold hover:bg-white/10"
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 font-semibold hover:bg-white/10"
           >
             <LogOut size={20} aria-hidden="true" />
             Salir
@@ -52,7 +57,7 @@ export default function EstructuraApp() {
           aria-label="Principal"
           className="fixed inset-x-0 bottom-0 z-10 border-t border-borde bg-white md:static md:w-24 md:shrink-0 md:border-t-0 md:border-r lg:w-56"
         >
-          <ul className="grid grid-cols-2 md:flex md:flex-col md:gap-2 md:p-3">
+          <ul className="grid grid-cols-4 md:flex md:flex-col md:gap-2 md:p-3">
             {secciones.map(({ ruta, texto, Icono }) => (
               <li key={ruta}>
                 {/* end solo en "Panel" (/): si no, se marcaría en todas las rutas, que empiezan por /.
