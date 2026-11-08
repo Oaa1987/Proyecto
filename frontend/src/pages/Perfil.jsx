@@ -24,34 +24,40 @@ function EliminarCuenta() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm">
-      <h2 className="text-xl">Eliminar cuenta</h2>
-      <p className="text-gris">
-        Se borrarán tu cuenta y todos tus apiarios, colmenas e historial. No se puede deshacer.
-      </p>
-      <Campo
-        id="password-eliminar"
-        etiqueta="Contraseña"
-        type="password"
-        required
-        autoComplete="current-password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-      <p
-        role="alert"
-        className={error ? 'rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'}
-      >
-        {error}
-      </p>
-      <button
-        type="submit"
-        disabled={cargando}
-        className="min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
-      >
-        {cargando ? 'Eliminando…' : 'Eliminar mi cuenta'}
-      </button>
-    </form>
+    // <details> abre y cierra sin estado propio, y ya funciona con teclado y lector de pantalla
+    <details className="mt-6 max-w-xl rounded-xl bg-white p-4 shadow-sm">
+      <summary className="cursor-pointer py-2">
+        <h2 className="inline text-xl">Eliminar cuenta</h2>
+      </summary>
+
+      <form onSubmit={handleSubmit} className="mt-2 flex flex-col gap-4">
+        <p className="text-gris">
+          Se borrarán tu cuenta y todos tus apiarios, colmenas e historial. No se puede deshacer.
+        </p>
+        <Campo
+          id="password-eliminar"
+          etiqueta="Contraseña"
+          type="password"
+          required
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <p
+          role="alert"
+          className={error ? 'rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'}
+        >
+          {error}
+        </p>
+        <button
+          type="submit"
+          disabled={cargando}
+          className="min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+        >
+          {cargando ? 'Eliminando…' : 'Eliminar mi cuenta'}
+        </button>
+      </form>
+    </details>
   )
 }
 
