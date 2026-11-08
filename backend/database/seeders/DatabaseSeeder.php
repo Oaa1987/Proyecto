@@ -76,22 +76,22 @@ class DatabaseSeeder extends Seeder
 
         DB::table('revisiones')->insert([
             ['colmena_id' => $s01, 'fecha' => '2026-09-05', 'reina_vista' => true, 'hay_puesta' => true, 'cuadros_cria' => 5, 'cuadros_miel' => 4,
-             'nivel_varroa' => 'bajo', 'temperamento' => 'tranquila', 'estado_general' => 'bueno', 'observaciones' => null, ...$fechas],
+                'nivel_varroa' => 'bajo', 'temperamento' => 'tranquila', 'estado_general' => 'bueno', 'observaciones' => null, ...$fechas],
             ['colmena_id' => $s01, 'fecha' => '2026-10-10', 'reina_vista' => true, 'hay_puesta' => true, 'cuadros_cria' => 4, 'cuadros_miel' => 5,
-             'nivel_varroa' => 'medio', 'temperamento' => 'tranquila', 'estado_general' => 'bueno', 'observaciones' => 'Preparar invernada', ...$fechas],
+                'nivel_varroa' => 'medio', 'temperamento' => 'tranquila', 'estado_general' => 'bueno', 'observaciones' => 'Preparar invernada', ...$fechas],
             ['colmena_id' => $s02, 'fecha' => '2026-10-10', 'reina_vista' => false, 'hay_puesta' => true, 'cuadros_cria' => 3, 'cuadros_miel' => 3,
-             'nivel_varroa' => 'alto', 'temperamento' => 'normal', 'estado_general' => 'regular', 'observaciones' => 'Tratar varroa cuanto antes', ...$fechas],
+                'nivel_varroa' => 'alto', 'temperamento' => 'normal', 'estado_general' => 'regular', 'observaciones' => 'Tratar varroa cuanto antes', ...$fechas],
             ['colmena_id' => $s03, 'fecha' => '2026-10-12', 'reina_vista' => false, 'hay_puesta' => false, 'cuadros_cria' => 0, 'cuadros_miel' => 2,
-             'nivel_varroa' => 'medio', 'temperamento' => 'agresiva', 'estado_general' => 'malo', 'observaciones' => 'Huérfana, valorar unir con S-01', ...$fechas],
+                'nivel_varroa' => 'medio', 'temperamento' => 'agresiva', 'estado_general' => 'malo', 'observaciones' => 'Huérfana, valorar unir con S-01', ...$fechas],
             ['colmena_id' => $c01, 'fecha' => '2026-10-15', 'reina_vista' => true, 'hay_puesta' => true, 'cuadros_cria' => 6, 'cuadros_miel' => 6,
-             'nivel_varroa' => 'bajo', 'temperamento' => 'normal', 'estado_general' => 'bueno', 'observaciones' => null, ...$fechas],
+                'nivel_varroa' => 'bajo', 'temperamento' => 'normal', 'estado_general' => 'bueno', 'observaciones' => null, ...$fechas],
         ]);
 
         DB::table('tratamientos')->insert([
             ['colmena_id' => $s01, 'producto' => 'Apivar', 'materia_activa' => 'amitraz', 'motivo' => 'varroa', 'dosis' => '2 tiras',
-             'fecha_inicio' => '2026-08-20', 'fecha_fin' => '2026-10-01', 'observaciones' => null, ...$fechas],
+                'fecha_inicio' => '2026-08-20', 'fecha_fin' => '2026-10-01', 'observaciones' => null, ...$fechas],
             ['colmena_id' => $s02, 'producto' => 'Ácido oxálico', 'materia_activa' => 'ácido oxálico', 'motivo' => 'varroa', 'dosis' => '5 ml/calle',
-             'fecha_inicio' => '2026-10-12', 'fecha_fin' => null, 'observaciones' => 'Tratamiento en curso', ...$fechas],
+                'fecha_inicio' => '2026-10-12', 'fecha_fin' => null, 'observaciones' => 'Tratamiento en curso', ...$fechas],
         ]);
 
         DB::table('alimentaciones')->insert([
