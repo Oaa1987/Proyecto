@@ -33,8 +33,15 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // Sin try/finally: si la contraseña es incorrecta, la sesión sigue y el error llega al formulario
+  async function eliminarCuenta(password) {
+    await api.delete('/user', { data: { password } })
+    borrarSesion()
+    setUser(null)
+  }
+
   return (
-    <AuthContext.Provider value={{ user, login, registro, logout }}>
+    <AuthContext.Provider value={{ user, login, registro, logout, eliminarCuenta }}>
       {children}
     </AuthContext.Provider>
   )
