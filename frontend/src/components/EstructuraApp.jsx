@@ -52,10 +52,12 @@ export default function EstructuraApp() {
         </div>
       </header>
 
-      <div className="min-h-0 flex-1 md:flex">
+      {/* El menú va antes que el contenido en el HTML; flex-col-reverse lo coloca abajo en móvil.
+          Ocupa su propio espacio, así el contenido y su barra de scroll terminan donde empieza él */}
+      <div className="flex min-h-0 flex-1 flex-col-reverse md:flex-row">
         <nav
           aria-label="Principal"
-          className="fixed inset-x-0 bottom-0 z-10 border-t border-borde bg-white md:static md:w-24 md:shrink-0 md:border-t-0 md:border-r lg:w-56"
+          className="shrink-0 border-t border-borde bg-white md:w-24 md:border-t-0 md:border-r lg:w-56"
         >
           <ul className="grid grid-cols-4 md:flex md:flex-col md:gap-2 md:p-3">
             {secciones.map(({ ruta, texto, Icono }) => (
@@ -81,12 +83,11 @@ export default function EstructuraApp() {
           </ul>
         </nav>
 
-        {/* pb-24: en móvil deja sitio para que el menú de abajo no tape el final de la página.
-            scrollbar-gutter: el hueco de la barra siempre reservado, para que el contenido no salte */}
+        {/* scrollbar-gutter: el hueco de la barra siempre reservado, para que el contenido no salte */}
         <main
           id="contenido"
           tabIndex={-1}
-          className="h-full flex-1 overflow-y-auto px-4 pt-6 pb-24 outline-none [scrollbar-gutter:stable] md:p-8"
+          className="min-h-0 flex-1 overflow-y-auto px-4 py-6 outline-none [scrollbar-gutter:stable] md:p-8"
         >
           <Outlet />
         </main>
