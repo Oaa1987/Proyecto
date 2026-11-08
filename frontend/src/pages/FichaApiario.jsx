@@ -35,9 +35,7 @@ export default function FichaApiario() {
       })
       .catch((err) => {
         // El backend responde 404 si no existe o si es de otro usuario
-        setError(
-          err.response?.status === 404 ? 'Este apiario no existe.' : 'No se pudo cargar el apiario.',
-        )
+        setError(err.response?.status === 404 ? 'Este apiario no existe.' : 'No se pudo cargar el apiario.')
       })
       .finally(() => setCargando(false))
   }, [id]) // [id]: si cambia la URL, vuelve a pedir el apiario

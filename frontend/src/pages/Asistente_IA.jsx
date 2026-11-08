@@ -79,8 +79,8 @@ export default function AsistenteIA() {
       <h1 className="mb-2 text-[28px]">Asistente IA</h1>
       {/* Reglamento europeo de IA (art. 50): hay que avisar de que se habla con una IA */}
       <p className="mb-4 text-gris">
-        Haz tus consultas generales sobre apicultura. Las respuestas las genera una inteligencia artificial y son
-        orientativas. Por ahora no puede consultar los datos de tus apiarios.
+        Haz tus consultas generales sobre apicultura. Las respuestas las genera una inteligencia artificial y
+        son orientativas. Por ahora no puede consultar los datos de tus apiarios.
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">

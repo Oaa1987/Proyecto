@@ -56,7 +56,10 @@ export default function FormularioColmena({ apiarioId, onCreada }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm">
+    <form
+      onSubmit={handleSubmit}
+      className="mt-6 flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm"
+    >
       <h3 className="text-lg font-bold">Nueva colmena</h3>
 
       <Campo

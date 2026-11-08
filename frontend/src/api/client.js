@@ -8,7 +8,6 @@ const api = axios.create({
   headers: { Accept: 'application/json' },
 })
 
-
 // Añade el token a cada petición si el usuario ha iniciado sesión
 api.interceptors.request.use((config) => {
   const { token } = leerSesion()

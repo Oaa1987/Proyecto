@@ -55,7 +55,10 @@ export default function FormularioAlimentacion({ colmenaId, onCreada }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mb-6 flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm">
+    <form
+      onSubmit={handleSubmit}
+      className="mb-6 flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm"
+    >
       <h3 className="text-lg font-bold">Nueva alimentación</h3>
 
       <Campo

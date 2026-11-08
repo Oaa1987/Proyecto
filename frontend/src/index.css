@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* Guía de estilo de Nectara: se usan como bg-miel, text-pizarra, font-titulo, etc. */
 @theme {
@@ -12,8 +12,8 @@
   --color-verde: #356e32;
   --color-rojo: #b3261e;
 
-  --font-titulo: "Fredoka", sans-serif;
-  --font-texto: "Nunito", sans-serif;
+  --font-titulo: 'Fredoka', sans-serif;
+  --font-texto: 'Nunito', sans-serif;
 }
 
 @layer base {

@@ -29,7 +29,9 @@ export default function Panel() {
 
   return (
     <>
-      <h1 className="text-[28px]">{saludo()}, {nombre}</h1>
+      <h1 className="text-[28px]">
+        {saludo()}, {nombre}
+      </h1>
       <p className="mt-2 text-gris">Aquí tienes un pequeño resumen de tu cuenta.</p>
 
       {error && <p className="mt-4 text-rojo">{error}</p>}

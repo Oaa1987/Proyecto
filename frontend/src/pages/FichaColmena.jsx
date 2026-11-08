@@ -99,7 +99,11 @@ function FinalizarTratamiento({ tratamiento, onFinalizado }) {
         {cargando ? 'Guardando…' : 'Finalizar'}
       </button>
       {error && (
-        <p id={`fecha-fin-${tratamiento.id}-error`} role="alert" className="w-full text-sm font-semibold text-rojo">
+        <p
+          id={`fecha-fin-${tratamiento.id}-error`}
+          role="alert"
+          className="w-full text-sm font-semibold text-rojo"
+        >
           {error}
         </p>
       )}
@@ -171,9 +175,7 @@ export default function FichaColmena() {
       })
       .catch((err) => {
         // El backend responde 404 si no existe o si es de otro usuario
-        setError(
-          err.response?.status === 404 ? 'Esta colmena no existe.' : 'No se pudo cargar la colmena.',
-        )
+        setError(err.response?.status === 404 ? 'Esta colmena no existe.' : 'No se pudo cargar la colmena.')
       })
       .finally(() => setCargando(false))
   }, [id])

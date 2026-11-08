@@ -33,9 +33,7 @@ export default function Apiarios() {
       {cargando && <p className="text-gris">Cargando...</p>}
       {error && <p className="text-rojo">{error}</p>}
 
-      {!cargando && !error && apiarios.length === 0 && (
-        <p className="text-gris">Aún no tienes apiarios.</p>
-      )}
+      {!cargando && !error && apiarios.length === 0 && <p className="text-gris">Aún no tienes apiarios.</p>}
 
       <ul className="grid gap-4 sm:grid-cols-2">
         {apiarios.map((apiario) => (
