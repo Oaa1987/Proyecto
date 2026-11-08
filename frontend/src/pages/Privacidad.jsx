@@ -147,11 +147,11 @@ export default function Privacidad() {
       <h2>7. Tus derechos</h2>
       <p>Puedes ejercer en cualquier momento estos derechos sobre tus datos:</p>
       <ul>
-        <li><strong>Acceso y rectificación:</strong> desde tu perfil en la aplicación.</li>
+        <li><strong>Acceso:</strong> desde tu perfil en la aplicación.</li>
+        <li><strong>Rectificación:</strong> por email.</li>
         <li><strong>Supresión:</strong> eliminando tu cuenta desde el perfil.</li>
         <li>
-          <strong>Portabilidad:</strong> exportando tus datos desde el perfil o pidiéndolos por
-          email.
+          <strong>Portabilidad:</strong> pidiendo tus datos por email.
         </li>
         <li><strong>Oposición y limitación del tratamiento:</strong> por email.</li>
       </ul>
