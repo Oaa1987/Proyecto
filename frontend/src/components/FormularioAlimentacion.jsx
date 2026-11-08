@@ -1,0 +1,145 @@
+import { useState } from 'react'
+import api from '../api/client'
+import { mensajeDeError } from '../api/errores'
+import { hoy } from '../datos/revisiones'
+import { tiposAlimentacion, unidadesAlimentacion } from '../datos/alimentaciones'
+import Campo from './Campo'
+import Desplegable from './Desplegable'
+
+function formularioVacio() {
+  return {
+    fecha: hoy(),
+    tipo: 'jarabe_1_1', // el primero de la lista: es lo que muestra el desplegable
+    cantidad: '',
+    unidad: 'kg',
+    observaciones: '',
+  }
+}
+
+// Alta de una alimentación desde la ficha de su colmena (FU-09, RF-23)
+export default function FormularioAlimentacion({ colmenaId, onCreada }) {
+  const [datos, setDatos] = useState(formularioVacio)
+  const [errores, setErrores] = useState({})
+  const [errorGeneral, setErrorGeneral] = useState('')
+  const [cargando, setCargando] = useState(false)
+
+  function cambiar(e) {
+    setDatos({ ...datos, [e.target.name]: e.target.value })
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setErrorGeneral('')
+    setErrores({})
+    setCargando(true)
+
+    try {
+      const { data } = await api.post(`/colmenas/${colmenaId}/alimentaciones`, datos)
+      onCreada(data)
+      setDatos(formularioVacio())
+    } catch (err) {
+      if (err.response?.status === 422) {
+        // Laravel devuelve { campo: [mensajes] }: mostramos el primero de cada campo
+        const porCampo = {}
+        for (const [campo, mensajes] of Object.entries(err.response.data.errors)) {
+          porCampo[campo] = mensajes[0]
+        }
+        setErrores(porCampo)
+        setErrorGeneral('Revisa los campos marcados.')
+      } else {
+        setErrorGeneral(mensajeDeError(err))
+      }
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="mb-6 flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm">
+      <h3 className="text-lg font-bold">Nueva alimentación</h3>
+
+      <Campo
+        id="fecha-alimentacion"
+        name="fecha"
+        etiqueta="Fecha"
+        type="date"
+        required
+        max={hoy()}
+        value={datos.fecha}
+        onChange={cambiar}
+        error={errores.fecha}
+      />
+      <Desplegable
+        id="tipo"
+        etiqueta="Tipo"
+        opciones={tiposAlimentacion}
+        value={datos.tipo}
+        onChange={cambiar}
+        error={errores.tipo}
+      />
+      <Campo
+        id="cantidad"
+        name="cantidad"
+        etiqueta="Cantidad"
+        type="number"
+        required
+        min="0.01"
+        max="9999.99"
+        step="0.01"
+        inputMode="decimal"
+        value={datos.cantidad}
+        onChange={cambiar}
+        error={errores.cantidad}
+      />
+
+      <Desplegable
+        id="unidad"
+        etiqueta="Unidad"
+        opciones={unidadesAlimentacion}
+        value={datos.unidad}
+        onChange={cambiar}
+        error={errores.unidad}
+      />
+
+      <div>
+        <label htmlFor="observaciones-alimentacion" className="block text-sm font-bold text-gris">
+          Observaciones
+        </label>
+        {/* id propio: los tres formularios pueden estar abiertos a la vez en la ficha */}
+        <textarea
+          id="observaciones-alimentacion"
+          name="observaciones"
+          rows={3}
+          maxLength={2000}
+          value={datos.observaciones}
+          onChange={cambiar}
+          aria-invalid={errores.observaciones ? true : undefined}
+          aria-describedby={errores.observaciones ? 'observaciones-alimentacion-error' : undefined}
+          className="mt-1 block w-full rounded-lg border border-borde-control bg-white p-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-miel aria-[invalid=true]:border-rojo"
+        />
+        {errores.observaciones && (
+          <p id="observaciones-alimentacion-error" className="mt-1 text-sm font-semibold text-rojo">
+            {errores.observaciones}
+          </p>
+        )}
+      </div>
+
+      <p
+        role="alert"
+        className={
+          errorGeneral ? 'rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'
+        }
+      >
+        {errorGeneral}
+      </p>
+
+      <button
+        type="submit"
+        disabled={cargando}
+        className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+      >
+        {cargando ? 'Guardando…' : 'Guardar alimentación'}
+      </button>
+    </form>
+  )
+}

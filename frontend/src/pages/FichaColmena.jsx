@@ -8,6 +8,8 @@ import { estadosGenerales, formatearFecha, hoy, nivelesVarroa, temperamentos } f
 import { motivosTratamiento } from '../datos/tratamientos'
 import FormularioRevision from '../components/FormularioRevision'
 import FormularioTratamiento from '../components/FormularioTratamiento'
+import { tiposAlimentacion, unidadesAlimentacion } from '../datos/alimentaciones'
+import FormularioAlimentacion from '../components/FormularioAlimentacion'
 
 // Enlace de vuelta: al apiario de la colmena si ya lo conocemos, si no al listado
 function Volver({ apiario }) {
@@ -135,7 +137,22 @@ function TarjetaTratamiento({ tratamiento, onFinalizado }) {
   )
 }
 
-// Ficha de una colmena con su historial de revisiones y tratamientos (FU-08, FU-09 y FU-10)
+// Una alimentación del historial; la cantidad llega como "2.50" y se muestra como "2,5"
+function TarjetaAlimentacion({ alimentacion }) {
+  const { fecha, tipo, cantidad, unidad, observaciones } = alimentacion
+  return (
+    <li className="rounded-xl bg-white p-4 shadow-sm">
+      <p className="font-bold">{formatearFecha(fecha)}</p>
+      <p className="text-sm text-gris">{tiposAlimentacion[tipo]}</p>
+      <p className="text-sm text-gris">
+        {Number(cantidad).toLocaleString('es-ES')} {unidadesAlimentacion[unidad]}
+      </p>
+      {observaciones && <p className="mt-2 whitespace-pre-line">{observaciones}</p>}
+    </li>
+  )
+}
+
+// Ficha de una colmena con su historial de revisiones, tratamientos y alimentaciones (FU-08, FU-09 y FU-10)
 export default function FichaColmena() {
   const { id } = useParams()
   const [colmena, setColmena] = useState(null)
@@ -143,6 +160,7 @@ export default function FichaColmena() {
   const [error, setError] = useState('')
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [mostrarFormTratamiento, setMostrarFormTratamiento] = useState(false)
+  const [mostrarFormAlimentacion, setMostrarFormAlimentacion] = useState(false)
 
   useEffect(() => {
     api
@@ -183,6 +201,14 @@ export default function FichaColmena() {
       ...colmena,
       tratamientos: colmena.tratamientos.map((t) => (t.id === tratamiento.id ? tratamiento : t)),
     })
+  }
+
+  function anadirAlimentacion(alimentacion) {
+    const alimentaciones = [alimentacion, ...colmena.alimentaciones].sort((a, b) =>
+      b.fecha.localeCompare(a.fecha),
+    )
+    setColmena({ ...colmena, alimentaciones })
+    setMostrarFormAlimentacion(false) // cerramos el formulario al guardar
   }
 
   if (cargando) {
@@ -262,6 +288,33 @@ export default function FichaColmena() {
                   tratamiento={tratamiento}
                   onFinalizado={actualizarTratamiento}
                 />
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section>
+          <h2 className="mb-4 text-xl">Alimentación ({colmena.alimentaciones.length})</h2>
+
+          <button
+            type="button"
+            onClick={() => setMostrarFormAlimentacion(!mostrarFormAlimentacion)}
+            aria-expanded={mostrarFormAlimentacion}
+            className="mb-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
+          >
+            {mostrarFormAlimentacion ? 'Cerrar sin guardar' : 'Nueva alimentación'}
+          </button>
+
+          {mostrarFormAlimentacion && (
+            <FormularioAlimentacion colmenaId={colmena.id} onCreada={anadirAlimentacion} />
+          )}
+
+          {colmena.alimentaciones.length === 0 ? (
+            <p className="text-gris">Esta colmena aún no tiene alimentaciones.</p>
+          ) : (
+            <ul className="grid gap-3">
+              {colmena.alimentaciones.map((alimentacion) => (
+                <TarjetaAlimentacion key={alimentacion.id} alimentacion={alimentacion} />
               ))}
             </ul>
           )}
