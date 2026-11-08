@@ -6,6 +6,7 @@ use App\Models\Alimentacion;
 use App\Models\Colmena;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
 
@@ -93,5 +94,21 @@ class AlimentacionTest extends TestCase
         ]);
         $respuesta->assertUnauthorized();
 
+    }
+
+    public function test_la_fecha_de_hoy_vale_de_madrugada_en_espana(): void
+    {
+        // A las 00:30 del día 8 en España, en UTC todavía es el día 7
+        $this->travelTo(Carbon::parse('2026-11-08 00:30:00', 'Europe/Madrid'));
+        $colmena = Colmena::factory()->create();
+
+        $respuesta = $this->actingAs($colmena->apiario->user, 'sanctum')
+            ->postJson("/api/colmenas/{$colmena->id}/alimentaciones", [
+                'fecha' => '2026-11-08',
+                'tipo' => 'candy',
+                'cantidad' => 1,
+            ]);
+
+        $respuesta->assertCreated();
     }
 }
