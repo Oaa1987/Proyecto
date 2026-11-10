@@ -17,10 +17,6 @@ export default function FormularioApiario({ inicial, textoBoton, enviar, onGuard
   const [errorGeneral, setErrorGeneral] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  useEffect(() => {
-    document.title = 'Nuevo apiario · Nectara'
-  }, [])
-
   // Lleva el foco al primer campo con error para que se pueda corregir enseguida
   useEffect(() => {
     const primero = ordenCampos.find((campo) => errores[campo])
@@ -63,9 +59,6 @@ export default function FormularioApiario({ inicial, textoBoton, enviar, onGuard
 
   return (
     <>
-      <h1 className="mb-4 text-[28px]">Nuevo apiario</h1>
-
-      {/* max-w-xl: en pantallas grandes, un formulario muy ancho cuesta de leer */}
       <form onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-4">
         <Campo
           id="nombre"
