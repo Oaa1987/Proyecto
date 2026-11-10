@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react'
 import api from '../api/client'
 import { estadosColmena, tiposColmena } from '../datos/colmenas'
 import FormularioColmena from '../components/FormularioColmena'
+import FormularioApiario from '../components/FormularioApiario'
 
 // Enlace de vuelta al listado, arriba de la ficha y en la pantalla de error
 function VolverAApiarios() {
@@ -25,6 +26,7 @@ export default function FichaApiario() {
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
+  const [editando, setEditando] = useState(false)
 
   useEffect(() => {
     api
@@ -64,25 +66,58 @@ export default function FichaApiario() {
     <>
       <VolverAApiarios />
 
-      <h1 className="text-[28px]">{apiario.nombre}</h1>
-      {apiario.ubicacion && <p className="text-gris">📍 {apiario.ubicacion}</p>}
-      {apiario.descripcion && <p className="mt-2">{apiario.descripcion}</p>}
+      {editando ? (
+        <>
+          <h1 className="mb-4 text-[28px]">Editar apiario</h1>
+          <FormularioApiario
+            inicial={{
+              nombre: apiario.nombre,
+              ubicacion: apiario.ubicacion ?? '',
+              latitud: apiario.latitud ?? '',
+              longitud: apiario.longitud ?? '',
+              descripcion: apiario.descripcion ?? '',
+            }}
+            textoBoton="Guardar cambios"
+            enviar={(datos) => api.put(`/apiarios/${apiario.id}`, datos)}
+            onGuardado={(actualizado) => {
+              setApiario({ ...apiario, ...actualizado })
+              setEditando(false)
+            }}
+            onCancelar={() => setEditando(false)}
+          />
+        </>
+      ) : (
+        <>
+          <h1 className="text-[28px]">{apiario.nombre}</h1>
+          {apiario.ubicacion && <p className="text-gris">📍 {apiario.ubicacion}</p>}
+          {apiario.descripcion && <p className="mt-2">{apiario.descripcion}</p>}
+          {/* gap-3 separa los botones; flex-wrap los pone uno debajo del otro si no caben en el móvil */}
+          <div className="mt-4 mb-4 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => setEditando(true)}
+              className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
+            >
+              Editar apiario
+            </button>
+            {/* El formulario queda oculto hasta que se pide, para que la lista se vea entera */}
+            <button
+              type="button"
+              onClick={() => setMostrarFormulario(!mostrarFormulario)}
+              aria-expanded={mostrarFormulario}
+              className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
+            >
+              {mostrarFormulario ? 'Cerrar formulario' : 'Añadir colmena'}
+            </button>
+          </div>
+
+          {mostrarFormulario && <FormularioColmena apiarioId={apiario.id} onCreada={anadirColmena} />}
+        </>
+      )}
 
       <h2 className="mt-8 mb-4 text-xl">Colmenas ({apiario.colmenas.length})</h2>
 
       {apiario.colmenas.length === 0 && <p className="text-gris">Este apiario aún no tiene colmenas.</p>}
-
-      {/* El formulario queda oculto hasta que se pide, para que la lista se vea entera */}
-      <button
-        type="button"
-        onClick={() => setMostrarFormulario(!mostrarFormulario)}
-        aria-expanded={mostrarFormulario}
-        className="mb-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
-      >
-        {mostrarFormulario ? 'Cerrar formulario' : 'Añadir colmena'}
-      </button>
-
-      {mostrarFormulario && <FormularioColmena apiarioId={apiario.id} onCreada={anadirColmena} />}
 
       <hr className="my-6 border-gris/30" />
 
