@@ -126,7 +126,7 @@ export default function AsistenteIA() {
         </p>
 
         {Reconocimiento && (
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col items-center gap-3 lg:flex-row">
             {/* aria-pressed: el lector de pantalla anuncia si el micrófono está activo */}
             <button
               type="button"
@@ -135,11 +135,15 @@ export default function AsistenteIA() {
               aria-pressed={escuchando}
               aria-label={escuchando ? 'Dejar de dictar' : 'Dictar la pregunta por voz'}
               title={escuchando ? 'Dejar de dictar' : 'Dictar por voz'}
-              className={`flex size-14 items-center justify-center rounded-full hover:brightness-95 disabled:opacity-60 ${
+              className={`flex size-32 items-center justify-center rounded-full hover:brightness-95 disabled:opacity-60 lg:size-14 ${
                 escuchando ? 'animate-pulse bg-rojo text-white' : 'bg-miel text-pizarra'
               }`}
             >
-              {escuchando ? <MicOff size={26} aria-hidden="true" /> : <Mic size={26} aria-hidden="true" />}
+              {escuchando ? (
+                <MicOff className="size-16 lg:size-[26px]" aria-hidden="true" />
+              ) : (
+                <Mic className="size-16 lg:size-[26px]" aria-hidden="true" />
+              )}
             </button>
             <span className="text-sm text-gris" aria-live="polite">
               {escuchando ? 'Escuchando...' : 'Pulsa para preguntar con la voz'}
