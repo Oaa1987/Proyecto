@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import api from '../api/client'
 import { mensajeDeError } from '../api/errores'
 import { tiposColmena } from '../datos/colmenas'
 import Campo from './Campo'
@@ -15,9 +14,9 @@ const claseControl =
   'mt-1 block w-full min-h-12 rounded-lg border border-borde-control bg-white px-3 text-base text-pizarra ' +
   'focus:border-miel focus:outline-none focus:ring-2 focus:ring-miel aria-[invalid=true]:border-rojo'
 
-// Alta de una colmena desde la ficha de su apiario
-export default function FormularioColmena({ apiarioId, onCreada }) {
-  const [datos, setDatos] = useState(formularioVacio)
+// Alta y edición de una colmena: quien lo usa decide a qué ruta se envía con enviar
+export default function FormularioColmena({ inicial, textoBoton, enviar, onGuardado, onCancelar }) {
+  const [datos, setDatos] = useState({ ...formularioVacio, ...inicial })
   const [errores, setErrores] = useState({})
   const [errorGeneral, setErrorGeneral] = useState('')
   const [cargando, setCargando] = useState(false)
@@ -34,9 +33,9 @@ export default function FormularioColmena({ apiarioId, onCreada }) {
     setCargando(true)
 
     try {
-      // La ficha añade la colmena a su lista; el formulario queda vacío para dar de alta otra
-      const { data } = await api.post(`/apiarios/${apiarioId}/colmenas`, datos)
-      onCreada(data)
+      // Al crear, queda vacío para dar de alta otra; al editar, la ficha lo cierra
+      const { data } = await enviar(datos)
+      onGuardado(data)
       setDatos(formularioVacio)
     } catch (err) {
       if (err.response?.status === 422) {
@@ -139,13 +138,25 @@ export default function FormularioColmena({ apiarioId, onCreada }) {
         {errorGeneral}
       </p>
 
-      <button
-        type="submit"
-        disabled={cargando}
-        className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
-      >
-        {cargando ? 'Guardando…' : 'Añadir colmena'}
-      </button>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <button
+          type="submit"
+          disabled={cargando}
+          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+        >
+          {cargando ? 'Guardando…' : textoBoton}
+        </button>
+        {/* Solo si quien usa el formulario sabe cerrarlo */}
+        {onCancelar && (
+          <button
+            type="button"
+            onClick={onCancelar}
+            className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 md:min-h-[52px]"
+          >
+            Cancelar
+          </button>
+        )}
+      </div>
     </form>
   )
 }

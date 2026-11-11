@@ -158,8 +158,7 @@ export default function FormularioApiario({ inicial, textoBoton, enviar, onGuard
         <button
           type="button"
           onClick={onCancelar}
-          className="flex min-h-12 items-center justify-center rounded-lg px-4 font-bold text-pizarra hover:bg-crema md:min-h-[52px]
-            "
+          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 md:min-h-[52px]"
         >
           Cancelar
         </button>

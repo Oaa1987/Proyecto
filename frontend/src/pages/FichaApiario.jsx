@@ -116,15 +116,16 @@ export default function FichaApiario() {
             >
               Editar apiario
             </button>
-            {/* El formulario queda oculto hasta que se pide, para que la lista se vea entera */}
-            <button
-              type="button"
-              onClick={() => setMostrarFormulario(!mostrarFormulario)}
-              aria-expanded={mostrarFormulario}
-              className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
-            >
-              {mostrarFormulario ? 'Cerrar formulario' : 'Añadir colmena'}
-            </button>
+            {/* Con el formulario abierto se oculta: se cierra con su botón Cancelar */}
+            {!mostrarFormulario && (
+              <button
+                type="button"
+                onClick={() => setMostrarFormulario(true)}
+                className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
+              >
+                Añadir colmena
+              </button>
+            )}
             <div className="flex-1" /> {/* empuja el botón de borrar a la derecha */}
             <details className="max-w-xl rounded-xl">
               <summary className="flex min-h-12 rounded-lg bg-white cursor-pointer items-center px-4 font-bold text-rojo">
@@ -157,7 +158,14 @@ export default function FichaApiario() {
             </details>
           </div>
 
-          {mostrarFormulario && <FormularioColmena apiarioId={apiario.id} onCreada={anadirColmena} />}
+          {mostrarFormulario && (
+            <FormularioColmena
+              textoBoton="Añadir colmena"
+              enviar={(datos) => api.post(`/apiarios/${apiario.id}/colmenas`, datos)}
+              onGuardado={anadirColmena}
+              onCancelar={() => setMostrarFormulario(false)}
+            />
+          )}
         </>
       )}
 
