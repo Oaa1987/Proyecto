@@ -25,6 +25,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/resumen', ResumenController::class);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::delete('/user', [AuthController::class, 'destroy'])->middleware('throttle:6,1');
+    Route::put('/user', [AuthController::class, 'update']);
     Route::post('/apiarios/{apiario}/colmenas', [ColmenaController::class, 'store']);
     Route::get('/colmenas/{colmena}', [ColmenaController::class, 'show']);
     Route::put('/colmenas/{colmena}', [ColmenaController::class, 'update']);
