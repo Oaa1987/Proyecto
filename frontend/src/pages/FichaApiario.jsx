@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { mensajeDeError } from '../api/errores'
 import { ArrowLeft } from 'lucide-react'
 import api from '../api/client'
 import { estadosColmena, tiposColmena } from '../datos/colmenas'
@@ -27,6 +28,9 @@ export default function FichaApiario() {
   const [error, setError] = useState('')
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [editando, setEditando] = useState(false)
+  const navigate = useNavigate()
+  const [errorBorrar, setErrorBorrar] = useState('')
+  const [borrando, setBorrando] = useState(false)
 
   useEffect(() => {
     api
@@ -46,6 +50,17 @@ export default function FichaApiario() {
   function anadirColmena(colmena) {
     // Objeto y array nuevos: si solo hiciéramos push, React no vería el cambio y no repintaría
     setApiario({ ...apiario, colmenas: [...apiario.colmenas, colmena] })
+  }
+  async function borrarApiario() {
+    setErrorBorrar('')
+    setBorrando(true)
+    try {
+      await api.delete(`/apiarios/${apiario.id}`)
+      navigate('/apiarios') // el apiario ya no existe: volvemos al listado
+    } catch (err) {
+      setErrorBorrar(mensajeDeError(err))
+      setBorrando(false)
+    }
   }
 
   // Mientras carga o si falla, apiario es null: hay que salir antes de leer apiario.nombre
@@ -92,7 +107,8 @@ export default function FichaApiario() {
           {apiario.ubicacion && <p className="text-gris">📍 {apiario.ubicacion}</p>}
           {apiario.descripcion && <p className="mt-2">{apiario.descripcion}</p>}
           {/* gap-3 separa los botones; flex-wrap los pone uno debajo del otro si no caben en el móvil */}
-          <div className="mt-4 mb-4 flex flex-wrap gap-3">
+          {/* items-start: sin él, flex estira los botones hasta la altura del <details> */}
+          <div className="mt-4 mb-4 flex flex-wrap items-start gap-3">
             <button
               type="button"
               onClick={() => setEditando(true)}
@@ -109,6 +125,36 @@ export default function FichaApiario() {
             >
               {mostrarFormulario ? 'Cerrar formulario' : 'Añadir colmena'}
             </button>
+            <div className="flex-1" /> {/* empuja el botón de borrar a la derecha */}
+            <details className="max-w-xl rounded-xl">
+              <summary className="flex min-h-12 rounded-lg bg-white cursor-pointer items-center px-4 font-bold text-rojo">
+                Eliminar apiario
+              </summary>
+              <p className="mt-2 text-gris">
+                Se borrarán el apiario
+                {apiario.colmenas.length === 1 && ', su colmena'}
+                {apiario.colmenas.length > 1 && `, sus ${apiario.colmenas.length} colmenas`} y todo su
+                historial. No se puede deshacer.
+              </p>
+              <p
+                role="alert"
+                className={
+                  errorBorrar
+                    ? 'mt-3 rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo'
+                    : 'sr-only'
+                }
+              >
+                {errorBorrar}
+              </p>
+              <button
+                type="button"
+                onClick={borrarApiario}
+                disabled={borrando}
+                className="mt-4 min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60"
+              >
+                {borrando ? 'Eliminando…' : 'Eliminar este apiario'}
+              </button>
+            </details>
           </div>
 
           {mostrarFormulario && <FormularioColmena apiarioId={apiario.id} onCreada={anadirColmena} />}
