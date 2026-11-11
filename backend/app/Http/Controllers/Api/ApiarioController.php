@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DestroyApiarioRequest;
 use App\Http\Requests\UpdateApiarioRequest;
 use App\Models\Apiario;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class ApiarioController extends Controller
@@ -65,10 +65,8 @@ class ApiarioController extends Controller
         return response()->json($apiario);
     }
 
-    public function destroy(Apiario $apiario): Response
+    public function destroy(DestroyApiarioRequest $request, Apiario $apiario): Response
     {
-        Gate::authorize('update', $apiario);
-
         $apiario->delete();
 
         return response()->noContent();

@@ -66,7 +66,7 @@ class ApiarioTest extends TestCase
         $apiario = $colmena->apiario;
 
         $this->actingAs($apiario->user, 'sanctum')
-            ->deleteJson("/api/apiarios/{$apiario->id}")
+            ->deleteJson("/api/apiarios/{$apiario->id}", ['password' => 'password'])
             ->assertNoContent();
 
         $this->assertDatabaseMissing('apiarios', ['id' => $apiario->id]);
@@ -90,8 +90,20 @@ class ApiarioTest extends TestCase
         $apiario = Apiario::factory()->create();
 
         $this->actingAs(User::factory()->create(), 'sanctum')
-            ->deleteJson("/api/apiarios/{$apiario->id}")
+            ->deleteJson("/api/apiarios/{$apiario->id}", ['password' => 'password'])
             ->assertNotFound();
+
+        $this->assertDatabaseHas('apiarios', ['id' => $apiario->id]);
+    }
+
+    public function test_con_la_contrasena_incorrecta_no_se_borra_el_apiario(): void
+    {
+        $apiario = Apiario::factory()->create();
+
+        $this->actingAs($apiario->user, 'sanctum')
+            ->deleteJson("/api/apiarios/{$apiario->id}", ['password' => 'mala'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['password']);
 
         $this->assertDatabaseHas('apiarios', ['id' => $apiario->id]);
     }
