@@ -34,7 +34,7 @@ class Colmena extends Model
     protected function casts(): array
     {
         return [
-            'fecha_alta' => 'date',
+            'fecha_alta' => 'date:Y-m-d', // Cambiamos a este formato para que no se equivoque.
         ];
     }
 
