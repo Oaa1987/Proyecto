@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UpdateColmenaRequest;
 use App\Models\Apiario;
 use App\Models\Colmena;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -49,5 +51,12 @@ class ColmenaController extends Controller
         // refresh() relee la fila de la BD para incluir el estado que pone el valor por defecto
         return response()->json($colmena->refresh(), 201);
 
+    }
+
+    public function update(UpdateColmenaRequest $request, Colmena $colmena): JsonResponse
+    {
+        $colmena->update($request->validated());
+
+        return response()->json($colmena);
     }
 }

@@ -1,0 +1,102 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Apiario;
+use App\Models\Colmena;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ColmenaTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_el_dueno_edita_su_colmena(): void
+    {
+        $user = User::factory()->create();
+        $apiario = Apiario::factory()->for($user)->create();
+        $colmena = Colmena::factory()->for($apiario)->create();
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson("/api/colmenas/{$colmena->id}", [
+                'codigo' => 'NuevoCodigo',
+                'tipo' => 'layens',
+                'estado' => 'huerfana',
+                'notas' => 'Notas actualizadas',
+            ])
+            ->assertOk();
+
+        $this->assertDatabaseHas('colmenas', [
+            'id' => $colmena->id,
+            'codigo' => 'NuevoCodigo',
+            'tipo' => 'layens',
+            'estado' => 'huerfana',
+            'notas' => 'Notas actualizadas',
+        ]);
+    }
+
+    public function test_se_puede_guardar_sin_cambiar_el_codigo(): void
+    {
+        $colmena = Colmena::factory()->create(['codigo' => 'El mismo']);
+
+        $this->actingAs($colmena->apiario->user, 'sanctum')
+            ->putJson("/api/colmenas/{$colmena->id}", ['codigo' => 'El mismo', 'tipo' => 'dadant', 'estado' => 'activa'])
+            ->assertOk();
+
+        $this->assertDatabaseHas('colmenas', ['id' => $colmena->id, 'tipo' => 'dadant']);
+    }
+
+    public function test_no_se_puede_repetir_codigo_en_el_mismo_apiario(): void
+    {
+        $colmena = Colmena::factory()->create(['codigo' => 'Libre']);
+        Colmena::factory()->for($colmena->apiario)->create(['codigo' => 'Ocupado']);
+
+        $this->actingAs($colmena->apiario->user, 'sanctum')
+            ->putJson("/api/colmenas/{$colmena->id}", ['codigo' => 'Ocupado', 'tipo' => 'langstroth', 'estado' => 'activa'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['codigo']);
+
+        $this->assertDatabaseHas('colmenas', ['id' => $colmena->id, 'codigo' => 'Libre']);
+    }
+
+    public function test_se_puede_repetir_codigo_en_otro_apiario(): void
+    {
+        $colmena = Colmena::factory()->create(['codigo' => 'Libre']);
+        // Otro apiario del mismo usuario con una colmena que ya usa el código
+        $otroApiario = Apiario::factory()->for($colmena->apiario->user)->create();
+        Colmena::factory()->for($otroApiario)->create(['codigo' => 'S-01']);
+
+        $this->actingAs($colmena->apiario->user, 'sanctum')
+            ->putJson("/api/colmenas/{$colmena->id}", ['codigo' => 'S-01', 'tipo' => 'langstroth', 'estado' => 'activa'])
+            ->assertOk();
+
+        $this->assertDatabaseHas('colmenas', ['id' => $colmena->id, 'codigo' => 'S-01']);
+    }
+
+    public function test_un_usuario_ajeno_no_puede_editarla(): void
+    {
+        $colmena = Colmena::factory()->create(['codigo' => 'Original']);
+
+        $this->actingAs(User::factory()->create(), 'sanctum')
+            ->putJson("/api/colmenas/{$colmena->id}", ['codigo' => 'Robada', 'tipo' => 'langstroth', 'estado' => 'activa'])
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('colmenas', ['id' => $colmena->id, 'codigo' => 'Original']);
+    }
+
+    public function test_la_fecha_de_alta_llega_sin_hora(): void
+    {
+        $colmena = Colmena::factory()->create();
+
+        $this->actingAs($colmena->apiario->user, 'sanctum')
+            ->putJson("/api/colmenas/{$colmena->id}", [
+                'codigo' => $colmena->codigo,
+                'tipo' => 'langstroth',
+                'estado' => 'activa',
+                'fecha_alta' => '2026-11-02',
+            ])
+            // Con 'date' a secas llegaría "2026-11-01T23:00:00.000000Z" (un día antes)
+            ->assertJsonPath('fecha_alta', '2026-11-02');
+    }
+}
