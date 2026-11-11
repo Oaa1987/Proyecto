@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import api from '../api/client'
 import { estadosColmena, tiposColmena } from '../datos/colmenas'
@@ -165,6 +165,10 @@ export default function FichaColmena() {
   const [error, setError] = useState('')
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [editando, setEditando] = useState(false)
+  const navigate = useNavigate()
+  const [errorBorrar, setErrorBorrar] = useState('')
+  const [borrando, setBorrando] = useState(false)
+  const [confirmandoBorrado, setConfirmandoBorrado] = useState(false)
   const [mostrarFormTratamiento, setMostrarFormTratamiento] = useState(false)
   const [mostrarFormAlimentacion, setMostrarFormAlimentacion] = useState(false)
 
@@ -181,6 +185,19 @@ export default function FichaColmena() {
       })
       .finally(() => setCargando(false))
   }, [id])
+
+  async function borrarColmena(e) {
+    e.preventDefault()
+    setErrorBorrar('')
+    setBorrando(true)
+    try {
+      await api.delete(`/colmenas/${colmena.id}`)
+      navigate(`/apiarios/${colmena.apiario.id}`) // volvemos a la ficha de su apiario
+    } catch (err) {
+      setErrorBorrar(mensajeDeError(err))
+      setBorrando(false)
+    }
+  }
 
   // El formulario la llama con la revisión recién guardada: la añadimos sin volver a pedir la colmena.
   // Va al principio porque el historial está ordenado de la más reciente a la más antigua
@@ -259,13 +276,47 @@ export default function FichaColmena() {
             {tiposColmena[colmena.tipo]} · {estadosColmena[colmena.estado]}
           </p>
           {colmena.notas && <p className="mt-2 whitespace-pre-line">{colmena.notas}</p>}
-          <button
-            type="button"
-            onClick={() => setEditando(true)}
-            className="mt-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
-          >
-            Editar colmena
-          </button>
+          <div className="mt-4 flex flex-wrap items-start gap-3">
+            <button
+              type="button"
+              onClick={() => setEditando(true)}
+              className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
+            >
+              Editar colmena
+            </button>
+            <div className="flex-1" />
+            <details
+              className="max-w-xl rounded-xl"
+              onToggle={(e) => setConfirmandoBorrado(e.currentTarget.open)}
+            >
+              <summary className="flex min-h-12 cursor-pointer items-center rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95">
+                {confirmandoBorrado ? 'Cerrar' : 'Eliminar colmena'}
+              </summary>
+              <form onSubmit={borrarColmena}>
+                <p className="mt-2 text-gris">
+                  Se borrarán la colmena y todo su historial. No se puede deshacer. Si quieres conservarlo,
+                  cambia su estado a "Muerta" o "Vendida".
+                </p>
+                <p
+                  role="alert"
+                  className={
+                    errorBorrar
+                      ? 'mt-3 rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo'
+                      : 'sr-only'
+                  }
+                >
+                  {errorBorrar}
+                </p>
+                <button
+                  type="submit"
+                  disabled={borrando}
+                  className="mt-4 min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60"
+                >
+                  {borrando ? 'Eliminando…' : 'Confirmar'}
+                </button>
+              </form>
+            </details>
+          </div>
         </>
       )}
 
