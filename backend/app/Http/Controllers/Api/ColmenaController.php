@@ -8,6 +8,8 @@ use App\Models\Apiario;
 use App\Models\Colmena;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class ColmenaController extends Controller
@@ -58,5 +60,14 @@ class ColmenaController extends Controller
         $colmena->update($request->validated());
 
         return response()->json($colmena);
+    }
+
+    public function destroy(Colmena $colmena): Response
+    {
+        Gate::authorize('update', $colmena);
+
+        $colmena->delete();
+
+        return response()->noContent();
     }
 }

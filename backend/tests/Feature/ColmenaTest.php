@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Alimentacion;
 use App\Models\Apiario;
 use App\Models\Colmena;
 use App\Models\User;
@@ -98,5 +99,29 @@ class ColmenaTest extends TestCase
             ])
             // Con 'date' a secas llegaría "2026-11-01T23:00:00.000000Z" (un día antes)
             ->assertJsonPath('fecha_alta', '2026-11-02');
+    }
+
+    public function test_el_dueno_borra_su_colmena_y_su_historial(): void
+    {
+        $colmena = Colmena::factory()->create();
+        $alimentacion = Alimentacion::factory()->for($colmena)->create();
+
+        $this->actingAs($colmena->apiario->user, 'sanctum')
+            ->deleteJson("/api/colmenas/{$colmena->id}")
+            ->assertNoContent();
+
+        $this->assertDatabaseMissing('colmenas', ['id' => $colmena->id]);
+        $this->assertDatabaseMissing('alimentaciones', ['id' => $alimentacion->id]);
+    }
+
+    public function test_un_usuario_ajeno_no_puede_borrarla(): void
+    {
+        $colmena = Colmena::factory()->create();
+
+        $this->actingAs(User::factory()->create(), 'sanctum')
+            ->deleteJson("/api/colmenas/{$colmena->id}")
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('colmenas', ['id' => $colmena->id]);
     }
 }
