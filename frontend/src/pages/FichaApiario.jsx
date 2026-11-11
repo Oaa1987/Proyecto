@@ -6,6 +6,7 @@ import api from '../api/client'
 import { estadosColmena, tiposColmena } from '../datos/colmenas'
 import FormularioColmena from '../components/FormularioColmena'
 import FormularioApiario from '../components/FormularioApiario'
+import Campo from '../components/Campo'
 
 // Enlace de vuelta al listado, arriba de la ficha y en la pantalla de error
 function VolverAApiarios() {
@@ -28,9 +29,11 @@ export default function FichaApiario() {
   const [error, setError] = useState('')
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [editando, setEditando] = useState(false)
+  const [password, setPassword] = useState('')
   const navigate = useNavigate()
   const [errorBorrar, setErrorBorrar] = useState('')
   const [borrando, setBorrando] = useState(false)
+  const [confirmandoBorrado, setConfirmandoBorrado] = useState(false)
 
   useEffect(() => {
     api
@@ -51,11 +54,12 @@ export default function FichaApiario() {
     // Objeto y array nuevos: si solo hiciéramos push, React no vería el cambio y no repintaría
     setApiario({ ...apiario, colmenas: [...apiario.colmenas, colmena] })
   }
-  async function borrarApiario() {
+  async function borrarApiario(e) {
+    e.preventDefault() // sin esto, el <form> recargaría la página
     setErrorBorrar('')
     setBorrando(true)
     try {
-      await api.delete(`/apiarios/${apiario.id}`)
+      await api.delete(`/apiarios/${apiario.id}`, { data: { password } })
       navigate('/apiarios') // el apiario ya no existe: volvemos al listado
     } catch (err) {
       setErrorBorrar(mensajeDeError(err))
@@ -127,34 +131,49 @@ export default function FichaApiario() {
               </button>
             )}
             <div className="flex-1" /> {/* empuja el botón de borrar a la derecha */}
-            <details className="max-w-xl rounded-xl">
-              <summary className="flex min-h-12 rounded-lg bg-white cursor-pointer items-center px-4 font-bold text-rojo">
-                Eliminar apiario
+            {/* onToggle avisa al abrir o cerrar el <details>: lo guardamos para cambiar el texto */}
+            <details
+              className="max-w-xl rounded-xl"
+              onToggle={(e) => setConfirmandoBorrado(e.currentTarget.open)}
+            >
+              <summary className="flex min-h-12 rounded-lg bg-rojo cursor-pointer items-center px-4 font-bold text-white hover:brightness-95">
+                {confirmandoBorrado ? 'Cerrar' : 'Eliminar apiario'}
               </summary>
-              <p className="mt-2 text-gris">
-                Se borrarán el apiario
-                {apiario.colmenas.length === 1 && ', su colmena'}
-                {apiario.colmenas.length > 1 && `, sus ${apiario.colmenas.length} colmenas`} y todo su
-                historial. No se puede deshacer.
-              </p>
-              <p
-                role="alert"
-                className={
-                  errorBorrar
-                    ? 'mt-3 rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo'
-                    : 'sr-only'
-                }
-              >
-                {errorBorrar}
-              </p>
-              <button
-                type="button"
-                onClick={borrarApiario}
-                disabled={borrando}
-                className="mt-4 min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60"
-              >
-                {borrando ? 'Eliminando…' : 'Eliminar este apiario'}
-              </button>
+              {/* Un <form> de verdad: así Enter en la contraseña envía, como en cualquier formulario */}
+              <form onSubmit={borrarApiario}>
+                <p className="mt-2 text-gris">
+                  Se borrarán el apiario
+                  {apiario.colmenas.length === 1 && ', su colmena'}
+                  {apiario.colmenas.length > 1 && `, sus ${apiario.colmenas.length} colmenas`} y todo su
+                  historial. No se puede deshacer.
+                </p>
+                <Campo
+                  id="password-borrar"
+                  etiqueta="Contraseña"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+
+                <p
+                  role="alert"
+                  className={
+                    errorBorrar
+                      ? 'mt-3 rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo'
+                      : 'sr-only'
+                  }
+                >
+                  {errorBorrar}
+                </p>
+                <button
+                  type="submit"
+                  disabled={borrando}
+                  className="mt-4 min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60"
+                >
+                  {borrando ? 'Eliminando…' : 'Confirmar'}
+                </button>
+              </form>
             </details>
           </div>
 
