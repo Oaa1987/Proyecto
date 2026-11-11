@@ -3,6 +3,82 @@ import { mensajeDeError } from '../api/errores'
 import Campo from '../components/Campo'
 import { useAuth } from '../context/useAuth'
 
+// Cambia el nombre y el email (RF-04). Empieza con los datos actuales del usuario
+function EditarPerfil() {
+  const { user, actualizarPerfil } = useAuth()
+  const [datos, setDatos] = useState({ name: user.name, email: user.email })
+  const [errores, setErrores] = useState({})
+  const [mensaje, setMensaje] = useState('')
+  const [cargando, setCargando] = useState(false)
+
+  function cambiar(e) {
+    setDatos({ ...datos, [e.target.name]: e.target.value })
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setErrores({})
+    setMensaje('')
+    setCargando(true)
+    try {
+      await actualizarPerfil(datos)
+      setMensaje('Cambios guardados.')
+    } catch (err) {
+      if (err.response?.status === 422) {
+        // Laravel devuelve { campo: [mensajes] }: mostramos el primero de cada campo
+        const porCampo = {}
+        for (const [campo, mensajes] of Object.entries(err.response.data.errors)) {
+          porCampo[campo] = mensajes[0]
+        }
+        setErrores(porCampo)
+      } else {
+        setMensaje(mensajeDeError(err))
+      }
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm">
+      <Campo
+        id="name"
+        name="name"
+        etiqueta="Nombre"
+        required
+        maxLength={255}
+        autoComplete="name"
+        value={datos.name}
+        onChange={cambiar}
+        error={errores.name}
+      />
+      <Campo
+        id="email"
+        name="email"
+        etiqueta="Email"
+        type="email"
+        required
+        maxLength={255}
+        autoComplete="email"
+        value={datos.email}
+        onChange={cambiar}
+        error={errores.email}
+      />
+      {/* role="status": el lector de pantalla lee "Cambios guardados" sin interrumpir */}
+      <p role="status" className={mensaje ? 'text-sm font-semibold' : 'sr-only'}>
+        {mensaje}
+      </p>
+      <button
+        type="submit"
+        disabled={cargando}
+        className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+      >
+        {cargando ? 'Guardando…' : 'Guardar cambios'}
+      </button>
+    </form>
+  )
+}
+
 // Borra la cuenta y todos sus datos (RF-07). Pide la contraseña porque no se puede deshacer
 function EliminarCuenta() {
   const { eliminarCuenta } = useAuth()
@@ -61,10 +137,8 @@ function EliminarCuenta() {
   )
 }
 
-// Datos de la cuenta. El usuario ya está en el contexto desde el login, así que no hace falta pedirlo a la API
+// Página del perfil. Editar datos y eliminar cuenta.
 export default function Perfil() {
-  const { user } = useAuth()
-
   useEffect(() => {
     document.title = 'Perfil · Nectara'
   }, [])
@@ -73,15 +147,7 @@ export default function Perfil() {
     <>
       <h1 className="mb-4 text-[28px]">Mi perfil</h1>
 
-      <div className="rounded-xl bg-white p-4 shadow-sm">
-        <p>
-          <strong>Nombre:</strong> {user.name}
-        </p>
-        <p>
-          <strong>Email:</strong> {user.email}
-        </p>
-      </div>
-
+      <EditarPerfil />
       <EliminarCuenta />
     </>
   )

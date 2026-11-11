@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import api from '../api/client'
-import { borrarSesion, guardarSesion, leerSesion } from '../api/sesion'
+import { actualizarUsuario, borrarSesion, guardarSesion, leerSesion } from '../api/sesion'
 import { AuthContext } from './authContext'
 
 // Guarda quién ha iniciado sesión y lo comparte con toda la aplicación
@@ -32,6 +32,12 @@ export function AuthProvider({ children }) {
       setUser(null)
     }
   }
+  // Guarda nombre y email (RF-04). Sin try: si hay errores 422, llegan al formulario
+  async function actualizarPerfil(datos) {
+    const { data } = await api.put('/user', datos)
+    actualizarUsuario(data) // en el navegador, para que sobreviva a una recarga
+    setUser(data) // en React, para que se vea ya (también en el menú)
+  }
 
   // Sin try/finally: si la contraseña es incorrecta, la sesión sigue y el error llega al formulario
   async function eliminarCuenta(password) {
@@ -41,7 +47,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, registro, logout, eliminarCuenta }}>
+    <AuthContext.Provider value={{ user, login, registro, logout, actualizarPerfil, eliminarCuenta }}>
       {children}
     </AuthContext.Provider>
   )

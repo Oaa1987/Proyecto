@@ -37,3 +37,15 @@ export function borrarSesion() {
     almacen.removeItem('user')
   }
 }
+
+// Tras editar el perfil: cambia el usuario guardado sin tocar el token.
+// Se escribe en el mismo almacén que eligió el login (localStorage si "Recuérdame", si no sessionStorage)
+export function actualizarUsuario(user) {
+  const almacen = localStorage.getItem('token') ? localStorage : sessionStorage
+  almacen.setItem('user', JSON.stringify(user))
+
+  // Si el login recordaba el email, que recuerde el nuevo
+  if (localStorage.getItem('email')) {
+    localStorage.setItem('email', user.email)
+  }
+}
