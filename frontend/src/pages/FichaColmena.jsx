@@ -10,6 +10,7 @@ import FormularioRevision from '../components/FormularioRevision'
 import FormularioTratamiento from '../components/FormularioTratamiento'
 import { tiposAlimentacion, unidadesAlimentacion } from '../datos/alimentaciones'
 import FormularioAlimentacion from '../components/FormularioAlimentacion'
+import FormularioColmena from '../components/FormularioColmena'
 
 // Enlace de vuelta: al apiario de la colmena si ya lo conocemos, si no al listado
 function Volver({ apiario }) {
@@ -163,6 +164,7 @@ export default function FichaColmena() {
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
+  const [editando, setEditando] = useState(false)
   const [mostrarFormTratamiento, setMostrarFormTratamiento] = useState(false)
   const [mostrarFormAlimentacion, setMostrarFormAlimentacion] = useState(false)
 
@@ -230,14 +232,45 @@ export default function FichaColmena() {
     <>
       <Volver apiario={colmena.apiario} />
 
-      <h1 className="text-[28px]">Colmena {colmena.codigo}</h1>
-      <p className="text-gris">
-        {tiposColmena[colmena.tipo]} · {estadosColmena[colmena.estado]}
-      </p>
-      {colmena.notas && <p className="mt-2 whitespace-pre-line">{colmena.notas}</p>}
+      {editando ? (
+        <>
+          <h1 className="mb-4 text-[28px]">Editar colmena</h1>
+          <FormularioColmena
+            inicial={{
+              codigo: colmena.codigo,
+              tipo: colmena.tipo,
+              estado: colmena.estado,
+              fecha_alta: colmena.fecha_alta ?? '',
+              notas: colmena.notas ?? '',
+            }}
+            textoBoton="Guardar cambios"
+            enviar={(datos) => api.put(`/colmenas/${colmena.id}`, datos)}
+            onGuardado={(actualizada) => {
+              setColmena({ ...colmena, ...actualizada })
+              setEditando(false)
+            }}
+            onCancelar={() => setEditando(false)}
+          />
+        </>
+      ) : (
+        <>
+          <h1 className="text-[28px]">Colmena {colmena.codigo}</h1>
+          <p className="text-gris">
+            {tiposColmena[colmena.tipo]} · {estadosColmena[colmena.estado]}
+          </p>
+          {colmena.notas && <p className="mt-2 whitespace-pre-line">{colmena.notas}</p>}
+          <button
+            type="button"
+            onClick={() => setEditando(true)}
+            className="mt-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
+          >
+            Editar colmena
+          </button>
+        </>
+      )}
 
-      {/* Desde 1024 px, revisiones y tratamientos lado a lado; en móvil, una debajo de otra */}
-      <div className="mt-8 grid items-start gap-8 lg:grid-cols-2">
+      {/* Móvil: una sección debajo de otra; desde 1024 px, dos columnas; desde 1280 px, las tres en fila */}
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-2 xl:grid-cols-3">
         <section>
           <h2 className="mb-4 text-xl">Revisiones ({colmena.revisiones.length})</h2>
 

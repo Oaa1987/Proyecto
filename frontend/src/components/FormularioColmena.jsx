@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { mensajeDeError } from '../api/errores'
-import { tiposColmena } from '../datos/colmenas'
+import { tiposColmena, estadosColmena } from '../datos/colmenas'
 import Campo from './Campo'
+import Desplegable from './Desplegable'
 
 const formularioVacio = {
   codigo: '',
@@ -95,6 +96,18 @@ export default function FormularioColmena({ inicial, textoBoton, enviar, onGuard
         </select>
         {errores.tipo && <p className="mt-1 text-sm font-semibold text-rojo">{errores.tipo}</p>}
       </div>
+
+      {/* Solo al editar (llega inicial): al crear, el backend siempre la deja "activa" */}
+      {inicial && (
+        <Desplegable
+          id="estado"
+          etiqueta="Estado"
+          opciones={estadosColmena}
+          value={datos.estado}
+          onChange={cambiar}
+          error={errores.estado}
+        />
+      )}
 
       <Campo
         id="fecha_alta"
