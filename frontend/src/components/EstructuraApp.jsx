@@ -14,16 +14,6 @@ const secciones = [
   { ruta: '/perfil', texto: 'Perfil', Icono: CircleUser },
 ]
 
-// Enlaces legales (LSSI-CE) y versión. className decide dónde se ve: barra lateral o final de la página
-function PieApp({ className }) {
-  return (
-    <footer className={`flex-col items-center gap-1 ${className}`}>
-      <PieLegal />
-      <p className="text-[13px] text-black">Nectara · v{version}</p>
-    </footer>
-  )
-}
-
 // Estructura de las páginas con sesión iniciada: cabecera, menú y, en <Outlet />, la página
 // de la ruta actual. En móvil el menú va abajo, al alcance del pulgar; desde 768 px, a la izquierda
 export default function EstructuraApp() {
@@ -94,8 +84,9 @@ export default function EstructuraApp() {
               </li>
             ))}
           </ul>
-          {/* Desde tablet, al fondo de la barra lateral (mt-auto la empuja abajo). En móvil va al final de la página */}
-          <PieApp className="mt-auto hidden p-3 md:flex" />
+          {/* Enlaces legales (LSSI-CE): desde tablet, al fondo de la barra lateral (mt-auto la empuja abajo).
+              En móvil van en el pie de la página */}
+          <PieLegal className="mt-auto hidden p-3 md:block" />
         </nav>
 
         {/* scrollbar-gutter: el hueco de la barra siempre reservado, para que el contenido no salte */}
@@ -109,7 +100,10 @@ export default function EstructuraApp() {
             <div className="flex-1">
               <Outlet />
             </div>
-            <PieApp className="mt-10 flex md:hidden" />
+            <footer className="mt-10 flex flex-col gap-2">
+              <PieLegal className="md:hidden" />
+              <p className="text-right text-[13px] text-black">Nectara · v{version}</p>
+            </footer>
           </div>
         </main>
       </div>
