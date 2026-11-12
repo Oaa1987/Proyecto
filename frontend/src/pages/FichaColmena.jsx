@@ -361,7 +361,10 @@ export default function FichaColmena() {
           </button>
 
           {mostrarFormTratamiento && (
-            <FormularioTratamiento colmenaId={colmena.id} onCreado={anadirTratamiento} />
+            <FormularioTratamiento
+              enviar={(datos) => api.post(`/colmenas/${colmena.id}/tratamientos`, datos)}
+              onCreado={anadirTratamiento}
+            />
           )}
 
           {colmena.tratamientos.length === 0 ? (

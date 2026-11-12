@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import api from '../api/client'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
 import { hoy } from '../datos/revisiones'
 import { motivosTratamiento } from '../datos/tratamientos'
@@ -18,8 +17,8 @@ function formularioVacio() {
   }
 }
 
-// Alta de un tratamiento desde la ficha de su colmena (FU-09)
-export default function FormularioTratamiento({ colmenaId, onCreado }) {
+// Alta de un tratamiento: en una colmena(FU-09) o en varias del apiario(RF-21).
+export default function FormularioTratamiento({ enviar, onCreado, onCancelar, children }) {
   const [datos, setDatos] = useState(formularioVacio)
   const [errores, setErrores] = useState({})
   const [errorGeneral, setErrorGeneral] = useState('')
@@ -36,13 +35,15 @@ export default function FormularioTratamiento({ colmenaId, onCreado }) {
     setCargando(true)
 
     try {
-      const { data } = await api.post(`/colmenas/${colmenaId}/tratamientos`, datos)
+      const { data } = await enviar(datos)
       onCreado(data)
       setDatos(formularioVacio())
     } catch (err) {
       if (err.response?.status === 422) {
-        setErrores(erroresPorCampo(err))
-        setErrorGeneral('Revisa los campos marcados.')
+        const porCampo = erroresPorCampo(err)
+        setErrores(porCampo)
+        // El error de la lista de colmenas (RF-21) no tiene campo propio: va en el aviso general
+        setErrorGeneral(porCampo.colmenas ?? 'Revisa los campos marcados.')
       } else {
         setErrorGeneral(mensajeDeError(err))
       }
@@ -57,6 +58,7 @@ export default function FormularioTratamiento({ colmenaId, onCreado }) {
       className="mb-6 flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm"
     >
       <h3 className="text-lg font-bold">Nuevo tratamiento</h3>
+      {children}
 
       <Campo
         id="producto"
@@ -152,13 +154,25 @@ export default function FormularioTratamiento({ colmenaId, onCreado }) {
         {errorGeneral}
       </p>
 
-      <button
-        type="submit"
-        disabled={cargando}
-        className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
-      >
-        {cargando ? 'Guardando…' : 'Guardar tratamiento'}
-      </button>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <button
+          type="submit"
+          disabled={cargando}
+          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+        >
+          {cargando ? 'Guardando…' : 'Guardar tratamiento'}
+        </button>
+
+        {onCancelar && (
+          <button
+            type="button"
+            onClick={onCancelar}
+            className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 md:min-h-[52px]"
+          >
+            Cancelar
+          </button>
+        )}
+      </div>
     </form>
   )
 }
