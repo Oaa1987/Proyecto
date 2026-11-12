@@ -32,12 +32,11 @@ class AsistenteController extends Controller
             ], 503);
         }
 
-        // TODO: guardar la consulta en la tabla consultas_ia. Antes de descomentarlo hacen falta
-        // el modelo ConsultaIA (con $table = 'consultas_ia') y la relación consultasIa() en User
-        // $request->user()->consultasIa()->create([
-        //     'pregunta' => $datos['pregunta'],
-        //     'respuesta' => $respuesta,
-        // ]);
+        // Guardamos solo las consultas respondidas; la relación pone el user_id
+        $request->user()->consultasIa()->create([
+            'pregunta' => $datos['pregunta'],
+            'respuesta' => $respuesta,
+        ]);
 
         return response()->json([
             'respuesta' => $respuesta,

@@ -59,6 +59,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Preguntas que el usuario ha hecho al asistente de IA (RF-30).
+     */
+    public function consultasIa(): HasMany
+    {
+        return $this->hasMany(ConsultaIA::class);
+    }
+
+    /**
      * Colmenas del usuario. No tienen user_id: se llega a ellas a través de sus apiarios.
      */
     public function colmenas(): HasManyThrough
