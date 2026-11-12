@@ -19,6 +19,11 @@ function EditarPerfil() {
     e.preventDefault()
     setErrores({})
     setMensaje('')
+    // Si no ha cambiado nada, no molestamos al servidor
+    if (datos.name.trim() === user.name && datos.email.trim() === user.email) {
+      setMensaje('No hay cambios que guardar.')
+      return
+    }
     setCargando(true)
     try {
       await actualizarPerfil(datos)
