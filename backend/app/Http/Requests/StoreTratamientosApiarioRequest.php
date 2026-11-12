@@ -32,8 +32,8 @@ class StoreTratamientosApiarioRequest extends StoreTratamientoRequest
             // Sin el unique del padre: aquí no hay una colmena, sino varias (se comprueba en after)
             'producto' => ['required', 'string', 'max:100'],
             'colmenas' => ['required', 'array', 'min:1'],
-            // Cada id, una vez y solo de ESTE apiario: impide colar colmenas de otro apicultor
-            'colmenas.*' => ['integer', 'distinct', Rule::exists('colmenas', 'id')->where('apiario_id', $this->route('apiario')->id)],
+            // Cada id, una vez y solo de ESTE apiario: impide colar colmenas de otro apicultor y no estar muertas ni vendidas (no se pueden tratar).
+            'colmenas.*' => ['integer', 'distinct', Rule::exists('colmenas', 'id')->where('apiario_id', $this->route('apiario')->id)->whereNotIn('estado', ['muerta', 'vendida'])],
         ];
     }
 

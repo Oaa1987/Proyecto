@@ -135,4 +135,28 @@ class TratamientoTest extends TestCase
 
         $this->assertDatabaseCount('tratamientos', 0);
     }
+
+    public function test_una_colmena_muerta_no_se_puede_tratar(): void
+    {
+        $colmena = Colmena::factory()->create(['estado' => 'muerta']);
+
+        $this->actingAs($colmena->apiario->user, 'sanctum')
+            ->postJson("/api/colmenas/{$colmena->id}/tratamientos", $this->apivar)
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('tratamientos', 0);
+    }
+
+    public function test_una_colmena_vendida_no_entra_en_el_tratamiento_de_varias(): void
+    {
+        $viva = Colmena::factory()->create();
+        $vendida = Colmena::factory()->for($viva->apiario)->create(['estado' => 'vendida']);
+
+        $this->actingAs($viva->apiario->user, 'sanctum')
+            ->postJson("/api/apiarios/{$viva->apiario_id}/tratamientos", [...$this->apivar, 'colmenas' => [$viva->id, $vendida->id]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['colmenas.1']);
+
+        $this->assertDatabaseCount('tratamientos', 0);
+    }
 }

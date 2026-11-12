@@ -350,15 +350,18 @@ export default function FichaColmena() {
 
         <section>
           <h2 className="mb-4 text-xl">Tratamientos ({colmena.tratamientos.length})</h2>
-
-          <button
-            type="button"
-            onClick={() => setMostrarFormTratamiento(!mostrarFormTratamiento)}
-            aria-expanded={mostrarFormTratamiento}
-            className="mb-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
-          >
-            {mostrarFormTratamiento ? 'Cerrar sin guardar' : 'Nuevo tratamiento'}
-          </button>
+          {['muerta', 'vendida'].includes(colmena.estado) ? (
+            <p className="mb-4 text-gris">Una colmena muerta o vendida no se puede tratar.</p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setMostrarFormTratamiento(!mostrarFormTratamiento)}
+              aria-expanded={mostrarFormTratamiento}
+              className="mb-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
+            >
+              {mostrarFormTratamiento ? 'Cerrar sin guardar' : 'Nuevo tratamiento'}
+            </button>
+          )}
 
           {mostrarFormTratamiento && (
             <FormularioTratamiento
