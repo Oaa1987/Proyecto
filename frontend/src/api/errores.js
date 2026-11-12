@@ -1,6 +1,5 @@
 // Traduce un error de la API a un mensaje para el usuario.
-// Con un 422 (validación de Laravel) devuelve el primer error; los formularios que
-// muestran el error junto a cada campo leen antes err.response.data.errors
+// muestran el error junto a cada campo usan antes erroresPorCampo(err)
 export function mensajeDeError(err) {
   const { status, data } = err.response ?? {}
 
@@ -17,4 +16,13 @@ export function mensajeDeError(err) {
     return data?.message || 'Tu cuenta está bloqueada.'
   }
   return 'No se pudo conectar con el servidor.'
+}
+
+// Laravel devuelve { campo: [mensajes] } en un 422: nos quedamos con el primero de cada campo
+export function erroresPorCampo(err) {
+  const porCampo = {}
+  for (const [campo, mensajes] of Object.entries(err.response.data.errors)) {
+    porCampo[campo] = mensajes[0]
+  }
+  return porCampo
 }

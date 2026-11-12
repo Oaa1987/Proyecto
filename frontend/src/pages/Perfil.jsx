@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { mensajeDeError } from '../api/errores'
+import { erroresPorCampo, mensajeDeError } from '../api/errores'
 import Campo from '../components/Campo'
 import { useAuth } from '../context/useAuth'
 
@@ -25,12 +25,7 @@ function EditarPerfil() {
       setMensaje('Cambios guardados.')
     } catch (err) {
       if (err.response?.status === 422) {
-        // Laravel devuelve { campo: [mensajes] }: mostramos el primero de cada campo
-        const porCampo = {}
-        for (const [campo, mensajes] of Object.entries(err.response.data.errors)) {
-          porCampo[campo] = mensajes[0]
-        }
-        setErrores(porCampo)
+        setErrores(erroresPorCampo(err))
       } else {
         setMensaje(mensajeDeError(err))
       }

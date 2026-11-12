@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import api from '../api/client'
-import { mensajeDeError } from '../api/errores'
+import { erroresPorCampo, mensajeDeError } from '../api/errores'
 import { hoy } from '../datos/revisiones'
 import { tiposAlimentacion, unidadesAlimentacion } from '../datos/alimentaciones'
 import Campo from './Campo'
@@ -39,12 +39,7 @@ export default function FormularioAlimentacion({ colmenaId, onCreada }) {
       setDatos(formularioVacio())
     } catch (err) {
       if (err.response?.status === 422) {
-        // Laravel devuelve { campo: [mensajes] }: mostramos el primero de cada campo
-        const porCampo = {}
-        for (const [campo, mensajes] of Object.entries(err.response.data.errors)) {
-          porCampo[campo] = mensajes[0]
-        }
-        setErrores(porCampo)
+        setErrores(erroresPorCampo(err))
         setErrorGeneral('Revisa los campos marcados.')
       } else {
         setErrorGeneral(mensajeDeError(err))

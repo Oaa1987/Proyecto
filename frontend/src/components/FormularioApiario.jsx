@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { mensajeDeError } from '../api/errores'
+import { erroresPorCampo, mensajeDeError } from '../api/errores'
 import Campo from '../components/Campo'
 
 const ordenCampos = ['nombre', 'ubicacion', 'latitud', 'longitud', 'descripcion']
@@ -41,12 +41,7 @@ export default function FormularioApiario({ inicial, textoBoton, enviar, onGuard
       onGuardado(data)
     } catch (err) {
       if (err.response?.status === 422) {
-        // Laravel devuelve { campo: [mensajes] }: mostramos el primero de cada campo
-        const porCampo = {}
-        for (const [campo, mensajes] of Object.entries(err.response.data.errors)) {
-          porCampo[campo] = mensajes[0]
-        }
-        setErrores(porCampo)
+        setErrores(erroresPorCampo(err))
         setErrorGeneral('Revisa los campos marcados.')
       } else {
         setErrorGeneral(mensajeDeError(err))

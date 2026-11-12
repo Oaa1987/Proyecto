@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { mensajeDeError } from '../api/errores'
+import { erroresPorCampo, mensajeDeError } from '../api/errores'
 import { tiposColmena, estadosColmena } from '../datos/colmenas'
 import Campo from './Campo'
 import Desplegable from './Desplegable'
@@ -40,12 +40,7 @@ export default function FormularioColmena({ inicial, textoBoton, enviar, onGuard
       setDatos(formularioVacio)
     } catch (err) {
       if (err.response?.status === 422) {
-        // Laravel devuelve { campo: [mensajes] }: mostramos el primero de cada campo
-        const porCampo = {}
-        for (const [campo, mensajes] of Object.entries(err.response.data.errors)) {
-          porCampo[campo] = mensajes[0]
-        }
-        setErrores(porCampo)
+        setErrores(erroresPorCampo(err))
         setErrorGeneral('Revisa los campos marcados.')
       } else {
         setErrorGeneral(mensajeDeError(err))
