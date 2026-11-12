@@ -63,7 +63,10 @@ export default function FormularioRevision({ colmenaId, onCreada }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mb-6 flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm">
+    <form
+      onSubmit={handleSubmit}
+      className="mb-6 flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm"
+    >
       <h3 className="text-lg font-bold">Nueva revisión</h3>
 
       <Campo
@@ -192,7 +195,7 @@ export default function FormularioRevision({ colmenaId, onCreada }) {
         disabled={cargando}
         className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
       >
-        {cargando ? 'Guardando…' : 'Guardar y cerrar'}
+        {cargando ? 'Guardando…' : 'Guardar revisión'}
       </button>
     </form>
   )
