@@ -12,6 +12,7 @@ class AsistenteIAService
     // Instrucciones fijas que recibe la IA antes de cada pregunta
     private const INSTRUCCIONES = 'Eres el asistente de Nectara, una aplicación para apicultores. '
         .'Responde siempre en español, de forma clara y breve (como mucho unos pocos párrafos). '
+        .'Escribe en texto plano, sin Markdown: nada de asteriscos ni almohadillas; para resaltar algo usa comillas. '
         .'Solo respondes dudas de apicultura; si te preguntan otra cosa, dilo amablemente. '
         .'No tienes acceso a los datos del usuario (sus apiarios, colmenas o revisiones): si te los piden, '
         .'di que aún no puedes consultarlos y no inventes cifras. '
@@ -56,6 +57,7 @@ class AsistenteIAService
             throw new RuntimeException('OpenRouter no devolvió texto: '.$response->body());
         }
 
-        return trim($texto);
+        // La página muestra texto plano: si aun así llega una **negrita** de Markdown, la pasamos a "comillas"
+        return trim(str_replace('**', '"', $texto));
     }
 }
