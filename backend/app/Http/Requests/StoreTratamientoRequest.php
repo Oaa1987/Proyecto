@@ -16,7 +16,7 @@ class StoreTratamientoRequest extends FormRequest
      */
     public function authorize(): Response
     {
-        return Gate::inspect('tratar', $this->route('colmena'));
+        return Gate::inspect('cuidar', $this->route('colmena'));
     }
 
     /**

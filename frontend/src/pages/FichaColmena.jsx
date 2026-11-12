@@ -388,14 +388,18 @@ export default function FichaColmena() {
         <section>
           <h2 className="mb-4 text-xl">Alimentación ({colmena.alimentaciones.length})</h2>
 
-          <button
-            type="button"
-            onClick={() => setMostrarFormAlimentacion(!mostrarFormAlimentacion)}
-            aria-expanded={mostrarFormAlimentacion}
-            className="mb-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
-          >
-            {mostrarFormAlimentacion ? 'Cerrar sin guardar' : 'Nueva alimentación'}
-          </button>
+          {['muerta', 'vendida'].includes(colmena.estado) ? (
+            <p className="mb-4 text-gris">Una colmena muerta o vendida no se puede alimentar.</p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setMostrarFormAlimentacion(!mostrarFormAlimentacion)}
+              aria-expanded={mostrarFormAlimentacion}
+              className="mb-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
+            >
+              {mostrarFormAlimentacion ? 'Cerrar sin guardar' : 'Nueva alimentación'}
+            </button>
+          )}
 
           {mostrarFormAlimentacion && (
             <FormularioAlimentacion colmenaId={colmena.id} onCreada={anadirAlimentacion} />

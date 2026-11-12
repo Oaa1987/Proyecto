@@ -15,7 +15,7 @@ class StoreAlimentacionRequest extends FormRequest
      */
     public function authorize(): Response
     {
-        return Gate::inspect('update', $this->route('colmena'));
+        return Gate::inspect('cuidar', $this->route('colmena'));
     }
 
     /**

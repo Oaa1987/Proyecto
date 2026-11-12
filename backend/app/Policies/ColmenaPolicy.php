@@ -16,9 +16,9 @@ class ColmenaPolicy
     }
 
     /**
-     * Tratar una colmena: tiene que ser tuya y seguir viva en tu apiario.
+     * Cuidar una colmena (tratarla o alimentarla): tiene que ser tuya y seguir viva en tu apiario.
      */
-    public function tratar(User $user, Colmena $colmena): Response
+    public function cuidar(User $user, Colmena $colmena): Response
     {
         // Primero la misma comprobación de dueño (404 si es de otro)
         $esDelUsuario = $this->update($user, $colmena);
@@ -27,7 +27,7 @@ class ColmenaPolicy
         }
 
         return in_array($colmena->estado, ['muerta', 'vendida'], true)
-            ? Response::deny('Una colmena muerta o vendida no se puede tratar.')
+            ? Response::deny('Una colmena muerta o vendida no admite tratamientos ni alimentaciones.')
             : Response::allow();
     }
 }

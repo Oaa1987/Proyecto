@@ -111,4 +111,15 @@ class AlimentacionTest extends TestCase
 
         $respuesta->assertCreated();
     }
+
+    public function test_una_colmena_vendida_no_se_puede_alimentar(): void
+    {
+        $colmena = Colmena::factory()->create(['estado' => 'vendida']);
+
+        $this->actingAs($colmena->apiario->user, 'sanctum')
+            ->postJson("/api/colmenas/{$colmena->id}/alimentaciones", ['fecha' => '2026-11-01', 'tipo' => 'candy', 'cantidad' => 1])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('alimentaciones', 0);
+    }
 }
