@@ -6,6 +6,7 @@ import api from '../api/client'
 import { estadosColmena, tiposColmena } from '../datos/colmenas'
 import FormularioColmena from '../components/FormularioColmena'
 import FormularioApiario from '../components/FormularioApiario'
+import FormularioTratamiento from '../components/FormularioTratamiento'
 import Campo from '../components/Campo'
 
 // Enlace de vuelta al listado, arriba de la ficha y en la pantalla de error
@@ -34,6 +35,9 @@ export default function FichaApiario() {
   const [errorBorrar, setErrorBorrar] = useState('')
   const [borrando, setBorrando] = useState(false)
   const [confirmandoBorrado, setConfirmandoBorrado] = useState(false)
+  const [tratando, setTratando] = useState(false)
+  const [seleccionadas, setSeleccionadas] = useState([]) // ids de las colmenas marcadas
+  const [avisoTratamiento, setAvisoTratamiento] = useState('')
 
   useEffect(() => {
     api
@@ -54,6 +58,24 @@ export default function FichaApiario() {
     // Objeto y array nuevos: si solo hiciéramos push, React no vería el cambio y no repintaría
     setApiario({ ...apiario, colmenas: [...apiario.colmenas, colmena] })
   }
+
+  // Marca o desmarca una colmena. Array nuevo con filter o [...]: React necesita un objeto nuevo para repintar
+  function marcar(colmenaId) {
+    setSeleccionadas(
+      seleccionadas.includes(colmenaId)
+        ? seleccionadas.filter((id) => id !== colmenaId)
+        : [...seleccionadas, colmenaId],
+    )
+  }
+
+  function tratamientoRegistrado(creados) {
+    setTratando(false)
+    setSeleccionadas([])
+    setAvisoTratamiento(
+      `Tratamiento registrado en ${creados.length} ${creados.length === 1 ? 'colmena' : 'colmenas'}.`,
+    )
+  }
+
   async function borrarApiario(e) {
     e.preventDefault() // sin esto, el <form> recargaría la página
     setErrorBorrar('')
@@ -80,6 +102,9 @@ export default function FichaApiario() {
       </>
     )
   }
+  // Una colmena muerta o vendida no se trata
+  const tratables = apiario.colmenas.filter((colmena) => !['muerta', 'vendida'].includes(colmena.estado))
+  const todasMarcadas = tratables.length > 0 && seleccionadas.length === tratables.length
 
   return (
     <>
@@ -128,6 +153,18 @@ export default function FichaApiario() {
                 className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
               >
                 Añadir colmena
+              </button>
+            )}
+            {!tratando && tratables.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setTratando(true)
+                  setAvisoTratamiento('')
+                }}
+                className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
+              >
+                Tratar varias colmenas
               </button>
             )}
             <div className="flex-1" /> {/* empuja el botón de borrar a la derecha */}
@@ -184,6 +221,51 @@ export default function FichaApiario() {
               onGuardado={anadirColmena}
               onCancelar={() => setMostrarFormulario(false)}
             />
+          )}
+          {avisoTratamiento && (
+            <p role="status" className="mt-4 rounded-lg bg-white px-3 py-2 font-semibold shadow-sm">
+              {avisoTratamiento}
+            </p>
+          )}
+
+          {tratando && (
+            <FormularioTratamiento
+              enviar={(datos) =>
+                api.post(`/apiarios/${apiario.id}/tratamientos`, { ...datos, colmenas: seleccionadas })
+              }
+              onCreado={tratamientoRegistrado}
+              onCancelar={() => setTratando(false)}
+            >
+              {/* fieldset + legend: el lector de pantalla lee "Colmenas a tratar" al entrar en las casillas */}
+              <fieldset className="flex flex-wrap gap-2">
+                <legend className="mb-2 text-sm font-bold text-gris">Colmenas a tratar</legend>
+                <label className="flex min-h-11 items-center gap-2 rounded-lg border border-borde-control px-3 font-bold">
+                  <input
+                    type="checkbox"
+                    checked={todasMarcadas}
+                    onChange={() =>
+                      setSeleccionadas(todasMarcadas ? [] : tratables.map((colmena) => colmena.id))
+                    }
+                    className="size-5 accent-miel"
+                  />
+                  Todas
+                </label>
+                {tratables.map((colmena) => (
+                  <label
+                    key={colmena.id}
+                    className="flex min-h-11 items-center gap-2 rounded-lg border border-borde-control px-3"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={seleccionadas.includes(colmena.id)}
+                      onChange={() => marcar(colmena.id)}
+                      className="size-5 accent-miel"
+                    />
+                    {colmena.codigo}
+                  </label>
+                ))}
+              </fieldset>
+            </FormularioTratamiento>
           )}
         </>
       )}
