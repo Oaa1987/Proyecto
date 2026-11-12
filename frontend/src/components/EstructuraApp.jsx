@@ -100,9 +100,10 @@ export default function EstructuraApp() {
             <div className="flex-1">
               <Outlet />
             </div>
-            <footer className="mt-10 flex flex-col gap-2">
+            {/* En móvil, enlaces y versión centrados y separados; desde tablet solo la versión, a la derecha */}
+            <footer className="mt-10 flex flex-col gap-4">
               <PieLegal className="md:hidden" />
-              <p className="text-right text-[13px] text-black">Nectara · v{version}</p>
+              <p className="text-center text-[13px] text-black md:text-right">Nectara · v{version}</p>
             </footer>
           </div>
         </main>
