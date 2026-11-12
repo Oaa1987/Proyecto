@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom'
 import { CircleUser, Hexagon, House, LogOut, Sparkles } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
 import icono from '../assets/nectara-icono.webp'
+import PieLegal from './PieLegal'
 // La versión sale de package.json: al subirla allí, el pie se actualiza solo
 import { version } from '../../package.json'
 
@@ -96,7 +97,11 @@ export default function EstructuraApp() {
             <div className="flex-1">
               <Outlet />
             </div>
-            <footer className="mt-10 text-right text-[13px] text-gris">Nectara · v{version}</footer>
+            {/* Enlaces legales en todas las pantallas (LSSI-CE): en móvil uno encima del otro, desde 640 px en fila */}
+            <footer className="mt-10 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <PieLegal />
+              <p className="text-right text-[13px] text-black">Nectara · v{version}</p>
+            </footer>
           </div>
         </main>
       </div>
