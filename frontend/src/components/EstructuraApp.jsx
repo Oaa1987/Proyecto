@@ -14,6 +14,16 @@ const secciones = [
   { ruta: '/perfil', texto: 'Perfil', Icono: CircleUser },
 ]
 
+// Enlaces legales (LSSI-CE) y versión. className decide dónde se ve: barra lateral o final de la página
+function PieApp({ className }) {
+  return (
+    <footer className={`flex-col items-center gap-1 ${className}`}>
+      <PieLegal />
+      <p className="text-[13px] text-black">Nectara · v{version}</p>
+    </footer>
+  )
+}
+
 // Estructura de las páginas con sesión iniciada: cabecera, menú y, en <Outlet />, la página
 // de la ruta actual. En móvil el menú va abajo, al alcance del pulgar; desde 768 px, a la izquierda
 export default function EstructuraApp() {
@@ -60,7 +70,7 @@ export default function EstructuraApp() {
       <div className="flex min-h-0 flex-1 flex-col-reverse md:flex-row">
         <nav
           aria-label="Principal"
-          className="shrink-0 border-t border-borde bg-white md:w-24 md:border-t-0 md:border-r lg:w-56"
+          className="shrink-0 border-t border-borde bg-white md:flex md:w-24 md:flex-col md:border-t-0 md:border-r lg:w-56"
         >
           <ul className="grid grid-cols-4 md:flex md:flex-col md:gap-2 md:p-3">
             {secciones.map(({ ruta, texto, Icono }) => (
@@ -84,6 +94,8 @@ export default function EstructuraApp() {
               </li>
             ))}
           </ul>
+          {/* Desde tablet, al fondo de la barra lateral (mt-auto la empuja abajo). En móvil va al final de la página */}
+          <PieApp className="mt-auto hidden p-3 md:flex" />
         </nav>
 
         {/* scrollbar-gutter: el hueco de la barra siempre reservado, para que el contenido no salte */}
@@ -97,11 +109,7 @@ export default function EstructuraApp() {
             <div className="flex-1">
               <Outlet />
             </div>
-            {/* Enlaces legales en todas las pantallas (LSSI-CE): en móvil uno encima del otro, desde 640 px en fila */}
-            <footer className="mt-10 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <PieLegal />
-              <p className="text-right text-[13px] text-black">Nectara · v{version}</p>
-            </footer>
+            <PieApp className="mt-10 flex md:hidden" />
           </div>
         </main>
       </div>
