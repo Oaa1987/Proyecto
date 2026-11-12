@@ -2,6 +2,8 @@ import { Link, NavLink, Outlet } from 'react-router-dom'
 import { CircleUser, Hexagon, House, LogOut, Sparkles } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
 import icono from '../assets/nectara-icono.webp'
+// La versión sale de package.json: al subirla allí, el pie se actualiza solo
+import { version } from '../../package.json'
 
 // Secciones del menú: para añadir una nueva basta con otra línea (y su ruta en App.jsx)
 const secciones = [
@@ -89,7 +91,13 @@ export default function EstructuraApp() {
           tabIndex={-1}
           className="min-h-0 flex-1 overflow-y-auto px-4 py-6 outline-none [scrollbar-gutter:stable] md:p-8"
         >
-          <Outlet />
+          {/* min-h-full + flex-1: en páginas cortas el pie baja al fondo; en las largas va tras el contenido */}
+          <div className="flex min-h-full flex-col">
+            <div className="flex-1">
+              <Outlet />
+            </div>
+            <footer className="mt-10 text-right text-[13px] text-gris">Nectara · v{version}</footer>
+          </div>
         </main>
       </div>
     </div>
