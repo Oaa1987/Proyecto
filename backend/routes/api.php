@@ -31,6 +31,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/colmenas/{colmena}', [ColmenaController::class, 'update']);
     Route::delete('/colmenas/{colmena}', [ColmenaController::class, 'destroy']);
     Route::post('/colmenas/{colmena}/revisiones', [RevisionController::class, 'store']);
+    Route::post('/apiarios/{apiario}/tratamientos', [TratamientoController::class, 'storeVarias']);
     Route::post('/colmenas/{colmena}/tratamientos', [TratamientoController::class, 'store']);
     Route::post('/colmenas/{colmena}/alimentaciones', [AlimentacionController::class, 'store']);
     Route::patch('/tratamientos/{tratamiento}/finalizar', [TratamientoController::class, 'finalizar']);

@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTratamientoRequest;
+use App\Http\Requests\StoreTratamientosApiarioRequest;
+use App\Models\Apiario;
 use App\Models\Colmena;
 use App\Models\Tratamiento;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class TratamientoController extends Controller
 {
@@ -21,6 +24,23 @@ class TratamientoController extends Controller
 
         // refresh() relee la fila para incluir el valor por defecto de motivo
         return response()->json($tratamiento->refresh(), 201);
+    }
+
+    /**
+     * Registra el mismo tratamiento en varias colmenas del apiario a la vez (RF-21).
+     */
+    public function storeVarias(StoreTratamientosApiarioRequest $request, Apiario $apiario): JsonResponse
+    {
+        // Los datos del tratamiento, sin la lista de colmenas (no es una columna de la tabla)
+        $datos = $request->safe()->except('colmenas');
+
+        // O se crean todos o ninguno: si falla uno a mitad, se deshacen los anteriores
+        $tratamientos = DB::transaction(fn () => $apiario->colmenas()
+            ->whereIn('id', $request->validated('colmenas'))
+            ->get()
+            ->map(fn (Colmena $colmena) => $colmena->tratamientos()->create($datos)));
+
+        return response()->json($tratamientos, 201);
     }
 
     /**
