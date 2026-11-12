@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { CornerDownLeft, LoaderCircle, Mic, MicOff } from 'lucide-react'
+import Markdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import api from '../api/client'
 import { mensajeDeError } from '../api/errores'
 
@@ -157,8 +159,10 @@ export default function AsistenteIA() {
         {respuesta && (
           <div className="rounded-xl bg-white p-4 shadow-sm">
             <p className="mb-2 text-sm font-bold text-gris">Respuesta generada por IA</p>
-            {/* whitespace-pre-line respeta los saltos de línea de la respuesta */}
-            <p className="whitespace-pre-line">{respuesta}</p>
+            {/* La IA responde en Markdown: lo pintamos con formato. Los [&_x] dan estilo a las etiquetas que genera */}
+            <div className="space-y-3 [&_h3]:text-lg [&_h3]:font-bold [&_ol]:list-decimal [&_ol]:pl-5 [&_table]:block [&_table]:overflow-x-auto [&_table]:text-sm [&_td]:border [&_td]:border-borde-control [&_td]:p-2 [&_th]:border [&_th]:border-borde-control [&_th]:p-2 [&_th]:text-left [&_ul]:list-disc [&_ul]:pl-5">
+              <Markdown remarkPlugins={[remarkGfm]}>{respuesta}</Markdown>
+            </div>
           </div>
         )}
       </div>
