@@ -89,24 +89,26 @@ export default function EstructuraApp() {
           <PieLegal className="mt-auto hidden p-3 md:block" />
         </nav>
 
-        {/* scrollbar-gutter: el hueco de la barra siempre reservado, para que el contenido no salte */}
-        <main
-          id="contenido"
-          tabIndex={-1}
-          className="min-h-0 flex-1 overflow-y-auto px-4 py-6 outline-none [scrollbar-gutter:stable] md:p-8"
-        >
-          {/* min-h-full + flex-1: en páginas cortas el pie baja al fondo; en las largas va tras el contenido */}
-          <div className="flex min-h-full flex-col">
-            <div className="flex-1">
-              <Outlet />
-            </div>
-            {/* En móvil, enlaces y versión centrados y separados; desde tablet solo la versión, a la derecha */}
-            <footer className="mt-10 flex flex-col gap-4">
-              <PieLegal className="md:hidden" />
-              <p className="text-center text-[13px] text-black md:text-right">Nectara · v{version}</p>
+        <div className="flex min-h-0 flex-1 flex-col">
+          {/* scrollbar-gutter: el hueco de la barra siempre reservado, para que el contenido no salte */}
+          <main
+            id="contenido"
+            tabIndex={-1}
+            className="min-h-0 flex-1 overflow-y-auto px-4 py-6 outline-none [scrollbar-gutter:stable] md:p-8"
+          >
+            <Outlet />
+            {/* En móvil no hay barra lateral: enlaces legales y versión van al final de la página */}
+            <footer className="mt-10 flex flex-col gap-4 md:hidden">
+              <PieLegal />
+              <p className="text-center text-[13px] text-black">Nectara · v{version}</p>
             </footer>
-          </div>
-        </main>
+          </main>
+          {/* Desde tablet, fuera del scroll y con el mismo p-3 que los enlaces de la barra lateral:
+              los dos quedan pegados al fondo, en la misma línea */}
+          <footer className="hidden shrink-0 px-8 py-3 text-right text-[13px] text-black md:block">
+            Nectara · v{version}
+          </footer>
+        </div>
       </div>
     </div>
   )
