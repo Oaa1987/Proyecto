@@ -11,6 +11,15 @@ import FormularioTratamiento from '../components/FormularioTratamiento'
 import { tiposAlimentacion, unidadesAlimentacion } from '../datos/alimentaciones'
 import FormularioAlimentacion from '../components/FormularioAlimentacion'
 import FormularioColmena from '../components/FormularioColmena'
+import Campo from '../components/Campo'
+import Desplegable from '../components/Desplegable'
+
+const tiposHistorial = {
+  todo: 'Todo',
+  revision: 'Revisiones',
+  tratamiento: 'Tratamientos',
+  alimentacion: 'Alimentación',
+}
 
 // Enlace de vuelta: al apiario de la colmena si ya lo conocemos, si no al listado
 function Volver({ apiario }) {
@@ -29,6 +38,7 @@ function Volver({ apiario }) {
 function TarjetaRevision({ revision }) {
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm">
+      <p className="text-xs font-bold tracking-wide text-gris uppercase">Revisión</p>
       <p className="font-bold">{formatearFecha(revision.fecha)}</p>
       <p className="text-sm text-gris">Estado general: {estadosGenerales[revision.estado_general]}</p>
 
@@ -125,6 +135,7 @@ function TarjetaTratamiento({ tratamiento, onFinalizado }) {
 
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm">
+      <p className="text-xs font-bold tracking-wide text-gris uppercase">Tratamiento</p>
       <p className="font-bold">
         {tratamiento.producto} · {motivosTratamiento[tratamiento.motivo]}
       </p>
@@ -147,6 +158,7 @@ function TarjetaAlimentacion({ alimentacion }) {
   const { fecha, tipo, cantidad, unidad, observaciones } = alimentacion
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm">
+      <p className="text-xs font-bold tracking-wide text-gris uppercase">Alimentación</p>
       <p className="font-bold">{formatearFecha(fecha)}</p>
       <p className="text-sm text-gris">{tiposAlimentacion[tipo]}</p>
       <p className="text-sm text-gris">
@@ -170,6 +182,9 @@ export default function FichaColmena() {
   const [borrando, setBorrando] = useState(false)
   const [confirmandoBorrado, setConfirmandoBorrado] = useState(false)
   const [mostrarFormTratamiento, setMostrarFormTratamiento] = useState(false)
+  const [filtroTipo, setFiltroTipo] = useState('todo')
+  const [desde, setDesde] = useState('')
+  const [hasta, setHasta] = useState('')
   const [mostrarFormAlimentacion, setMostrarFormAlimentacion] = useState(false)
 
   useEffect(() => {
@@ -244,6 +259,17 @@ export default function FichaColmena() {
       </>
     )
   }
+  // RF-27: las tres listas en una sola línea de tiempo, de la más reciente a la más antigua.
+  // Cada entrada guarda su tipo (para elegir la tarjeta) y la fecha por la que se ordena
+  const historial = [
+    ...colmena.revisiones.map((dato) => ({ tipo: 'revision', fecha: dato.fecha, dato })),
+    ...colmena.tratamientos.map((dato) => ({ tipo: 'tratamiento', fecha: dato.fecha_inicio, dato })),
+    ...colmena.alimentaciones.map((dato) => ({ tipo: 'alimentacion', fecha: dato.fecha, dato })),
+  ]
+    .filter((entrada) => filtroTipo === 'todo' || entrada.tipo === filtroTipo)
+    // Las fechas "2026-11-05" se comparan bien como texto, igual que en TarjetaTratamiento
+    .filter((entrada) => (!desde || entrada.fecha >= desde) && (!hasta || entrada.fecha <= hasta))
+    .sort((a, b) => b.fecha.localeCompare(a.fecha))
 
   return (
     <>
@@ -336,16 +362,6 @@ export default function FichaColmena() {
           </button>
 
           {mostrarFormulario && <FormularioRevision colmenaId={colmena.id} onCreada={anadirRevision} />}
-
-          {colmena.revisiones.length === 0 ? (
-            <p className="text-gris">Esta colmena aún no tiene revisiones.</p>
-          ) : (
-            <ul className="grid gap-3">
-              {colmena.revisiones.map((revision) => (
-                <TarjetaRevision key={revision.id} revision={revision} />
-              ))}
-            </ul>
-          )}
         </section>
 
         <section>
@@ -369,20 +385,6 @@ export default function FichaColmena() {
               onCreado={anadirTratamiento}
             />
           )}
-
-          {colmena.tratamientos.length === 0 ? (
-            <p className="text-gris">Esta colmena aún no tiene tratamientos.</p>
-          ) : (
-            <ul className="grid gap-3">
-              {colmena.tratamientos.map((tratamiento) => (
-                <TarjetaTratamiento
-                  key={tratamiento.id}
-                  tratamiento={tratamiento}
-                  onFinalizado={actualizarTratamiento}
-                />
-              ))}
-            </ul>
-          )}
         </section>
 
         <section>
@@ -404,18 +406,57 @@ export default function FichaColmena() {
           {mostrarFormAlimentacion && (
             <FormularioAlimentacion colmenaId={colmena.id} onCreada={anadirAlimentacion} />
           )}
-
-          {colmena.alimentaciones.length === 0 ? (
-            <p className="text-gris">Esta colmena aún no tiene alimentaciones.</p>
-          ) : (
-            <ul className="grid gap-3">
-              {colmena.alimentaciones.map((alimentacion) => (
-                <TarjetaAlimentacion key={alimentacion.id} alimentacion={alimentacion} />
-              ))}
-            </ul>
-          )}
         </section>
       </div>
+      <section className="mt-10">
+        <h2 className="mb-4 text-xl">Historial</h2>
+
+        {/* Filtros (RF-27): por tipo y por fechas. Un filtro vacío no filtra */}
+        <div className="mb-4 grid max-w-3xl gap-4 sm:grid-cols-3">
+          <Desplegable
+            id="filtro-tipo"
+            etiqueta="Mostrar"
+            opciones={tiposHistorial}
+            value={filtroTipo}
+            onChange={(e) => setFiltroTipo(e.target.value)}
+          />
+          <Campo
+            id="desde"
+            etiqueta="Desde"
+            type="date"
+            value={desde}
+            onChange={(e) => setDesde(e.target.value)}
+          />
+          <Campo
+            id="hasta"
+            etiqueta="Hasta"
+            type="date"
+            value={hasta}
+            onChange={(e) => setHasta(e.target.value)}
+          />
+        </div>
+
+        {historial.length === 0 ? (
+          <p className="text-gris">
+            {filtroTipo === 'todo' && !desde && !hasta
+              ? 'Esta colmena aún no tiene nada registrado.'
+              : 'No hay nada que mostrar con estos filtros.'}
+          </p>
+        ) : (
+          <ul className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
+            {historial.map(({ tipo, dato }) => {
+              // La key junta tipo e id: una revisión y un tratamiento pueden tener el mismo id
+              const key = `${tipo}-${dato.id}`
+              if (tipo === 'revision') return <TarjetaRevision key={key} revision={dato} />
+              if (tipo === 'tratamiento')
+                return (
+                  <TarjetaTratamiento key={key} tratamiento={dato} onFinalizado={actualizarTratamiento} />
+                )
+              return <TarjetaAlimentacion key={key} alimentacion={dato} />
+            })}
+          </ul>
+        )}
+      </section>
     </>
   )
 }
