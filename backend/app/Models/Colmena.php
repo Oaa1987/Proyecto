@@ -69,4 +69,12 @@ class Colmena extends Model
     {
         return $this->hasMany(Alimentacion::class);
     }
+
+    /**
+     * Reinas de la colmena: la activa y las anteriores (RF-17 y RF-18).
+     */
+    public function reinas(): HasMany
+    {
+        return $this->hasMany(Reina::class);
+    }
 }

@@ -25,7 +25,10 @@ class ColmenaController extends Controller
             'revisiones' => fn ($consulta) => $consulta->orderByDesc('fecha')->orderByDesc('id'),
             'tratamientos' => fn ($consulta) => $consulta->orderByDesc('fecha_inicio')->orderByDesc('id'),
             'alimentaciones' => fn ($consulta) => $consulta->orderByDesc('fecha')->orderByDesc('id'),
+            // La activa primero; después las anteriores, de la más joven a la más vieja (RF-18)
+            'reinas' => fn ($consulta) => $consulta->orderByDesc('activa')->orderByDesc('anio_nacimiento')->orderByDesc('id'),
         ]);
+
     }
 
     public function store(Request $request, Apiario $apiario)

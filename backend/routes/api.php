@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\ApiarioController;
 use App\Http\Controllers\Api\AsistenteController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ColmenaController;
+use App\Http\Controllers\Api\ReinaController;
 use App\Http\Controllers\Api\ResumenController;
 use App\Http\Controllers\Api\RevisionController;
 use App\Http\Controllers\Api\TratamientoController;
@@ -35,6 +36,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/apiarios/{apiario}/tratamientos', [TratamientoController::class, 'index']);
     Route::post('/colmenas/{colmena}/tratamientos', [TratamientoController::class, 'store']);
     Route::post('/colmenas/{colmena}/alimentaciones', [AlimentacionController::class, 'store']);
+    Route::post('/colmenas/{colmena}/reinas', [ReinaController::class, 'store']);
     Route::patch('/tratamientos/{tratamiento}/finalizar', [TratamientoController::class, 'finalizar']);
     // Cada pregunta a la IA cuesta dinero: máximo 10 por minuto y usuario
     Route::post('/asistente', AsistenteController::class)->middleware('throttle:10,1');
