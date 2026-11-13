@@ -89,19 +89,12 @@ export default function Privacidad() {
       <h2>4. Asistente de inteligencia artificial</h2>
       <p>
         Cuando usas el asistente, estás hablando con un sistema de inteligencia artificial, no con una
-        persona. Para responder, Nectara envía al proveedor de IA tu pregunta y los datos apícolas necesarios,{' '}
-        <strong>nunca tu nombre ni tu email</strong>. El proveedor, Anthropic, no usa esos datos para entrenar
-        sus modelos.
+        persona. Para responder, Nectara envía tu pregunta y los datos de tus apiarios y colmenas,{' '}
+        <strong>nunca tu nombre, tu email ni la ubicación de tus apiarios</strong>, a OpenRouter, un
+        intermediario que la reenvía al modelo de IA que genera la respuesta. Con los modelos gratuitos, el
+        proveedor del modelo puede guardar las preguntas y usarlas para mejorar sus servicios: no escribas en
+        el asistente datos personales.
       </p>
-      {/* Versión para OpenRouter (la que usa ahora el backend en desarrollo). Revisar antes de
-          activarla: con los modelos gratuitos, el proveedor final puede guardar o usar las preguntas
-      <p>
-        Cuando usas el asistente, estás hablando con un sistema de inteligencia artificial, no con
-        una persona. Para responder, Nectara envía tu pregunta y los datos apícolas necesarios,{' '}
-        <strong>nunca tu nombre ni tu email</strong>, a OpenRouter, un intermediario que la
-        reenvía al modelo de IA que genera la respuesta.
-      </p>
-      */}
 
       <h2>5. Quién recibe tus datos</h2>
       <p>
@@ -124,17 +117,10 @@ export default function Privacidad() {
               <td>Fráncfort (Alemania)</td>
             </tr>
             <tr>
-              <td>Anthropic Ireland, Limited</td>
-              <td>Servicio de IA del asistente</td>
-              <td>Irlanda, como contratante para el Espacio Económico Europeo</td>
-            </tr>
-            {/* Fila para OpenRouter (sustituiría a la de Anthropic)
-            <tr>
               <td>OpenRouter, Inc.</td>
               <td>Intermediario del servicio de IA del asistente</td>
               <td>Estados Unidos (transferencia internacional de datos)</td>
             </tr>
-            */}
             <tr>
               <td>OVHcloud</td>
               <td>Dominio y correo de support@nectara.es</td>
