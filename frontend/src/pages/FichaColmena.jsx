@@ -172,7 +172,7 @@ function TarjetaAlimentacion({ alimentacion }) {
   )
 }
 
-// Una reina: la activa arriba de la ficha y todas en el historial (RF-17 y RF-18)
+// Una reina en el historial (RF-17 y RF-18)
 function TarjetaReina({ reina }) {
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm">
@@ -378,16 +378,9 @@ export default function FichaColmena() {
           </div>
         </>
       )}
-      {/* Reina activa (RF-17). Las anteriores (RF-18) están en el historial, filtrando por "Reinas" */}
+      {/* Registrar o sustituir la reina (RF-17). Todas sus reinas (RF-18) están en el historial, filtrando por "Reinas" */}
       <section className="mt-8">
         <h2 className="mb-4 text-xl">Reina</h2>
-        {colmena.reinas.find((reina) => reina.activa) ? (
-          <ul className="mb-4 max-w-xl">
-            <TarjetaReina reina={colmena.reinas.find((reina) => reina.activa)} />
-          </ul>
-        ) : (
-          <p className="mb-4 text-gris">No hay ninguna reina registrada.</p>
-        )}
 
         {!['muerta', 'vendida'].includes(colmena.estado) && (
           <button
