@@ -78,11 +78,12 @@ export default function AsistenteIA() {
 
   return (
     <>
-      <h1 className="mb-2 text-[28px]">Asistente IA</h1>
+      <h1 className="mb-2 text-[28px]">MaIA, tu asistente de IA</h1>
       {/* Reglamento europeo de IA (art. 50): hay que avisar de que se habla con una IA */}
       <p className="mb-4 text-gris">
-        Haz tus consultas generales sobre apicultura. Las respuestas las genera una inteligencia artificial y
-        son orientativas. Por ahora no puede consultar los datos de tus apiarios.
+        Pregunta sobre apicultura o sobre tus colmenas. Las respuestas las genera una inteligencia artificial
+        y son orientativas. Para responder, MaIA recibe los datos de tus apiarios y colmenas, pero nunca tu
+        nombre, tu email ni la ubicación de tus apiarios.
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
