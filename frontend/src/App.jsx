@@ -14,6 +14,7 @@ import AsistenteIA from './pages/Asistente_IA'
 import Perfil from './pages/Perfil'
 import Privacidad from './pages/Privacidad'
 import Registro from './pages/Registro'
+import RegistroTratamientos from './pages/RegistroTratamientos'
 
 function App() {
   return (
@@ -41,6 +42,7 @@ function App() {
             <Route path="/apiarios" element={<Apiarios />} />
             <Route path="/apiarios/nuevo" element={<NuevoApiario />} />
             <Route path="/apiarios/:id" element={<FichaApiario />} />
+            <Route path="/apiarios/:id/tratamientos" element={<RegistroTratamientos />} />
             <Route path="/colmenas/:id" element={<FichaColmena />} />
             <Route path="/asistente-ia" element={<AsistenteIA />} />
             <Route path="/perfil" element={<Perfil />} />

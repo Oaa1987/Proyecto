@@ -22,7 +22,7 @@ export default function EstructuraApp() {
   return (
     // Alto fijo de pantalla: la cabecera y el menú no se mueven y solo hace scroll el <main>,
     // así la barra de scroll nunca invade la cabecera
-    <div className="flex h-dvh flex-col">
+    <div className="flex h-dvh flex-col print:h-auto">
       {/* Permite a quien usa teclado saltarse el menú (WCAG 2.4.1) */}
       <a
         href="#contenido"
@@ -31,7 +31,7 @@ export default function EstructuraApp() {
         Saltar al contenido
       </a>
 
-      <header className="z-20 flex h-14 shrink-0 items-center justify-between gap-3 bg-pizarra px-4 text-crema">
+      <header className="z-20 flex h-14 shrink-0 items-center justify-between gap-3 bg-pizarra px-4 text-crema print:hidden">
         <Link
           to="/"
           aria-label="nectara: ir al panel"
@@ -60,7 +60,7 @@ export default function EstructuraApp() {
       <div className="flex min-h-0 flex-1 flex-col-reverse md:flex-row">
         <nav
           aria-label="Principal"
-          className="shrink-0 border-t border-borde bg-white md:flex md:w-24 md:flex-col md:border-t-0 md:border-r lg:w-56"
+          className="shrink-0 border-t border-borde bg-white md:flex md:w-24 md:flex-col md:border-t-0 md:border-r lg:w-56 print:hidden"
         >
           <ul className="grid grid-cols-4 md:flex md:flex-col md:gap-2 md:p-3">
             {secciones.map(({ ruta, texto, Icono }) => (
@@ -94,7 +94,7 @@ export default function EstructuraApp() {
           <main
             id="contenido"
             tabIndex={-1}
-            className="min-h-0 flex-1 overflow-y-auto px-4 py-6 outline-none [scrollbar-gutter:stable] md:p-8"
+            className="min-h-0 flex-1 overflow-y-auto px-4 py-6 outline-none [scrollbar-gutter:stable] md:p-8 print:overflow-visible print:p-0"
           >
             <Outlet />
             {/* En móvil no hay barra lateral: enlaces legales y versión van al final de la página */}
@@ -105,7 +105,7 @@ export default function EstructuraApp() {
           </main>
           {/* Desde tablet, fuera del scroll y con el mismo p-3 que los enlaces de la barra lateral:
               los dos quedan pegados al fondo, en la misma línea */}
-          <footer className="hidden shrink-0 px-8 py-3 text-right text-[13px] text-black md:block">
+          <footer className="hidden shrink-0 px-8 py-3 text-right text-[13px] text-black md:block print:hidden">
             Nectara · v{version}
           </footer>
         </div>

@@ -167,6 +167,12 @@ export default function FichaApiario() {
                 Tratar varias colmenas
               </button>
             )}
+            <Link
+              to={`/apiarios/${apiario.id}/tratamientos`}
+              className="flex min-h-12 items-center rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-crema"
+            >
+              Ver registro de tratamientos
+            </Link>
             <div className="flex-1" /> {/* empuja el botón de borrar a la derecha */}
             {/* onToggle avisa al abrir o cerrar el <details>: lo guardamos para cambiar el texto */}
             <details
