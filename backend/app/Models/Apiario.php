@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Apiario extends Model
 {
@@ -53,5 +54,13 @@ class Apiario extends Model
     public function colmenas(): HasMany
     {
         return $this->hasMany(Colmena::class);
+    }
+
+    /**
+     * Tratamientos de todas las colmenas del apiario (RF-28). Se llega a ellos a través de las colmenas.
+     */
+    public function tratamientos(): HasManyThrough
+    {
+        return $this->hasManyThrough(Tratamiento::class, Colmena::class);
     }
 }

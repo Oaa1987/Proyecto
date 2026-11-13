@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\IndexTratamientosApiarioRequest;
 use App\Http\Requests\StoreTratamientoRequest;
 use App\Http\Requests\StoreTratamientosApiarioRequest;
 use App\Models\Apiario;
@@ -14,6 +15,26 @@ use Illuminate\Support\Facades\DB;
 
 class TratamientoController extends Controller
 {
+    /**
+     * Registro de tratamientos de un apiario en un periodo (RF-28), para imprimir o guardar en PDF.
+     */
+    public function index(IndexTratamientosApiarioRequest $request, Apiario $apiario): JsonResponse
+    {
+        $desde = $request->validated('desde');
+        $hasta = $request->validated('hasta');
+
+        $tratamientos = $apiario->tratamientos()
+            ->with('colmena:id,codigo')
+            // Un tratamiento entra si se solapa con el periodo: empezó antes de que acabe
+            // y no había terminado cuando empezó (sin fin = sigue en curso)
+            ->when($hasta, fn ($consulta) => $consulta->where('fecha_inicio', '<=', $hasta))
+            ->when($desde, fn ($consulta) => $consulta->where(fn ($fin) => $fin->whereNull('fecha_fin')->orWhere('fecha_fin', '>=', $desde)))
+            ->orderBy('fecha_inicio')
+            ->get();
+
+        return response()->json($tratamientos);
+    }
+
     /**
      * Registra un tratamiento sanitario de una colmena (FU-09).
      */

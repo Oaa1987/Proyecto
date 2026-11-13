@@ -159,4 +159,29 @@ class TratamientoTest extends TestCase
 
         $this->assertDatabaseCount('tratamientos', 0);
     }
+
+    public function test_el_registro_del_apiario_incluye_los_tratamientos_que_se_solapan_con_el_periodo(): void
+    {
+        $colmena = Colmena::factory()->create(['codigo' => 'C-01']);
+        // Empezó antes del periodo pero acabó dentro: tiene que salir
+        $colmena->tratamientos()->create(['producto' => 'Apivar', 'fecha_inicio' => '2026-10-25', 'fecha_fin' => '2026-11-10']);
+        // Acabó antes del periodo: no sale
+        $colmena->tratamientos()->create(['producto' => 'Oxálico', 'fecha_inicio' => '2026-09-01', 'fecha_fin' => '2026-09-15']);
+
+        $this->actingAs($colmena->apiario->user, 'sanctum')
+            ->getJson("/api/apiarios/{$colmena->apiario_id}/tratamientos?desde=2026-11-01&hasta=2026-11-30")
+            ->assertOk()
+            ->assertJsonCount(1)
+            ->assertJsonPath('0.producto', 'Apivar')
+            ->assertJsonPath('0.colmena.codigo', 'C-01');
+    }
+
+    public function test_un_usuario_ajeno_no_ve_el_registro_de_tratamientos(): void
+    {
+        $colmena = Colmena::factory()->create();
+
+        $this->actingAs(User::factory()->create(), 'sanctum')
+            ->getJson("/api/apiarios/{$colmena->apiario_id}/tratamientos")
+            ->assertNotFound();
+    }
 }
