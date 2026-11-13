@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -10,13 +11,14 @@ use RuntimeException;
 class AsistenteIAService
 {
     // Instrucciones fijas que recibe la IA antes de cada pregunta
-    private const INSTRUCCIONES = 'Eres el asistente de Nectara, una aplicación para apicultores. '
+    private const INSTRUCCIONES = 'Eres MaIA, el asistente de Nectara, una aplicación para apicultores. '
         .'Responde siempre en español, de forma clara y breve (como mucho unos pocos párrafos). '
         .'Layens, Langstroth, Dadant, Perfección y Lusitana son tipos de colmena, no razas de abeja. '
         .'Si no estás seguro de algo, dilo en vez de inventarlo. '
         .'Solo respondes dudas de apicultura; si te preguntan otra cosa, dilo amablemente. '
-        .'No tienes acceso a los datos del usuario (sus apiarios, colmenas o revisiones): si te los piden, '
-        .'di que aún no puedes consultarlos y no inventes cifras. '
+        .'Al final tienes los datos del usuario en JSON: sus apiarios y colmenas, con la última revisión, '
+        .'los tratamientos en curso y la última alimentación de cada una. Si te preguntan por ellos, responde solo '
+        .'con esos datos, sin inventar colmenas, fechas ni cifras. Nombra cada colmena por su código y su apiario, nunca por su id. '
         .'Si la respuesta depende de la zona o de la época del año, indícalo. '
         .'Para tratamientos veterinarios, recuerda que hay que seguir la etiqueta del producto y la normativa.';
 
@@ -25,7 +27,7 @@ class AsistenteIAService
      *
      * @throws RuntimeException si la IA no responde o devuelve un error
      */
-    public function preguntar(string $pregunta): string
+    public function preguntar(string $pregunta, string $datos): string
     {
         // Sin clave en el .env (por ejemplo, quien descarga el proyecto) funciona en modo prueba
         if (! config('services.openrouter.key')) {
@@ -42,7 +44,7 @@ class AsistenteIAService
             ->post(config('services.openrouter.url'), [
                 'model' => config('services.openrouter.model'),
                 'messages' => [
-                    ['role' => 'system', 'content' => self::INSTRUCCIONES],
+                    ['role' => 'system', 'content' => self::INSTRUCCIONES."\nHoy es ".today()->toDateString().".\nDatos del usuario: ".$datos],
                     ['role' => 'user', 'content' => $pregunta],
                 ],
             ]);
@@ -59,5 +61,33 @@ class AsistenteIAService
         }
 
         return trim($texto);
+    }
+
+    /**
+     * Resumen de los datos del usuario para que la IA responda sobre ellos (RF-31).
+     * Sale solo lo necesario: nada de nombre, email ni ubicación de los apiarios.
+     */
+    public function resumenDe(User $user): string
+    {
+        $apiarios = $user->apiarios()
+            ->select('id', 'user_id', 'nombre')
+            ->with(['colmenas' => fn ($colmena) => $colmena
+                ->select('id', 'apiario_id', 'codigo', 'tipo', 'estado')
+                ->with([
+                    // De cada colmena, solo su última revisión y su última alimentación
+                    'revisiones' => fn ($revision) => $revision
+                        ->select('id', 'colmena_id', 'fecha', 'reina_vista', 'hay_puesta', 'nivel_varroa', 'estado_general', 'observaciones')
+                        ->latest('fecha')->limit(1),
+                    // Los tratamientos en curso: sin fin o con fin futuro
+                    'tratamientos' => fn ($tratamiento) => $tratamiento
+                        ->select('id', 'colmena_id', 'producto', 'fecha_inicio', 'fecha_fin')
+                        ->where(fn ($enCurso) => $enCurso->whereNull('fecha_fin')->orWhere('fecha_fin', '>', today())),
+                    'alimentaciones' => fn ($alimentacion) => $alimentacion
+                        ->select('id', 'colmena_id', 'fecha', 'tipo', 'cantidad', 'unidad')
+                        ->latest('fecha')->limit(1),
+                ])])
+            ->get();
+
+        return $apiarios->toJson(JSON_UNESCAPED_UNICODE);
     }
 }

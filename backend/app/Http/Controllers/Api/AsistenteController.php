@@ -22,7 +22,7 @@ class AsistenteController extends Controller
         ]);
 
         try {
-            $respuesta = $asistente->preguntar($datos['pregunta']);
+            $respuesta = $asistente->preguntar($datos['pregunta'], $asistente->resumenDe($request->user()));
         } catch (Throwable $e) {
             // El detalle técnico va al log (storage/logs/laravel.log); al usuario, un mensaje claro
             Log::error('Asistente IA: '.$e->getMessage());

@@ -2,9 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\Apiario;
+use App\Models\Colmena;
 use App\Models\User;
 use App\Services\AsistenteIAService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Mockery;
 use Mockery\MockInterface;
 use RuntimeException;
 use Tests\TestCase;
@@ -16,8 +21,8 @@ class AsistenteTest extends TestCase
     public function test_la_consulta_respondida_se_guarda_para_el_usuario(): void
     {
         // Servicio falso: no llama a OpenRouter (ni gasta créditos ni necesita red)
-        $this->mock(AsistenteIAService::class, function (MockInterface $mock): void {
-            $mock->shouldReceive('preguntar')->once()->with('¿Cuándo trato la varroa?')->andReturn('En otoño.');
+        $this->partialMock(AsistenteIAService::class, function (MockInterface $mock): void {
+            $mock->shouldReceive('preguntar')->once()->with('¿Cuándo trato la varroa?', Mockery::type('string'))->andReturn('En otoño.');
         });
         $user = User::factory()->create();
 
@@ -35,7 +40,7 @@ class AsistenteTest extends TestCase
 
     public function test_si_la_ia_falla_no_se_guarda_nada(): void
     {
-        $this->mock(AsistenteIAService::class, function (MockInterface $mock): void {
+        $this->partialMock(AsistenteIAService::class, function (MockInterface $mock): void {
             $mock->shouldReceive('preguntar')->andThrow(new RuntimeException('Sin red'));
         });
 
@@ -44,5 +49,31 @@ class AsistenteTest extends TestCase
             ->assertServiceUnavailable();
 
         $this->assertDatabaseCount('consultas_ia', 0);
+    }
+
+    public function test_la_ia_recibe_mis_colmenas_pero_no_las_de_otros_ni_mis_datos_personales(): void
+    {
+        // Clave falsa para salir del modo prueba; Http::fake hace de OpenRouter y guarda lo que le llega
+        config(['services.openrouter.key' => 'clave-de-prueba']);
+        Http::fake(['*' => Http::response(['choices' => [['message' => ['content' => 'Vale.']]]])]);
+
+        $apiario = Apiario::factory()->create(['ubicacion' => 'Ribeira Sacra']);
+        Colmena::factory()->for($apiario)->create(['codigo' => 'MIA-01']);
+        Colmena::factory()->create(['codigo' => 'AJENA-99']); // de otro usuario
+        $user = $apiario->user;
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/asistente', ['pregunta' => '¿Qué colmenas tengo?'])
+            ->assertOk();
+
+        // Revisamos el mensaje "system" que se envió a la IA
+        Http::assertSent(function (Request $peticion) use ($user): bool {
+            $contexto = $peticion['messages'][0]['content'];
+
+            return str_contains($contexto, 'MIA-01')
+                && ! str_contains($contexto, 'AJENA-99')
+                && ! str_contains($contexto, $user->email)
+                && ! str_contains($contexto, 'Ribeira Sacra');
+        });
     }
 }
