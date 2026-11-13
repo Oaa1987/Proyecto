@@ -6,6 +6,8 @@ import { estadosColmena, tiposColmena } from '../datos/colmenas'
 import { mensajeDeError } from '../api/errores'
 import { estadosGenerales, formatearFecha, hoy, nivelesVarroa, temperamentos } from '../datos/revisiones'
 import { motivosTratamiento } from '../datos/tratamientos'
+import { coloresMarca, origenesReina } from '../datos/reinas'
+import FormularioReina from '../components/FormularioReina'
 import FormularioRevision from '../components/FormularioRevision'
 import FormularioTratamiento from '../components/FormularioTratamiento'
 import { tiposAlimentacion, unidadesAlimentacion } from '../datos/alimentaciones'
@@ -19,6 +21,7 @@ const tiposHistorial = {
   revision: 'Revisiones',
   tratamiento: 'Tratamientos',
   alimentacion: 'Alimentación',
+  reina: 'Reinas',
 }
 
 // Enlace de vuelta: al apiario de la colmena si ya lo conocemos, si no al listado
@@ -169,6 +172,25 @@ function TarjetaAlimentacion({ alimentacion }) {
   )
 }
 
+// Una reina: la activa arriba de la ficha y todas en el historial (RF-17 y RF-18)
+function TarjetaReina({ reina }) {
+  return (
+    <li className="rounded-xl bg-white p-4 shadow-sm">
+      <p className="text-xs font-bold tracking-wide text-gris uppercase">Reina</p>
+      <p className="font-bold">
+        {reina.anio_nacimiento ? `Nacida en ${reina.anio_nacimiento}` : 'Año de nacimiento desconocido'}
+      </p>
+      <p className="text-sm text-gris">
+        {reina.marcada ? `Marcada en ${coloresMarca[reina.color_marca]?.toLowerCase()}` : 'Sin marcar'} ·
+        Origen: {origenesReina[reina.origen].toLowerCase()}
+      </p>
+      {reina.fecha_retirada && (
+        <p className="text-sm text-gris">Sustituida el {formatearFecha(reina.fecha_retirada)}</p>
+      )}
+    </li>
+  )
+}
+
 // Ficha de una colmena con su historial de revisiones, tratamientos y alimentaciones (FU-08, FU-09 y FU-10)
 export default function FichaColmena() {
   const { id } = useParams()
@@ -186,6 +208,7 @@ export default function FichaColmena() {
   const [desde, setDesde] = useState('')
   const [hasta, setHasta] = useState('')
   const [mostrarFormAlimentacion, setMostrarFormAlimentacion] = useState(false)
+  const [mostrarFormReina, setMostrarFormReina] = useState(false)
 
   useEffect(() => {
     api
@@ -247,6 +270,15 @@ export default function FichaColmena() {
     setMostrarFormAlimentacion(false) // cerramos el formulario al guardar
   }
 
+  // La nueva queda activa y la anterior pasa al historial, igual que hace el backend en su transacción
+  function anadirReina(reina) {
+    const anteriores = colmena.reinas.map((r) =>
+      r.activa ? { ...r, activa: false, fecha_retirada: hoy() } : r,
+    )
+    setColmena({ ...colmena, reinas: [reina, ...anteriores] })
+    setMostrarFormReina(false)
+  }
+
   if (cargando) {
     return <p className="text-gris">Cargando...</p>
   }
@@ -265,6 +297,7 @@ export default function FichaColmena() {
     ...colmena.revisiones.map((dato) => ({ tipo: 'revision', fecha: dato.fecha, dato })),
     ...colmena.tratamientos.map((dato) => ({ tipo: 'tratamiento', fecha: dato.fecha_inicio, dato })),
     ...colmena.alimentaciones.map((dato) => ({ tipo: 'alimentacion', fecha: dato.fecha, dato })),
+    ...colmena.reinas.map((dato) => ({ tipo: 'reina', fecha: dato.created_at, dato })),
   ]
     .filter((entrada) => filtroTipo === 'todo' || entrada.tipo === filtroTipo)
     // Las fechas "2026-11-05" se comparan bien como texto, igual que en TarjetaTratamiento
@@ -345,6 +378,30 @@ export default function FichaColmena() {
           </div>
         </>
       )}
+      {/* Reina activa (RF-17). Las anteriores (RF-18) están en el historial, filtrando por "Reinas" */}
+      <section className="mt-8">
+        <h2 className="mb-4 text-xl">Reina</h2>
+        {colmena.reinas.find((reina) => reina.activa) ? (
+          <ul className="mb-4 max-w-xl">
+            <TarjetaReina reina={colmena.reinas.find((reina) => reina.activa)} />
+          </ul>
+        ) : (
+          <p className="mb-4 text-gris">No hay ninguna reina registrada.</p>
+        )}
+
+        {!['muerta', 'vendida'].includes(colmena.estado) && (
+          <button
+            type="button"
+            onClick={() => setMostrarFormReina(!mostrarFormReina)}
+            aria-expanded={mostrarFormReina}
+            className="mb-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
+          >
+            {mostrarFormReina ? 'Cerrar sin guardar' : 'Registrar o sustituir reina'}
+          </button>
+        )}
+
+        {mostrarFormReina && <FormularioReina colmenaId={colmena.id} onCreada={anadirReina} />}
+      </section>
 
       {/* Móvil: una sección debajo de otra; desde 1024 px, dos columnas; desde 1280 px, las tres en fila */}
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-2 xl:grid-cols-3">
@@ -448,6 +505,7 @@ export default function FichaColmena() {
               // La key junta tipo e id: una revisión y un tratamiento pueden tener el mismo id
               const key = `${tipo}-${dato.id}`
               if (tipo === 'revision') return <TarjetaRevision key={key} revision={dato} />
+              if (tipo === 'reina') return <TarjetaReina key={key} reina={dato} />
               if (tipo === 'tratamiento')
                 return (
                   <TarjetaTratamiento key={key} tratamiento={dato} onFinalizado={actualizarTratamiento} />

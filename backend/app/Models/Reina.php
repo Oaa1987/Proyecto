@@ -30,6 +30,7 @@ class Reina extends Model
     protected function casts(): array
     {
         return [
+            'created_at' => 'datetime:Y-m-d',
             'marcada' => 'boolean',
             'activa' => 'boolean',
             'fecha_retirada' => 'date:Y-m-d',
