@@ -33,16 +33,26 @@ export default function RegistroTratamientos() {
 
   // Se vuelve a pedir cada vez que cambia una fecha. params: Axios monta ?desde=...&hasta=...
   useEffect(() => {
+    // Si cambian las fechas antes de que llegue la respuesta, esa respuesta ya no vale:
+    // así la tabla nunca muestra filas de otro periodo que el de la cabecera
+    let vigente = true
     api
       .get(`/apiarios/${id}/tratamientos`, { params: { desde, hasta } })
       .then(({ data }) => {
+        if (!vigente) return
         setTratamientos(data)
         setError('')
       })
-      .catch((err) =>
-        setError(err.response?.status === 404 ? 'Este apiario no existe.' : mensajeDeError(err)),
-      )
+      .catch((err) => {
+        if (!vigente) return
+        setTratamientos([]) // con un periodo no válido, nada de filas del periodo anterior
+        setError(err.response?.status === 404 ? 'Este apiario no existe.' : mensajeDeError(err))
+      })
+    return () => {
+      vigente = false
+    }
   }, [id, desde, hasta])
+
   // Apiario de otro usuario o inexistente: solo el aviso y el enlace de vuelta, sin cabecera ni tabla
   if (error === 'Este apiario no existe.') {
     return (
