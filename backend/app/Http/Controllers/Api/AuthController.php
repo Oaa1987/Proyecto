@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DestroyUserRequest;
+use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -87,6 +88,21 @@ class AuthController extends Controller
         $user->update($request->validated());
 
         return response()->json($user);
+    }
+
+    /**
+     * Cambia la contraseña y cierra la sesión en los demás dispositivos (RF-05).
+     */
+    public function updatePassword(UpdatePasswordRequest $request): Response
+    {
+        $user = $request->user();
+        // El cast 'hashed' del modelo User la cifra antes de guardarla
+        $user->update(['password' => $request->validated('password')]);
+
+        // Borra los tokens de los otros dispositivos y conserva el de esta sesión
+        $user->tokens()->where('id', '!=', $user->currentAccessToken()->id ?? 0)->delete();
+
+        return response()->noContent();
     }
 
     /**
