@@ -184,4 +184,36 @@ class TratamientoTest extends TestCase
             ->getJson("/api/apiarios/{$colmena->apiario_id}/tratamientos")
             ->assertNotFound();
     }
+
+    public function test_el_dueno_finaliza_un_tratamiento_en_curso(): void
+    {
+        $colmena = Colmena::factory()->create();
+        $tratamiento = $colmena->tratamientos()->create($this->apivar);
+
+        $this->actingAs($colmena->apiario->user, 'sanctum')
+            ->patchJson("/api/tratamientos/{$tratamiento->id}/finalizar", ['fecha_fin' => today()->toDateString()])
+            ->assertOk()
+            ->assertJsonPath('fecha_fin', today()->toDateString());
+    }
+
+    public function test_no_se_finaliza_el_tratamiento_de_otro(): void
+    {
+        $tratamiento = Colmena::factory()->create()->tratamientos()->create($this->apivar);
+
+        $this->actingAs(User::factory()->create(), 'sanctum')
+            ->patchJson("/api/tratamientos/{$tratamiento->id}/finalizar", ['fecha_fin' => today()->toDateString()])
+            ->assertNotFound();
+
+        $this->assertNull($tratamiento->fresh()->fecha_fin);
+    }
+
+    public function test_un_tratamiento_finalizado_no_se_vuelve_a_finalizar(): void
+    {
+        $colmena = Colmena::factory()->create();
+        $tratamiento = $colmena->tratamientos()->create([...$this->apivar, 'fecha_fin' => '2026-11-05']);
+
+        $this->actingAs($colmena->apiario->user, 'sanctum')
+            ->patchJson("/api/tratamientos/{$tratamiento->id}/finalizar", ['fecha_fin' => today()->toDateString()])
+            ->assertUnprocessable();
+    }
 }

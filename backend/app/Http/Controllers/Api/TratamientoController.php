@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\FinalizarTratamientoRequest;
 use App\Http\Requests\IndexTratamientosApiarioRequest;
 use App\Http\Requests\StoreTratamientoRequest;
 use App\Http\Requests\StoreTratamientosApiarioRequest;
@@ -10,7 +11,6 @@ use App\Models\Apiario;
 use App\Models\Colmena;
 use App\Models\Tratamiento;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class TratamientoController extends Controller
@@ -67,21 +67,12 @@ class TratamientoController extends Controller
     /**
      * Finaliza un tratamiento en curso poniéndole fecha de fin (RF-22).
      */
-    public function finalizar(Request $request, Tratamiento $tratamiento)
+    public function finalizar(FinalizarTratamientoRequest $request, Tratamiento $tratamiento): JsonResponse
     {
-        abort_if($tratamiento->colmena->apiario->user()->isNot($request->user()), 404);
         // Un fin previsto futuro sigue "en curso" y se puede adelantar; uno de hoy o pasado ya terminó
         abort_if($tratamiento->fecha_fin && ! $tratamiento->fecha_fin->isFuture(), 422, 'Este tratamiento ya está finalizado.');
 
-        $datos = $request->validate([
-            // El inicio no viene en la petición: se compara con el guardado
-            'fecha_fin' => ['required', 'date', 'before_or_equal:today', 'after_or_equal:'.$tratamiento->fecha_inicio->toDateString()],
-        ], [
-            'fecha_fin.before_or_equal' => 'La fecha de fin no puede ser posterior a hoy.',
-            'fecha_fin.after_or_equal' => 'La fecha de fin no puede ser anterior a la de inicio.',
-        ]);
-
-        $tratamiento->update($datos);
+        $tratamiento->update($request->validated());
 
         return response()->json($tratamiento);
     }

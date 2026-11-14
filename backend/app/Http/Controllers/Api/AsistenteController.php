@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PreguntarAsistenteRequest;
 use App\Services\AsistenteIAService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,12 +16,9 @@ class AsistenteController extends Controller
      * Responde a una pregunta de apicultura (RF-30).
      * Laravel crea el servicio y nos lo pasa como parámetro (inyección de dependencias).
      */
-    public function __invoke(Request $request, AsistenteIAService $asistente)
+    public function __invoke(PreguntarAsistenteRequest $request, AsistenteIAService $asistente): JsonResponse
     {
-        // Mismo límite que el maxLength del textarea del frontend
-        $datos = $request->validate([
-            'pregunta' => ['required', 'string', 'max:1000'],
-        ]);
+        $datos = $request->validated();
 
         try {
             $respuesta = $asistente->preguntar($datos['pregunta'], $asistente->resumenDe($request->user()));
