@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
 import Campo from '../components/Campo'
 import { useAuth } from '../context/useAuth'
+import api from '../api/client'
 
 // Cambia el nombre y el email (RF-04). Empieza con los datos actuales del usuario
 function EditarPerfil() {
@@ -79,6 +80,94 @@ function EditarPerfil() {
   )
 }
 
+// Cambia la contraseña (RF-05). Las sesiones abiertas en otros dispositivos se cierran; esta sigue abierta
+function CambiarContrasena() {
+  const vacio = { current_password: '', password: '', password_confirmation: '' }
+  const [datos, setDatos] = useState(vacio)
+  const [errores, setErrores] = useState({})
+  const [mensaje, setMensaje] = useState('')
+  const [cargando, setCargando] = useState(false)
+
+  function cambiar(e) {
+    setDatos({ ...datos, [e.target.name]: e.target.value })
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setErrores({})
+    setMensaje('')
+    setCargando(true)
+    try {
+      await api.put('/user/password', datos)
+      setDatos(vacio) // las contraseñas no se quedan escritas en el formulario
+      setMensaje('Contraseña cambiada. Se ha cerrado la sesión en tus otros dispositivos.')
+    } catch (err) {
+      if (err.response?.status === 422) {
+        setErrores(erroresPorCampo(err))
+      } else {
+        setMensaje(mensajeDeError(err))
+      }
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  return (
+    <details className="mt-6 max-w-xl rounded-xl bg-white p-4 shadow-sm">
+      <summary className="cursor-pointer py-2">
+        <h2 className="inline text-xl">Cambiar contraseña</h2>
+      </summary>
+
+      <form onSubmit={handleSubmit} className="mt-2 flex flex-col gap-4">
+        <Campo
+          id="current_password"
+          name="current_password"
+          etiqueta="Contraseña actual"
+          type="password"
+          required
+          autoComplete="current-password"
+          value={datos.current_password}
+          onChange={cambiar}
+          error={errores.current_password}
+        />
+        <Campo
+          id="password-nueva"
+          name="password"
+          etiqueta="Contraseña nueva"
+          type="password"
+          required
+          minLength={8}
+          autoComplete="new-password"
+          ayuda="Al menos 8 caracteres."
+          value={datos.password}
+          onChange={cambiar}
+          error={errores.password}
+        />
+        <Campo
+          id="password_confirmation"
+          name="password_confirmation"
+          etiqueta="Repite la contraseña nueva"
+          type="password"
+          required
+          autoComplete="new-password"
+          value={datos.password_confirmation}
+          onChange={cambiar}
+        />
+        <p role="status" className={mensaje ? 'text-sm font-semibold' : 'sr-only'}>
+          {mensaje}
+        </p>
+        <button
+          type="submit"
+          disabled={cargando}
+          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+        >
+          {cargando ? 'Guardando…' : 'Cambiar contraseña'}
+        </button>
+      </form>
+    </details>
+  )
+}
+
 // Borra la cuenta y todos sus datos (RF-07). Pide la contraseña porque no se puede deshacer
 function EliminarCuenta() {
   const { eliminarCuenta } = useAuth()
@@ -148,6 +237,7 @@ export default function Perfil() {
       <h1 className="mb-4 text-[28px]">Mi perfil</h1>
 
       <EditarPerfil />
+      <CambiarContrasena />
       <EliminarCuenta />
     </>
   )
