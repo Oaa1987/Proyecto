@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Services\AsistenteIAService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -41,5 +42,19 @@ class AsistenteController extends Controller
         return response()->json([
             'respuesta' => $respuesta,
         ]);
+    }
+
+    /**
+     * Consultas anteriores del usuario, de la más reciente a la más antigua (RF-32).
+     */
+    public function historial(Request $request): JsonResponse
+    {
+        // shortcut: solo las 20 últimas; si un usuario necesita más, paginar con ->paginate()
+        $consultas = $request->user()->consultasIa()
+            ->latest()
+            ->limit(20)
+            ->get(['id', 'pregunta', 'respuesta', 'created_at']);
+
+        return response()->json($consultas);
     }
 }

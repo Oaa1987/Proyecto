@@ -40,6 +40,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/tratamientos/{tratamiento}/finalizar', [TratamientoController::class, 'finalizar']);
     // Cada pregunta a la IA cuesta dinero: máximo 10 por minuto y usuario
     Route::post('/asistente', AsistenteController::class)->middleware('throttle:10,1');
+    Route::get('/asistente', [AsistenteController::class, 'historial']);
 
     Route::apiResource('apiarios', ApiarioController::class)->middlewareFor('destroy', 'throttle:6,1');
 });

@@ -76,4 +76,17 @@ class AsistenteTest extends TestCase
                 && ! str_contains($contexto, 'Ribeira Sacra');
         });
     }
+
+    public function test_el_usuario_ve_sus_consultas_anteriores_pero_no_las_de_otros(): void
+    {
+        $user = User::factory()->create();
+        $user->consultasIa()->create(['pregunta' => 'Mi pregunta', 'respuesta' => 'Mi respuesta']);
+        User::factory()->create()->consultasIa()->create(['pregunta' => 'Pregunta ajena', 'respuesta' => 'X']);
+
+        $this->actingAs($user, 'sanctum')
+            ->getJson('/api/asistente')
+            ->assertOk()
+            ->assertJsonCount(1)
+            ->assertJsonPath('0.pregunta', 'Mi pregunta');
+    }
 }
