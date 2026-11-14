@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DestroyUserRequest;
+use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
@@ -20,14 +22,9 @@ class AuthController extends Controller
      * Registra un nuevo usuario y devuelve su token.
      * Exige aceptar la política de privacidad (RF-01), aunque no se guarda en la tabla.
      */
-    public function register(Request $request)
+    public function register(RegisterRequest $request): JsonResponse
     {
-        $datos = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'acepta_privacidad' => ['accepted'],
-        ]);
+        $datos = $request->validated();
 
         $user = User::create([
             'name' => $datos['name'],
@@ -45,13 +42,9 @@ class AuthController extends Controller
      * Comprueba las credenciales y devuelve un token nuevo.
      * Con "Recuérdame en este dispositivo" el token dura 30 días; sin ella, 8 horas.
      */
-    public function login(Request $request)
+    public function login(LoginRequest $request): JsonResponse
     {
-        $datos = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
-            'recordar' => ['boolean'],
-        ]);
+        $datos = $request->validated();
 
         $user = User::where('email', $datos['email'])->first();
 
