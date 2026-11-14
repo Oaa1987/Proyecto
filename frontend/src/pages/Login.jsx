@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { mensajeDeError } from '../api/errores'
 import { leerEmailRecordado } from '../api/sesion'
@@ -16,6 +16,10 @@ export default function Login() {
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
   const [recordar, setRecordar] = useState(() => leerEmailRecordado() !== '')
+
+  useEffect(() => {
+    document.title = 'Iniciar sesión · Nectara'
+  }, [])
 
   // Si ya hay sesión, no tiene sentido mostrar el login
   if (user) {

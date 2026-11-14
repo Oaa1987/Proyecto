@@ -26,6 +26,10 @@ export default function Registro() {
   const [errorGeneral, setErrorGeneral] = useState('')
   const [cargando, setCargando] = useState(false)
 
+  useEffect(() => {
+    document.title = 'Crear cuenta · Nectara'
+  }, [])
+
   // Lleva el foco al primer campo con error para que se pueda corregir enseguida
   useEffect(() => {
     const primero = ordenCampos.find((campo) => errores[campo])
