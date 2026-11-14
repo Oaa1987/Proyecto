@@ -4,7 +4,7 @@ import PaginaLegal from '../components/PaginaLegal'
 // Aviso legal exigido por el artículo 10 de la LSSI-CE
 export default function AvisoLegal() {
   return (
-    <PaginaLegal titulo="Aviso legal" actualizada="27/10/2026">
+    <PaginaLegal titulo="Aviso legal y condiciones de uso" actualizada="14/11/2026">
       <h2>1. Titular de la web</h2>
       <p>
         En cumplimiento del artículo 10 de la Ley 34/2002, de Servicios de la Sociedad de la Información y de
@@ -43,6 +43,15 @@ export default function AvisoLegal() {
           personas ni realizar acciones que dañen o sobrecarguen el servicio.
         </li>
         <li>El titular puede bloquear o eliminar las cuentas que incumplan estas condiciones.</li>
+        <li>El uso de Nectara es gratuito y no incluye pagos ni suscripciones.</li>
+        <li>
+          Puedes darte de baja cuando quieras desde Perfil → Eliminar cuenta: se borran tu cuenta, tus
+          apiarios, colmenas, historiales y consultas a MaIA, y no se pueden recuperar.
+        </li>
+        <li>
+          Si estas condiciones cambian, se publicará la nueva versión con su fecha y, si el cambio es
+          importante, se avisará por email.
+        </li>
       </ul>
 
       <h2>4. Asistente de inteligencia artificial</h2>

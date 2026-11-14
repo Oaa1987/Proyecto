@@ -78,7 +78,7 @@ return [
             'confirmed' => 'Las contraseñas no coinciden.',
         ],
         'acepta_privacidad' => [
-            'accepted' => 'Tienes que aceptar la política de privacidad para crear la cuenta.',
+            'accepted' => 'Tienes que aceptar las condiciones de uso para crear la cuenta.',
         ],
     ],
 
@@ -90,7 +90,7 @@ return [
         'name' => 'nombre',
         'email' => 'email',
         'password' => 'contraseña',
-        'acepta_privacidad' => 'la política de privacidad',
+        'acepta_privacidad' => 'las condiciones de uso',
         'ubicacion' => 'ubicación',
         'descripcion' => 'descripción',
         'codigo' => 'código',

@@ -144,7 +144,13 @@ export default function Registro() {
               className="mt-0.5 size-6 shrink-0 accent-pizarra"
             />
             <label htmlFor="acepta_privacidad">
-              Tengo 14 años o más y acepto la{' '}
+              {/* Las condiciones se aceptan (contrato); la privacidad se informa (RGPD art. 6.1.b) */}
+              Tengo 14 años o más, acepto las{' '}
+              <Link to="/aviso-legal" target="_blank" className="font-bold text-miel-oscuro underline">
+                condiciones de uso
+                <span className="sr-only"> (se abre en una pestaña nueva)</span>
+              </Link>{' '}
+              y he leído la{' '}
               <Link to="/privacidad" target="_blank" className="font-bold text-miel-oscuro underline">
                 política de privacidad
                 <span className="sr-only"> (se abre en una pestaña nueva)</span>
