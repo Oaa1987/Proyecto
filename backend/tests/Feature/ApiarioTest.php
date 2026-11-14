@@ -107,4 +107,15 @@ class ApiarioTest extends TestCase
 
         $this->assertDatabaseHas('apiarios', ['id' => $apiario->id]);
     }
+
+    public function test_el_usuario_crea_un_apiario_a_su_nombre(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/apiarios', ['nombre' => 'Monte Alto'])
+            ->assertCreated();
+
+        $this->assertDatabaseHas('apiarios', ['nombre' => 'Monte Alto', 'user_id' => $user->id]);
+    }
 }

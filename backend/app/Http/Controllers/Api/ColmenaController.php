@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreColmenaRequest;
 use App\Http\Requests\UpdateColmenaRequest;
 use App\Models\Apiario;
 use App\Models\Colmena;
@@ -10,7 +11,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 
 class ColmenaController extends Controller
 {
@@ -31,24 +31,9 @@ class ColmenaController extends Controller
 
     }
 
-    public function store(Request $request, Apiario $apiario)
+    public function store(StoreColmenaRequest $request, Apiario $apiario): JsonResponse
     {
-        // Un apicultor no puede añadir colmenas a apiarios de otro: respondemos como si no existiera
-        abort_if($apiario->user()->isNot($request->user()), 404);
-
-        $datos = $request->validate([
-            'codigo' => [
-                'required', 'string', 'max:30',
-                // Único, pero solo entre las colmenas del mismo apiario
-                Rule::unique('colmenas')->where('apiario_id', $apiario->id),
-            ],
-            // Los mismos valores que el enum de la migración
-            'tipo' => ['required', Rule::in(['layens', 'langstroth', 'dadant', 'perfeccion', 'otro'])],
-            'fecha_alta' => ['nullable', 'date'],
-            'notas' => ['nullable', 'string', 'max:2000'],
-        ], [
-            'codigo.unique' => 'Ya hay una colmena con ese código en este apiario.',
-        ]);
+        $datos = $request->validated();
 
         // La relación pone el apiario_id; el estado queda en 'activa' por defecto
         $colmena = $apiario->colmenas()->create($datos);

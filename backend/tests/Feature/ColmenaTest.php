@@ -124,4 +124,15 @@ class ColmenaTest extends TestCase
 
         $this->assertDatabaseHas('colmenas', ['id' => $colmena->id]);
     }
+
+    public function test_no_se_anaden_colmenas_al_apiario_de_otro(): void
+    {
+        $apiario = Apiario::factory()->create();
+
+        $this->actingAs(User::factory()->create(), 'sanctum')
+            ->postJson("/api/apiarios/{$apiario->id}/colmenas", ['codigo' => 'C-01', 'tipo' => 'layens'])
+            ->assertNotFound();
+
+        $this->assertDatabaseCount('colmenas', 0);
+    }
 }

@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DestroyApiarioRequest;
+use App\Http\Requests\StoreApiarioRequest;
 use App\Http\Requests\UpdateApiarioRequest;
 use App\Models\Apiario;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Validation\Rule;
 
 class ApiarioController extends Controller
 {
@@ -25,21 +25,9 @@ class ApiarioController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreApiarioRequest $request): JsonResponse
     {
-        $datos = $request->validate([
-            'nombre' => [
-                'required', 'string', 'max:100',
-                // Único, pero solo entre los apiarios del mismo usuario (RF-08)
-                Rule::unique('apiarios')->where('user_id', $request->user()->id),
-            ],
-            'ubicacion' => ['nullable', 'string', 'max:255'],
-            'latitud' => ['nullable', 'numeric', 'between:-90,90'],
-            'longitud' => ['nullable', 'numeric', 'between:-180,180'],
-            'descripcion' => ['nullable', 'string', 'max:2000'],
-        ], [
-            'nombre.unique' => 'Ya tienes un apiario con ese nombre.',
-        ]);
+        $datos = $request->validated();
 
         // La relación pone el user_id: así nadie puede crear apiarios a nombre de otro
         $apiario = $request->user()->apiarios()->create($datos);
