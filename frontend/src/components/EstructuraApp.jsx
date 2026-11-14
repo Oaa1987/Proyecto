@@ -96,12 +96,17 @@ export default function EstructuraApp() {
             tabIndex={-1}
             className="min-h-0 flex-1 overflow-y-auto px-4 py-6 outline-none [scrollbar-gutter:stable] md:p-8 print:overflow-visible print:p-0"
           >
-            <Outlet />
-            {/* En móvil no hay barra lateral: enlaces legales y versión van al final de la página */}
-            <footer className="mt-10 flex flex-col gap-4 md:hidden">
-              <PieLegal />
-              <p className="text-center text-[13px] text-black">Nectara · v{version}</p>
-            </footer>
+            {/* min-h-full + flex-1: el pie móvil queda al fondo y no salta cuando llegan los datos */}
+            <div className="flex min-h-full flex-col">
+              <div className="flex-1">
+                <Outlet />
+              </div>
+              {/* En móvil no hay barra lateral: enlaces legales y versión van al final de la página */}
+              <footer className="mt-10 flex flex-col gap-4 md:hidden">
+                <PieLegal />
+                <p className="text-center text-[13px] text-black">Nectara · v{version}</p>
+              </footer>
+            </div>
           </main>
           {/* Desde tablet, fuera del scroll y con el mismo p-3 que los enlaces de la barra lateral:
               los dos quedan pegados al fondo, en la misma línea */}

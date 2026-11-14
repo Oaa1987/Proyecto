@@ -14,7 +14,7 @@ export default function RegistroTratamientos() {
   const { id } = useParams()
   const { user } = useAuth()
   const [apiario, setApiario] = useState(null)
-  const [tratamientos, setTratamientos] = useState([])
+  const [tratamientos, setTratamientos] = useState(null) // null = aún no ha llegado
   const [desde, setDesde] = useState(`${hoy().slice(0, 4)}-01-01`) // por defecto, desde el 1 de enero
   const [hasta, setHasta] = useState(hoy())
   const [error, setError] = useState('')
@@ -71,6 +71,11 @@ export default function RegistroTratamientos() {
     )
   }
 
+  // Hasta tener el apiario no se pinta nada: así la cabecera no cambia de alto y no empuja lo de abajo
+  if (!apiario && !error) {
+    return null
+  }
+
   return (
     <>
       <Link
@@ -117,7 +122,7 @@ export default function RegistroTratamientos() {
         {error}
       </p>
 
-      {tratamientos.length === 0 ? (
+      {tratamientos === null ? null : tratamientos.length === 0 ? (
         <p className="text-gris">No hay tratamientos en este periodo.</p>
       ) : (
         // overflow-x-auto: en el móvil la tabla se desplaza de lado sin romper la página

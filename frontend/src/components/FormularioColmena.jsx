@@ -55,7 +55,8 @@ export default function FormularioColmena({ inicial, textoBoton, enviar, onGuard
       onSubmit={handleSubmit}
       className="mt-6 flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm"
     >
-      <h3 className="text-lg font-bold">Nueva colmena</h3>
+      {/* Al editar, el título ya es el h1 "Editar colmena" de la página */}
+      {!inicial && <h2 className="text-lg font-bold">Nueva colmena</h2>}
 
       <Campo
         id="codigo"

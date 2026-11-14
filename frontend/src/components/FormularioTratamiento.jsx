@@ -57,7 +57,8 @@ export default function FormularioTratamiento({ enviar, onCreado, onCancelar, ch
       onSubmit={handleSubmit}
       className="mb-6 flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm"
     >
-      <h3 className="text-lg font-bold">Nuevo tratamiento</h3>
+      {/* h2: en la ficha del apiario va justo después del h1; sin saltar niveles */}
+      <h2 className="text-lg font-bold">Nuevo tratamiento</h2>
       {children}
 
       <Campo
