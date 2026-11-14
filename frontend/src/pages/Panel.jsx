@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle, Home, Hexagon } from 'lucide-react'
+import { CheckCircle, Home, Hexagon, Syringe } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import api from '../api/client'
 import { useAuth } from '../context/useAuth'
 import TarjetaResumen from '../components/TarjetaResumen'
@@ -38,12 +39,39 @@ export default function Panel() {
 
       {/* Solo pintamos las tarjetas cuando ya hay datos: antes resumen es null y resumen.apiarios fallaría */}
       {resumen && (
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          {/* icono={Home} sin < />: pasamos el componente y TarjetaResumen decide cómo pintarlo */}
-          <TarjetaResumen icono={Home} valor={resumen.apiarios} texto="Apiarios" />
-          <TarjetaResumen icono={Hexagon} valor={resumen.colmenas} texto="Colmenas" />
-          <TarjetaResumen icono={CheckCircle} valor={resumen.activas} texto="Colmenas activas" />
-        </div>
+        <>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {/* icono={Home} sin < />: pasamos el componente y TarjetaResumen decide cómo pintarlo */}
+            <TarjetaResumen icono={Home} valor={resumen.apiarios} texto="Apiarios" />
+            <TarjetaResumen icono={Hexagon} valor={resumen.colmenas} texto="Colmenas" />
+            <TarjetaResumen icono={CheckCircle} valor={resumen.activas} texto="Colmenas activas" />
+            <TarjetaResumen
+              icono={Syringe}
+              valor={resumen.tratamientos_en_curso}
+              texto="Tratamientos en curso"
+            />
+          </div>
+
+          {/* Solo sale si hay alguna: sin colmenas pendientes, el panel no muestra una lista vacía */}
+          {resumen.sin_revisar.length > 0 && (
+            <section className="mt-8">
+              <h2 className="mb-1 text-xl">Toca revisar</h2>
+              <p className="mb-4 text-sm text-gris">Colmenas sin ninguna revisión en los últimos 30 días.</p>
+              <ul className="flex flex-wrap gap-3">
+                {resumen.sin_revisar.map((colmena) => (
+                  <li key={colmena.id}>
+                    <Link
+                      to={`/colmenas/${colmena.id}`}
+                      className="flex min-h-11 items-center rounded-lg bg-white px-4 font-bold shadow-sm hover:bg-crema"
+                    >
+                      {colmena.codigo}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
       )}
     </>
   )

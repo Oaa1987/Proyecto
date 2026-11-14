@@ -1,4 +1,4 @@
-// Tarjeta del panel con una cifra (RF-29). Se usa tres veces: apiarios, colmenas y activas
+// Tarjeta del panel con una cifra (RF-29): apiarios, colmenas, activas y tratamientos en curso
 // Props:
 //   icono  → componente de lucide-react (ej. Home), se pasa sin < />
 //   valor  → el número que llega de /api/resumen
