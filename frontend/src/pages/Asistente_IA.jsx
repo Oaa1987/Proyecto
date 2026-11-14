@@ -8,7 +8,9 @@ import { mensajeDeError } from '../api/errores'
 // Dictado por voz del propio navegador (Web Speech API). Chrome y Edge lo tienen; Firefox no,
 // y en ese caso no se muestra el botón del micrófono
 const Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognition
-
+// Estilos para el Markdown de las respuestas: los [&_x] dan estilo a las etiquetas que genera
+const claseMarkdown =
+  'space-y-3 [&_h3]:text-lg [&_h3]:font-bold [&_ol]:list-decimal [&_ol]:pl-5 [&_table]:block [&_table]:overflow-x-auto [&_table]:text-sm [&_td]:border [&_td]:border-borde-control [&_td]:p-2 [&_th]:border [&_th]:border-borde-control [&_th]:p-2 [&_th]:text-left [&_ul]:list-disc [&_ul]:pl-5'
 // Preguntas de apicultura al asistente (RF-30). La pregunta va a nuestra API, que es quien llama
 // a la IA: la clave del servicio nunca llega al navegador
 export default function AsistenteIA() {
@@ -17,10 +19,16 @@ export default function AsistenteIA() {
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState('')
   const [escuchando, setEscuchando] = useState(false)
+  const [historial, setHistorial] = useState([])
   const reconocimiento = useRef(null)
 
   useEffect(() => {
     document.title = 'Asistente IA · Nectara'
+    // RF-32: las consultas anteriores. Si fallan, la página sigue sirviendo para preguntar
+    api
+      .get('/asistente')
+      .then(({ data }) => setHistorial(data))
+      .catch(() => {})
     // Al salir de la página, apaga el micrófono si se había quedado escuchando
     return () => reconocimiento.current?.abort()
   }, [])
@@ -69,6 +77,11 @@ export default function AsistenteIA() {
       // La IA puede tardar más que los 10 s generales de client.js: a esta petición le damos 60 s
       const { data } = await api.post('/asistente', { pregunta }, { timeout: 60000 })
       setRespuesta(data.respuesta)
+      // La nueva va la primera; created_at de ahora para mostrar su fecha como las demás
+      setHistorial([
+        { id: Date.now(), pregunta, respuesta: data.respuesta, created_at: new Date().toISOString() },
+        ...historial,
+      ])
     } catch (err) {
       setError(mensajeDeError(err))
     } finally {
@@ -160,13 +173,41 @@ export default function AsistenteIA() {
         {respuesta && (
           <div className="rounded-xl bg-white p-4 shadow-sm">
             <p className="mb-2 text-sm font-bold text-gris">Respuesta generada por IA</p>
-            {/* La IA responde en Markdown: lo pintamos con formato. Los [&_x] dan estilo a las etiquetas que genera */}
-            <div className="space-y-3 [&_h3]:text-lg [&_h3]:font-bold [&_ol]:list-decimal [&_ol]:pl-5 [&_table]:block [&_table]:overflow-x-auto [&_table]:text-sm [&_td]:border [&_td]:border-borde-control [&_td]:p-2 [&_th]:border [&_th]:border-borde-control [&_th]:p-2 [&_th]:text-left [&_ul]:list-disc [&_ul]:pl-5">
+            <div className={claseMarkdown}>
               <Markdown remarkPlugins={[remarkGfm]}>{respuesta}</Markdown>
             </div>
           </div>
         )}
       </div>
+
+      {/* Mientras se ve una respuesta, esa es la primera del historial: no la repetimos abajo */}
+      {(respuesta ? historial.slice(1) : historial).length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-4 text-xl">Consultas anteriores</h2>
+          <ul className="grid gap-3">
+            {(respuesta ? historial.slice(1) : historial).map((consulta) => (
+              <li key={consulta.id}>
+                {/* <details>: cerrada solo se ve la pregunta; al pulsarla se despliega la respuesta */}
+                <details className="rounded-xl bg-white p-4 shadow-sm">
+                  <summary className="cursor-pointer font-bold">
+                    {consulta.pregunta}{' '}
+                    <span className="text-sm font-normal text-gris">
+                      ·{' '}
+                      {new Date(consulta.created_at).toLocaleDateString('es-ES', {
+                        day: 'numeric',
+                        month: 'short',
+                      })}
+                    </span>
+                  </summary>
+                  <div className={`mt-3 ${claseMarkdown}`}>
+                    <Markdown remarkPlugins={[remarkGfm]}>{consulta.respuesta}</Markdown>
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   )
 }
