@@ -5,7 +5,7 @@ import { useAuth } from '../context/useAuth'
 import PieLegal from './PieLegal'
 import icono from '../assets/nectara-icono.webp'
 
-// Estructura común del aviso legal, la política de privacidad y la de cookies.
+// Estructura común del aviso legal, la política de privacidad, la de cookies y la página 404.
 // Son públicas: se pueden leer con o sin sesión iniciada
 export default function PaginaLegal({ titulo, actualizada, children }) {
   const { user } = useAuth()
@@ -38,7 +38,7 @@ export default function PaginaLegal({ titulo, actualizada, children }) {
         </Link>
 
         <h1 className="mt-4 text-[28px]">{titulo}</h1>
-        <p className="mt-1 text-sm text-gris">Última actualización: {actualizada}</p>
+        {actualizada && <p className="mt-1 text-sm text-gris">Última actualización: {actualizada}</p>}
 
         <div className="texto-legal">{children}</div>
       </main>

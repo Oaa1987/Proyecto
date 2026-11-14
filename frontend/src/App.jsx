@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import EstructuraApp from './components/EstructuraApp'
 import RutaPrivada from './components/RutaPrivada'
 import { AuthProvider } from './context/AuthProvider'
@@ -8,6 +8,7 @@ import Cookies from './pages/Cookies'
 import FichaApiario from './pages/FichaApiario'
 import FichaColmena from './pages/FichaColmena'
 import Login from './pages/Login'
+import NoEncontrada from './pages/NoEncontrada'
 import NuevoApiario from './pages/NuevoApiario'
 import Panel from './pages/Panel'
 import AsistenteIA from './pages/Asistente_IA'
@@ -48,7 +49,8 @@ function App() {
             <Route path="/perfil" element={<Perfil />} />
           </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          {/* Cualquier otra dirección: página 404 (antes se redirigía al panel sin avisar) */}
+          <Route path="*" element={<NoEncontrada />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
