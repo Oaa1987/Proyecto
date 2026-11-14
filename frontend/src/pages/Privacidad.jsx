@@ -20,7 +20,7 @@ export default function Privacidad() {
           <strong>Domicilio:</strong> Rúa Quiroga de Argentina n.º 12, 1.º C, 27320 Quiroga (Lugo)
         </li>
         <li>
-          <strong>Email:</strong> <a href="mailto:support@nectara.es">support@nectara.es</a>
+          <strong>Email:</strong> <a href="mailto:privacidad@nectara.es">privacidad@nectara.es</a>
         </li>
       </ul>
 
@@ -64,7 +64,7 @@ export default function Privacidad() {
             <tr>
               <td>
                 Responder a las consultas de soporte y a las solicitudes para ejercer tus derechos que envíes
-                a support@nectara.es
+                a privacidad@nectara.es
               </td>
               <td>
                 Ejecución del contrato (6.1.b) y, para los derechos, cumplimiento de una obligación legal
@@ -123,7 +123,7 @@ export default function Privacidad() {
             </tr>
             <tr>
               <td>OVHcloud</td>
-              <td>Dominio y correo de support@nectara.es</td>
+              <td>Dominio y correo de nectara.es</td>
               <td>Unión Europea</td>
             </tr>
           </tbody>
@@ -162,8 +162,9 @@ export default function Privacidad() {
         </li>
       </ul>
       <p>
-        Para cualquier derecho puedes escribir a <a href="mailto:support@nectara.es">support@nectara.es</a>{' '}
-        desde el email de tu cuenta. Te responderemos en el plazo máximo de un mes.
+        Para cualquier derecho puedes escribir a{' '}
+        <a href="mailto:privacidad@nectara.es">privacidad@nectara.es</a> desde el email de tu cuenta. Te
+        responderemos en el plazo máximo de un mes.
       </p>
       <p>
         Si crees que no hemos tratado bien tus datos, puedes reclamar ante la{' '}
