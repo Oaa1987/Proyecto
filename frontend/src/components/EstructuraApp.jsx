@@ -86,12 +86,13 @@ export default function EstructuraApp() {
             ))}
           </ul>
           {/* Enlaces legales (LSSI-CE): desde tablet, al fondo de la barra lateral (mt-auto los empuja
-              abajo, y con ellos la cuenta). En móvil van en el pie de la página */}
-          <PieLegal className="mt-auto hidden p-3 md:block" />
+              abajo, y con ellos la cuenta). En móvil van en el pie de la página.
+              Desde lg, menos hueco con la cuenta (lg:pb-1 aquí y lg:pt-1 abajo): quedan más abajo */}
+          <PieLegal className="mt-auto hidden p-3 md:block lg:pb-1" />
           {/* Desde tablet, la cuenta va lo último de la barra lateral, debajo de los enlaces legales;
               en móvil sigue en la cabecera. En tablet (barra de 96 px) el nombre va encima de "Salir";
               desde lg, los dos en la misma fila */}
-          <div className="hidden flex-col gap-1 p-3 md:flex lg:flex-row lg:items-center lg:justify-between lg:gap-2">
+          <div className="hidden flex-col gap-1 p-3 md:flex lg:flex-row lg:items-center lg:justify-between lg:gap-2 lg:pt-1">
             {/* title: si el nombre se corta, al pasar el ratón se ve entero.
                 min-w-0: sin él, un hijo de flex no encoge y truncate no llega a cortar */}
             <span
@@ -127,14 +128,17 @@ export default function EstructuraApp() {
               {/* En móvil no hay barra lateral: enlaces legales y versión van al final de la página */}
               <footer className="mt-10 flex flex-col gap-4 md:hidden">
                 <PieLegal />
+                <hr className="border-borde" />
                 <p className="text-center text-[13px] text-black">Nectara · v{version}</p>
               </footer>
             </div>
           </main>
-          {/* Desde tablet, fuera del scroll y con el mismo p-3 que los enlaces de la barra lateral:
-              los dos quedan pegados al fondo, en la misma línea */}
-          <footer className="hidden shrink-0 px-8 py-3 text-right text-[13px] text-black md:block print:hidden">
-            Nectara · v{version}
+          {/* Desde tablet, fuera del scroll, pegado al fondo y con una línea que lo separa del contenido.
+              overflow-hidden + scrollbar-gutter: reserva el mismo hueco de barra de scroll que el <main>,
+              así la línea termina justo donde termina el contenido */}
+          <footer className="hidden shrink-0 overflow-hidden px-8 [scrollbar-gutter:stable] md:block print:hidden">
+            <hr className="border-borde" />
+            <p className="py-3 text-right text-[13px] text-black">Nectara · v{version}</p>
           </footer>
         </div>
       </div>
