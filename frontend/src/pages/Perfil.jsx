@@ -197,7 +197,16 @@ function EliminarCuenta() {
   return (
     // <details> abre y cierra sin estado propio, y ya funciona con teclado y lector de pantalla
     // Mismo aspecto que "Eliminar apiario" y "Eliminar colmena"
-    <details className="group mt-6 max-w-xl" onToggle={(e) => setAbierto(e.currentTarget.open)}>
+    <details
+      className="group mt-6 max-w-xl"
+      onToggle={(e) => {
+        setAbierto(e.currentTarget.open)
+        // Al abrir, el cursor va directo a la contraseña (autoFocus no sirve: el campo ya existe cerrado)
+        if (e.currentTarget.open) {
+          document.getElementById('password-eliminar').focus()
+        }
+      }}
+    >
       <summary className="flex min-h-12 w-fit cursor-pointer items-center rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95">
         {/* Con flex el navegador no pinta el triángulo: lo ponemos y gira al abrir */}
         <span aria-hidden="true" className="mr-2 text-xs transition-transform group-open:rotate-90">

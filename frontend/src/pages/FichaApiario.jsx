@@ -175,7 +175,13 @@ export default function FichaApiario() {
             {/* onToggle avisa al abrir o cerrar el <details>: lo guardamos para cambiar el texto */}
             <details
               className="group max-w-xl rounded-xl"
-              onToggle={(e) => setConfirmandoBorrado(e.currentTarget.open)}
+              onToggle={(e) => {
+                setConfirmandoBorrado(e.currentTarget.open)
+                // Al abrir, el cursor va directo a la contraseña (autoFocus no sirve: el campo ya existe cerrado)
+                if (e.currentTarget.open) {
+                  document.getElementById('password-borrar').focus()
+                }
+              }}
             >
               <summary className="flex min-h-12 w-fit cursor-pointer items-center rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95">
                 {/* Con flex el navegador no pinta el triángulo: lo ponemos y gira al abrir */}
