@@ -8,6 +8,8 @@ import { mensajeDeError } from '../api/errores'
 // Dictado por voz del propio navegador (Web Speech API). Chrome y Edge lo tienen; Firefox no,
 // y en ese caso no se muestra el botón del micrófono
 const Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognition
+// Silencio que da por terminada la pregunta dictada. Más corto corta a quien duda; más largo hace esperar
+const PAUSA_MS = 2500
 // Estilos para el Markdown de las respuestas: los [&_x] dan estilo a las etiquetas que genera
 const claseMarkdown =
   'space-y-3 [&_h3]:text-lg [&_h3]:font-bold [&_ol]:list-decimal [&_ol]:pl-5 [&_table]:block [&_table]:overflow-x-auto [&_table]:text-sm [&_td]:border [&_td]:border-borde-control [&_td]:p-2 [&_th]:border [&_th]:border-borde-control [&_th]:p-2 [&_th]:text-left [&_ul]:list-disc [&_ul]:pl-5'
@@ -41,18 +43,51 @@ export default function AsistenteIA() {
 
     const rec = new Reconocimiento()
     rec.lang = 'es-ES'
-    // Lo dictado se añade a lo que ya hubiera escrito
+    // Modo continuo: Chrome no corta en la primera pausa. Cortamos nosotros tras PAUSA_MS de silencio,
+    // así una duda o un titubeo a mitad de frase no envía la pregunta incompleta
+    rec.continuous = true
+    rec.interimResults = true // resultados provisionales: el texto se ve mientras hablas
+    // Cada dictado empieza con el cuadro vacío: no se mezcla con un intento anterior (p. ej. si falló la IA)
+    setPregunta('')
+    let dictado = ''
+    let cancelado = false
+    let silencio
+
     rec.onresult = (e) => {
-      const texto = e.results[0][0].transcript
-      setPregunta((anterior) => (anterior ? `${anterior} ${texto}` : texto))
+      // e.results trae todo lo dicho desde que se pulsó el micrófono
+      dictado = Array.from(e.results, (resultado) => resultado[0].transcript.trim()).join(' ')
+      setPregunta(dictado)
+      // Cada vez que se oye algo, la cuenta atrás vuelve a empezar
+      clearTimeout(silencio)
+      silencio = setTimeout(() => rec.stop(), PAUSA_MS)
     }
+    // Antes solo se avisaba del permiso: con cualquier otro fallo el botón volvía sin decir nada
     rec.onerror = (e) => {
-      if (e.error === 'not-allowed') {
-        setError('Permite el uso del micrófono en el navegador para dictar la pregunta.')
+      const mensajes = {
+        'not-allowed': 'Permite el uso del micrófono en el navegador para dictar la pregunta.',
+        'service-not-allowed': 'Este navegador no permite el dictado por voz. Prueba con Chrome o Edge.',
+        'audio-capture': 'No se encuentra ningún micrófono. Comprueba que está conectado.',
+        'no-speech': 'No se ha oído nada. Pulsa el micrófono y habla cerca de él.',
+        // Chrome y Edge envían el audio a su servicio de voz: sin él (o en navegadores como Brave) falla
+        network:
+          'El dictado necesita conexión con el servicio de voz del navegador. Prueba con Chrome o Edge.',
+      }
+      // Con error o al salir de la página ("aborted") no se envía nada
+      cancelado = true
+      if (e.error !== 'aborted') {
+        setError(mensajes[e.error] ?? `No se ha podido dictar la pregunta (${e.error}).`)
       }
     }
-    rec.onend = () => setEscuchando(false)
+    // Termina tras el silencio o al pulsar otra vez el micrófono: entonces se envía lo dictado
+    rec.onend = () => {
+      clearTimeout(silencio)
+      setEscuchando(false)
+      if (!cancelado && dictado) {
+        enviar(dictado)
+      }
+    }
 
+    setError('')
     reconocimiento.current = rec
     rec.start()
     setEscuchando(true)
@@ -66,21 +101,27 @@ export default function AsistenteIA() {
     }
   }
 
-  async function handleSubmit(e) {
+  function handleSubmit(e) {
     e.preventDefault()
-    if (cargando || !pregunta.trim()) return
+    enviar(pregunta)
+  }
+
+  // Recibe el texto en vez de leer el estado: al dictar, setPregunta aún no se ha aplicado
+  async function enviar(texto) {
+    if (cargando || !texto.trim()) return
     setCargando(true)
     setError('')
     setRespuesta('')
 
     try {
       // La IA puede tardar más que los 10 s generales de client.js: a esta petición le damos 60 s
-      const { data } = await api.post('/asistente', { pregunta }, { timeout: 60000 })
+      const { data } = await api.post('/asistente', { pregunta: texto }, { timeout: 60000 })
       setRespuesta(data.respuesta)
-      // La nueva va la primera; created_at de ahora para mostrar su fecha como las demás
-      setHistorial([
-        { id: Date.now(), pregunta, respuesta: data.respuesta, created_at: new Date().toISOString() },
-        ...historial,
+      // La nueva va la primera; created_at de ahora para mostrar su fecha como las demás.
+      // Forma con función: el historial puede haber cambiado desde que se pulsó el micrófono
+      setHistorial((anteriores) => [
+        { id: Date.now(), pregunta: texto, respuesta: data.respuesta, created_at: new Date().toISOString() },
+        ...anteriores,
       ])
     } catch (err) {
       setError(mensajeDeError(err))
