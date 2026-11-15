@@ -153,11 +153,11 @@ CREATE TABLE consultas_ia (
 
 -- =====================================================================
 --  DATOS DE EJEMPLO
---  Usuario de prueba: demo@apiarios.test / 1234
+--  Usuario de prueba: demo@nectara.test / demo1234 (persona inventada)
 -- =====================================================================
 INSERT INTO users (name, email, password, created_at, updated_at) VALUES
-('Usuario Demo', 'demo@apiarios.test',
- '$2y$12$g/HdZeLXLWlto/XUP2xjA.16lvJ0Mub6ctQmavxLrDXtDb5aX/1xm', NOW(), NOW());
+('Marta Ferreiro', 'demo@nectara.test',
+ '$2y$12$BJlvmVhuK/HOm1NBO4wd8.8AJd0VQnVBRIpRPkDJIYqH/tcC4lU3K', NOW(), NOW());
 
 INSERT INTO apiarios (user_id, nombre, ubicacion, descripcion, created_at, updated_at) VALUES
 (1, 'Apiario do Souto', 'Ribeira Sacra', 'Zona de castaños, orientado al sur', NOW(), NOW()),

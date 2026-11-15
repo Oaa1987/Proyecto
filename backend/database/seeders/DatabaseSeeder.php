@@ -23,7 +23,8 @@ class DatabaseSeeder extends Seeder
 
         // El modelo User cifra la contraseña solo (cast 'hashed')
         $demo = User::create([
-            'name' => 'Usuario Demo',
+            // Persona inventada: el panel saluda por el nombre de pila ("Buenas tardes, Marta")
+            'name' => 'Marta Ferreiro',
             'email' => 'demo@nectara.test',
             'password' => 'demo1234',
         ]);
