@@ -47,10 +47,10 @@ class AsistenteController extends Controller
      */
     public function historial(Request $request): JsonResponse
     {
-        // shortcut: solo las 20 últimas; si un usuario necesita más, paginar con ->paginate()
+        // Solo las 10 últimas: la página no enseña más (shortcut: si hiciera falta ver más, paginar con ->paginate())
         $consultas = $request->user()->consultasIa()
             ->latest()
-            ->limit(20)
+            ->limit(10)
             ->get(['id', 'pregunta', 'respuesta', 'created_at']);
 
         return response()->json($consultas);

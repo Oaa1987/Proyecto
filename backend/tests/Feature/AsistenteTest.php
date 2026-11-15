@@ -89,4 +89,21 @@ class AsistenteTest extends TestCase
             ->assertJsonCount(1)
             ->assertJsonPath('0.pregunta', 'Mi pregunta');
     }
+
+    public function test_el_historial_trae_solo_las_10_consultas_mas_recientes(): void
+    {
+        $user = User::factory()->create();
+        foreach (range(1, 12) as $numero) {
+            // Un minuto entre cada una: con la misma hora, latest() no sabría cuál va antes
+            $this->travel(1)->minutes();
+            $user->consultasIa()->create(['pregunta' => "Pregunta {$numero}", 'respuesta' => 'R']);
+        }
+
+        $this->actingAs($user, 'sanctum')
+            ->getJson('/api/asistente')
+            ->assertOk()
+            ->assertJsonCount(10)
+            ->assertJsonPath('0.pregunta', 'Pregunta 12')
+            ->assertJsonPath('9.pregunta', 'Pregunta 3');
+    }
 }

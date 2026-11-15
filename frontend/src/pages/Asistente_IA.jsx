@@ -10,6 +10,8 @@ import { mensajeDeError } from '../api/errores'
 const Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognition
 // Silencio que da por terminada la pregunta dictada. Más corto corta a quien duda; más largo hace esperar
 const PAUSA_MS = 2500
+// Consultas anteriores que se ven como mucho (el backend también manda solo las 10 últimas)
+const MAX_ANTERIORES = 10
 // Estilos para el Markdown de las respuestas: los [&_x] dan estilo a las etiquetas que genera
 const claseMarkdown =
   'space-y-3 [&_h3]:text-lg [&_h3]:font-bold [&_ol]:list-decimal [&_ol]:pl-5 [&_table]:block [&_table]:overflow-x-auto [&_table]:text-sm [&_td]:border [&_td]:border-borde-control [&_td]:p-2 [&_th]:border [&_th]:border-borde-control [&_th]:p-2 [&_th]:text-left [&_ul]:list-disc [&_ul]:pl-5'
@@ -130,6 +132,10 @@ export default function AsistenteIA() {
     }
   }
 
+  // Mientras se ve una respuesta, esa es la primera del historial: no la repetimos abajo.
+  // Como mucho 10: cada pregunta nueva se añade arriba y la más antigua deja de verse
+  const anteriores = (respuesta ? historial.slice(1) : historial).slice(0, MAX_ANTERIORES)
+
   return (
     <>
       <h1 className="mb-2 text-[28px]">MaIA, tu asistente de IA</h1>
@@ -221,12 +227,12 @@ export default function AsistenteIA() {
         )}
       </div>
 
-      {/* Mientras se ve una respuesta, esa es la primera del historial: no la repetimos abajo */}
-      {(respuesta ? historial.slice(1) : historial).length > 0 && (
+      {anteriores.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-4 text-xl">Consultas anteriores</h2>
+          <p className="mb-1 text-gris text-ls">Se muestran las últimas 10 consultas.</p>
           <ul className="grid gap-3">
-            {(respuesta ? historial.slice(1) : historial).map((consulta) => (
+            {anteriores.map((consulta) => (
               <li key={consulta.id}>
                 {/* <details>: cerrada solo se ve la pregunta; al pulsarla se despliega la respuesta */}
                 <details className="rounded-xl bg-white p-4 shadow-sm">
