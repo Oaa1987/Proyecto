@@ -41,7 +41,8 @@ export default function EstructuraApp() {
           <span className="font-titulo text-[22px] font-semibold">nectara</span>
         </Link>
 
-        <div className="flex min-w-0 items-center gap-3">
+        {/* Solo en móvil: desde tablet el nombre y "Salir" van en la barra lateral */}
+        <div className="flex min-w-0 items-center gap-3 md:hidden">
           {/* truncate: un nombre largo se corta con puntos suspensivos y no empuja el botón */}
           <span className="truncate">{user.name}</span>
           <button
@@ -84,9 +85,31 @@ export default function EstructuraApp() {
               </li>
             ))}
           </ul>
-          {/* Enlaces legales (LSSI-CE): desde tablet, al fondo de la barra lateral (mt-auto la empuja abajo).
-              En móvil van en el pie de la página */}
+          {/* Enlaces legales (LSSI-CE): desde tablet, al fondo de la barra lateral (mt-auto los empuja
+              abajo, y con ellos la cuenta). En móvil van en el pie de la página */}
           <PieLegal className="mt-auto hidden p-3 md:block" />
+          {/* Desde tablet, la cuenta va lo último de la barra lateral, debajo de los enlaces legales;
+              en móvil sigue en la cabecera. En tablet (barra de 96 px) el nombre va encima de "Salir";
+              desde lg, los dos en la misma fila */}
+          <div className="hidden flex-col gap-1 p-3 md:flex lg:flex-row lg:items-center lg:justify-between lg:gap-2">
+            {/* title: si el nombre se corta, al pasar el ratón se ve entero.
+                min-w-0: sin él, un hijo de flex no encoge y truncate no llega a cortar */}
+            <span
+              title={user.name}
+              className="min-w-0 truncate text-center text-sm text-gris lg:pl-3 lg:text-left"
+            >
+              {user.name}
+            </span>
+            {/* shrink-0: lo que se corta es el nombre, nunca el botón */}
+            <button
+              type="button"
+              onClick={logout}
+              className="flex min-h-[52px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg text-sm font-semibold text-gris hover:bg-crema hover:text-pizarra lg:min-h-11 lg:flex-row lg:gap-2 lg:px-3"
+            >
+              <LogOut size={22} aria-hidden="true" />
+              Salir
+            </button>
+          </div>
         </nav>
 
         <div className="flex min-h-0 flex-1 flex-col">
