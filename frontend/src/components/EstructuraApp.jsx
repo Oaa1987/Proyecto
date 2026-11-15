@@ -71,7 +71,7 @@ export default function EstructuraApp() {
                 <NavLink
                   to={ruta}
                   end={ruta === '/'}
-                  className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg text-sm text-gris hover:bg-crema aria-[current=page]:font-bold aria-[current=page]:text-pizarra md:min-h-[52px] lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-base"
+                  className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg text-sm text-gris hover:bg-pizarra/5 aria-[current=page]:font-bold aria-[current=page]:text-pizarra md:min-h-[52px] lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-base"
                 >
                   {({ isActive }) => (
                     <>
@@ -104,7 +104,7 @@ export default function EstructuraApp() {
             <button
               type="button"
               onClick={logout}
-              className="flex min-h-[52px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg text-sm font-semibold text-gris hover:bg-crema hover:text-pizarra lg:min-h-11 lg:flex-row lg:gap-2 lg:px-3"
+              className="flex min-h-[52px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg text-sm font-semibold text-gris hover:bg-pizarra/5 hover:text-pizarra lg:min-h-11 lg:flex-row lg:gap-2 lg:px-3"
             >
               <LogOut size={22} aria-hidden="true" />
               Salir

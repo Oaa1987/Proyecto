@@ -36,7 +36,7 @@ export default function Campo({ id, etiqueta, ayuda, error, type = 'text', ...pr
             onClick={() => setVerPassword(!verPassword)}
             aria-pressed={verPassword}
             aria-label={`Mostrar ${etiqueta.toLowerCase()}`}
-            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-gris hover:text-pizarra"
+            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-gris hover:bg-pizarra/5 hover:text-pizarra"
           >
             {verPassword ? <EyeOff size={22} strokeWidth={2} /> : <Eye size={22} strokeWidth={2} />}
           </button>

@@ -29,7 +29,7 @@ function Volver({ apiario }) {
   return (
     <Link
       to={apiario ? `/apiarios/${apiario.id}` : '/apiarios'}
-      className="mb-4 inline-flex min-h-11 items-center gap-2 font-semibold text-gris hover:text-pizarra"
+      className="-mx-2 mb-4 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-semibold text-gris hover:bg-pizarra/5 hover:text-pizarra"
     >
       <ArrowLeft size={20} aria-hidden="true" />
       {apiario ? apiario.nombre : 'Mis apiarios'}
@@ -108,7 +108,7 @@ function FinalizarTratamiento({ tratamiento, onFinalizado }) {
       <button
         type="submit"
         disabled={cargando}
-        className="min-h-12 rounded-lg border-2 border-pizarra px-4 font-bold text-pizarra hover:bg-crema disabled:opacity-60"
+        className="min-h-12 rounded-lg border-2 border-pizarra px-4 font-bold text-pizarra hover:bg-pizarra/5 disabled:opacity-60"
       >
         {cargando ? 'Guardando…' : 'Finalizar'}
       </button>

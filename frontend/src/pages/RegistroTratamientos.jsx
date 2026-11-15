@@ -59,7 +59,7 @@ export default function RegistroTratamientos() {
       <>
         <Link
           to="/apiarios"
-          className="mb-4 inline-flex min-h-11 items-center gap-2 font-semibold text-gris hover:text-pizarra"
+          className="-mx-2 mb-4 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-semibold text-gris hover:bg-pizarra/5 hover:text-pizarra"
         >
           <ArrowLeft size={20} aria-hidden="true" />
           Mis apiarios
@@ -80,7 +80,7 @@ export default function RegistroTratamientos() {
     <>
       <Link
         to={`/apiarios/${id}`}
-        className="mb-4 inline-flex min-h-11 items-center gap-2 font-semibold text-gris hover:text-pizarra print:hidden"
+        className="-mx-2 mb-4 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-semibold text-gris hover:bg-pizarra/5 hover:text-pizarra print:hidden"
       >
         <ArrowLeft size={20} aria-hidden="true" />
         {apiario ? apiario.nombre : 'Volver al apiario'}
