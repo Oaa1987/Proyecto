@@ -29,7 +29,7 @@ function PildoraRevision({ fecha }) {
       tabIndex={0}
       // Escape cierra el aviso: quita el foco de la píldora
       onKeyDown={(e) => e.key === 'Escape' && e.currentTarget.blur()}
-      className={`group relative inline-block rounded-full px-2.5 py-0.5 text-[13px] font-bold ${
+      className={`group relative inline-block rounded-full whitespace-nowrap px-2.5 py-0.5 text-[13px] font-bold ${
         urgente ? 'bg-[#f8e1df] text-rojo' : 'bg-[#fff1cc] text-miel-oscuro'
       }`}
     >
