@@ -31,3 +31,11 @@ Thumbs.db
 /.mcp.json
 /AGENTS.md
 /boost.json
+
+# App React compilada: la copia el build de Laravel Cloud desde frontend/dist
+/public/index.html
+/public/assets
+/public/favicon.png
+/public/favicon.ico
+/public/apple-touch-icon.png
+/public/robots.txt
