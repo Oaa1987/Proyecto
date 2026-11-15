@@ -40,7 +40,8 @@ class AsistenteIAService
                 'HTTP-Referer' => config('app.url'),
                 'X-Title' => 'Nectara',
             ])
-            ->timeout(30)
+            // Los modelos gratuitos a veces están en cola: 55 s, justo por debajo de los 60 s que espera el navegador
+            ->timeout(55)
             ->post(config('services.openrouter.url'), [
                 'model' => config('services.openrouter.model'),
                 'messages' => [
