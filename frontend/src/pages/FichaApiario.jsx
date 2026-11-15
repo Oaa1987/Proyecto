@@ -176,10 +176,14 @@ export default function FichaApiario() {
             <div className="flex-1" /> {/* empuja el botón de borrar a la derecha */}
             {/* onToggle avisa al abrir o cerrar el <details>: lo guardamos para cambiar el texto */}
             <details
-              className="max-w-xl rounded-xl"
+              className="group max-w-xl rounded-xl"
               onToggle={(e) => setConfirmandoBorrado(e.currentTarget.open)}
             >
-              <summary className="flex min-h-12 rounded-lg bg-rojo cursor-pointer items-center px-4 font-bold text-white hover:brightness-95">
+              <summary className="flex min-h-12 w-fit cursor-pointer items-center rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95">
+                {/* Con flex el navegador no pinta el triángulo: lo ponemos y gira al abrir */}
+                <span aria-hidden="true" className="mr-2 text-xs transition-transform group-open:rotate-90">
+                  ▶
+                </span>
                 {confirmandoBorrado ? 'Cerrar' : 'Eliminar apiario'}
               </summary>
               {/* Un <form> de verdad: así Enter en la contraseña envía, como en cualquier formulario */}

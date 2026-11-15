@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle, Home, Hexagon, Syringe } from 'lucide-react'
+import { Hexagon, Syringe, Archive } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import api from '../api/client'
 import { useAuth } from '../context/useAuth'
@@ -40,11 +40,26 @@ export default function Panel() {
       {/* Solo pintamos las tarjetas cuando ya hay datos: antes resumen es null y resumen.apiarios fallaría */}
       {resumen && (
         <>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {/* icono={Home} sin < />: pasamos el componente y TarjetaResumen decide cómo pintarlo */}
-            <TarjetaResumen icono={Home} valor={resumen.apiarios} texto="Apiarios" />
-            <TarjetaResumen icono={Hexagon} valor={resumen.colmenas} texto="Colmenas" />
-            <TarjetaResumen icono={CheckCircle} valor={resumen.activas} texto="Colmenas activas" />
+            <TarjetaResumen icono={Hexagon} valor={resumen.apiarios} texto="Apiarios" />
+            <TarjetaResumen
+              icono={Archive}
+              // El lector de pantalla lee "13 de 16"; la barra solo se ve
+              valor={
+                <>
+                  {resumen.activas}
+                  {/* El total, más pequeño y en gris: lo importante son las activas */}
+                  <span className="text-lg text-gris">
+                    <span aria-hidden="true">/</span>
+                    <span className="sr-only"> de </span>
+                    {resumen.colmenas}
+                  </span>
+                </>
+              }
+
+              texto="Colmenas activas"
+            />
             <TarjetaResumen
               icono={Syringe}
               valor={resumen.tratamientos_en_curso}

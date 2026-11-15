@@ -41,42 +41,47 @@ function EditarPerfil() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm">
-      <Campo
-        id="name"
-        name="name"
-        etiqueta="Nombre"
-        required
-        maxLength={255}
-        autoComplete="name"
-        value={datos.name}
-        onChange={cambiar}
-        error={errores.name}
-      />
-      <Campo
-        id="email"
-        name="email"
-        etiqueta="Email"
-        type="email"
-        required
-        maxLength={255}
-        autoComplete="email"
-        value={datos.email}
-        onChange={cambiar}
-        error={errores.email}
-      />
-      {/* role="status": el lector de pantalla lee "Cambios guardados" sin interrumpir */}
-      <p role="status" className={mensaje ? 'text-sm font-semibold' : 'sr-only'}>
-        {mensaje}
-      </p>
-      <button
-        type="submit"
-        disabled={cargando}
-        className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
-      >
-        {cargando ? 'Guardando…' : 'Guardar cambios'}
-      </button>
-    </form>
+    <details className="mt-6 max-w-xl rounded-xl bg-white p-4 shadow-sm">
+      <summary className="cursor-pointer py-2">
+        <h2 className="inline text-xl">Cambiar nombre o email</h2>
+      </summary>
+      <form onSubmit={handleSubmit} className="mt-2 flex flex-col gap-4">
+        <Campo
+          id="name"
+          name="name"
+          etiqueta="Nombre"
+          required
+          maxLength={255}
+          autoComplete="name"
+          value={datos.name}
+          onChange={cambiar}
+          error={errores.name}
+        />
+        <Campo
+          id="email"
+          name="email"
+          etiqueta="Email"
+          type="email"
+          required
+          maxLength={255}
+          autoComplete="email"
+          value={datos.email}
+          onChange={cambiar}
+          error={errores.email}
+        />
+        {/* role="status": el lector de pantalla lee "Cambios guardados" sin interrumpir */}
+        <p role="status" className={mensaje ? 'text-sm font-semibold' : 'sr-only'}>
+          {mensaje}
+        </p>
+        <button
+          type="submit"
+          disabled={cargando}
+          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+        >
+          {cargando ? 'Guardando…' : 'Guardar cambios'}
+        </button>
+      </form>
+    </details>
   )
 }
 
@@ -174,6 +179,7 @@ function EliminarCuenta() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
+  const [abierto, setAbierto] = useState(false)
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -190,9 +196,14 @@ function EliminarCuenta() {
 
   return (
     // <details> abre y cierra sin estado propio, y ya funciona con teclado y lector de pantalla
-    <details className="mt-6 max-w-xl rounded-xl bg-white p-4 shadow-sm">
-      <summary className="cursor-pointer py-2">
-        <h2 className="inline text-xl">Eliminar cuenta</h2>
+    // Mismo aspecto que "Eliminar apiario" y "Eliminar colmena"
+    <details className="group mt-6 max-w-xl" onToggle={(e) => setAbierto(e.currentTarget.open)}>
+      <summary className="flex min-h-12 w-fit cursor-pointer items-center rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95">
+        {/* Con flex el navegador no pinta el triángulo: lo ponemos y gira al abrir */}
+        <span aria-hidden="true" className="mr-2 text-xs transition-transform group-open:rotate-90">
+          ▶
+        </span>
+        {abierto ? 'Cerrar' : 'Eliminar mi cuenta'}
       </summary>
 
       <form onSubmit={handleSubmit} className="mt-2 flex flex-col gap-4">
@@ -217,9 +228,9 @@ function EliminarCuenta() {
         <button
           type="submit"
           disabled={cargando}
-          className="min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+          className="min-h-12 self-start rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60"
         >
-          {cargando ? 'Eliminando…' : 'Eliminar mi cuenta'}
+          {cargando ? 'Eliminando…' : 'Confirmar'}
         </button>
       </form>
     </details>
