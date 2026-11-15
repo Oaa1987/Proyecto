@@ -32,8 +32,10 @@ class ResumenController extends Controller
             'sin_revisar' => $user->colmenas()
                 ->whereNotIn('estado', ['muerta', 'vendida'])
                 ->whereDoesntHave('revisiones', fn ($query) => $query->where('fecha', '>=', today()->subDays(30)->toDateString()))
+                // Con su apiario: el código solo es único dentro de cada apiario (puede haber dos C-01)
+                ->with('apiario:id,nombre')
                 ->orderBy('codigo')
-                ->get(['colmenas.id', 'colmenas.codigo']),
+                ->get(['colmenas.id', 'colmenas.codigo', 'colmenas.apiario_id']),
         ]);
     }
 }

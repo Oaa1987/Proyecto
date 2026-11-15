@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Hexagon, Syringe, Archive } from 'lucide-react'
+import { Archive, Hexagon, Plus, Syringe } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import api from '../api/client'
 import { useAuth } from '../context/useAuth'
@@ -35,10 +35,40 @@ export default function Panel() {
       </h1>
       <p className="mt-2 text-gris">Aquí tienes un pequeño resumen de tu cuenta.</p>
 
-      {error && <p className="mt-4 text-rojo">{error}</p>}
+      {/* role="alert": el lector de pantalla anuncia el fallo en cuanto aparece (WCAG 4.1.3) */}
+      {error && (
+        <p role="alert" className="mt-4 rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo">
+          {error}
+        </p>
+      )}
 
-      {/* Solo pintamos las tarjetas cuando ya hay datos: antes resumen es null y resumen.apiarios fallaría */}
-      {resumen && (
+      {/* Mientras llegan los datos, un aviso en vez de un hueco vacío */}
+      {!resumen && !error && (
+        <p role="status" className="mt-6 text-gris">
+          Cargando el resumen…
+        </p>
+      )}
+
+      {/* Cuenta nueva: en vez de tres ceros, el primer paso */}
+      {resumen?.apiarios === 0 && (
+        <section className="mt-6 max-w-xl rounded-xl bg-white p-6 shadow-sm">
+          <h2 className="text-xl">Empieza por tu primer apiario</h2>
+          <p className="mt-2 text-gris">
+            Un apiario es el sitio donde tienes tus colmenas. Cuando lo crees, podrás añadirle colmenas y
+            llevar sus revisiones, tratamientos y alimentaciones.
+          </p>
+          <Link
+            to="/apiarios/nuevo"
+            className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
+          >
+            <Plus size={20} aria-hidden="true" />
+            Crear mi primer apiario
+          </Link>
+        </section>
+      )}
+
+      {/* Solo pintamos las tarjetas cuando ya hay datos (y algún apiario): antes resumen es null */}
+      {resumen?.apiarios > 0 && (
         <>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {/* icono={Home} sin < />: pasamos el componente y TarjetaResumen decide cómo pintarlo */}
@@ -57,7 +87,6 @@ export default function Panel() {
                   </span>
                 </>
               }
-
               texto="Colmenas activas"
             />
             <TarjetaResumen
@@ -75,11 +104,13 @@ export default function Panel() {
               <ul className="flex flex-wrap gap-3">
                 {resumen.sin_revisar.map((colmena) => (
                   <li key={colmena.id}>
+                    {/* El código se repite entre apiarios (dos C-01): el apiario distingue cada enlace (WCAG 2.4.4) */}
                     <Link
                       to={`/colmenas/${colmena.id}`}
-                      className="flex min-h-11 items-center rounded-lg bg-white px-4 font-bold shadow-sm hover:bg-crema"
+                      className="flex min-h-11 flex-col justify-center rounded-lg bg-white px-4 py-1 shadow-sm hover:bg-crema"
                     >
-                      {colmena.codigo}
+                      <span className="font-bold">{colmena.codigo}</span>
+                      <span className="text-xs text-gris">{colmena.apiario.nombre}</span>
                     </Link>
                   </li>
                 ))}

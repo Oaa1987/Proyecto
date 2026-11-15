@@ -34,6 +34,7 @@ class ResumenTest extends TestCase
             ->assertOk()
             ->assertJsonPath('tratamientos_en_curso', 1)
             ->assertJsonCount(1, 'sin_revisar')
-            ->assertJsonPath('sin_revisar.0.codigo', 'OLV-01');
+            ->assertJsonPath('sin_revisar.0.codigo', 'OLV-01')
+            ->assertJsonPath('sin_revisar.0.apiario.nombre', $apiario->nombre);
     }
 }
