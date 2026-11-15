@@ -3,6 +3,28 @@ import { erroresPorCampo, mensajeDeError } from '../api/errores'
 import Campo from '../components/Campo'
 import { useAuth } from '../context/useAuth'
 import api from '../api/client'
+import { formatearFecha } from '../datos/revisiones'
+
+// Datos de la cuenta, solo para leer. Salen del usuario de la sesión: al guardar cambios se actualizan solos
+function DatosCuenta() {
+  const { user } = useAuth()
+
+  return (
+    <section className="max-w-xl rounded-xl bg-white p-4 shadow-sm">
+      <h2 className="mb-3 text-xl">Datos de la cuenta</h2>
+      {/* <dl>: lista de pares "dato: valor"; el lector de pantalla los lee emparejados */}
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+        <dt className="font-bold text-gris">Nombre</dt>
+        <dd>{user.name}</dd>
+        <dt className="font-bold text-gris">Email</dt>
+        <dd className="break-all">{user.email}</dd>
+        <dt className="font-bold text-gris">Cuenta creada</dt>
+        {/* created_at llega con hora ("2026-10-23T10:00:00Z"): formatearFecha solo quiere la fecha */}
+        <dd>{formatearFecha(user.created_at.slice(0, 10))}</dd>
+      </dl>
+    </section>
+  )
+}
 
 // Cambia el nombre y el email (RF-04). Empieza con los datos actuales del usuario
 function EditarPerfil() {
@@ -255,7 +277,7 @@ export default function Perfil() {
   return (
     <>
       <h1 className="mb-4 text-[28px]">Mi perfil</h1>
-
+      <DatosCuenta />
       <EditarPerfil />
       <CambiarContrasena />
       <EliminarCuenta />
