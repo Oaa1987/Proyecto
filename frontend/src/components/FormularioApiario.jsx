@@ -2,13 +2,11 @@ import { useEffect, useState } from 'react'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
 import Campo from '../components/Campo'
 
-const ordenCampos = ['nombre', 'ubicacion', 'latitud', 'longitud', 'descripcion']
+const ordenCampos = ['nombre', 'ubicacion', 'descripcion']
 
 const formularioVacio = {
   nombre: '',
   ubicacion: '',
-  latitud: '',
-  longitud: '',
   descripcion: '',
 }
 export default function FormularioApiario({ inicial, textoBoton, enviar, onGuardado, onCancelar }) {
@@ -75,39 +73,6 @@ export default function FormularioApiario({ inicial, textoBoton, enviar, onGuard
         ayuda="Opcional. Ejemplo: Ribeira Sacra"
         error={errores.ubicacion}
       />
-
-      {/* Latitud y longitud, una al lado de la otra desde tablet.
-            inputMode="decimal": en el móvil abre el teclado numérico con punto */}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Campo
-          id="latitud"
-          name="latitud"
-          etiqueta="Latitud"
-          type="number"
-          step="any"
-          min={-90}
-          max={90}
-          inputMode="decimal"
-          value={datos.latitud}
-          onChange={cambiar}
-          ayuda="Opcional. Ejemplo: 42.43"
-          error={errores.latitud}
-        />
-        <Campo
-          id="longitud"
-          name="longitud"
-          etiqueta="Longitud"
-          type="number"
-          step="any"
-          min={-180}
-          max={180}
-          inputMode="decimal"
-          value={datos.longitud}
-          onChange={cambiar}
-          ayuda="Opcional. Ejemplo: -7.51"
-          error={errores.longitud}
-        />
-      </div>
 
       {/* Campo solo pinta <input>: la descripción, al ser larga, va en un textarea */}
       <div>

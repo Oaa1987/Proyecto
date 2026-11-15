@@ -32,8 +32,6 @@ CREATE TABLE apiarios (
     user_id     BIGINT UNSIGNED NOT NULL,
     nombre      VARCHAR(100) NOT NULL,
     ubicacion   VARCHAR(255) NULL,
-    latitud     DECIMAL(10,7) NULL,
-    longitud    DECIMAL(10,7) NULL,
     descripcion TEXT NULL,
     created_at  TIMESTAMP NULL,
     updated_at  TIMESTAMP NULL,
@@ -161,9 +159,9 @@ INSERT INTO users (name, email, password, created_at, updated_at) VALUES
 ('Usuario Demo', 'demo@apiarios.test',
  '$2y$12$g/HdZeLXLWlto/XUP2xjA.16lvJ0Mub6ctQmavxLrDXtDb5aX/1xm', NOW(), NOW());
 
-INSERT INTO apiarios (user_id, nombre, ubicacion, latitud, longitud, descripcion, created_at, updated_at) VALUES
-(1, 'Apiario do Souto', 'Ribeira Sacra', 42.4300000, -7.5100000, 'Zona de castaños, orientado al sur', NOW(), NOW()),
-(1, 'Apiario da Serra', 'Serra do Courel', 42.6100000, -7.1800000, 'Zona de brezo, altitud media', NOW(), NOW());
+INSERT INTO apiarios (user_id, nombre, ubicacion, descripcion, created_at, updated_at) VALUES
+(1, 'Apiario do Souto', 'Ribeira Sacra', 'Zona de castaños, orientado al sur', NOW(), NOW()),
+(1, 'Apiario da Serra', 'Serra do Courel', 'Zona de brezo, altitud media', NOW(), NOW());
 
 INSERT INTO colmenas (apiario_id, codigo, tipo, estado, fecha_alta, notas, created_at, updated_at) VALUES
 (1, 'S-01', 'langstroth', 'activa',   '2025-04-10', NULL, NOW(), NOW()),

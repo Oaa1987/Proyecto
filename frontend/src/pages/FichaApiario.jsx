@@ -117,8 +117,6 @@ export default function FichaApiario() {
             inicial={{
               nombre: apiario.nombre,
               ubicacion: apiario.ubicacion ?? '',
-              latitud: apiario.latitud ?? '',
-              longitud: apiario.longitud ?? '',
               descripcion: apiario.descripcion ?? '',
             }}
             textoBoton="Guardar cambios"

@@ -28,8 +28,6 @@ class StoreApiarioRequest extends FormRequest
                 Rule::unique('apiarios')->where('user_id', $this->user()->id),
             ],
             'ubicacion' => ['nullable', 'string', 'max:255'],
-            'latitud' => ['nullable', 'numeric', 'between:-90,90'],
-            'longitud' => ['nullable', 'numeric', 'between:-180,180'],
             'descripcion' => ['nullable', 'string', 'max:2000'],
         ];
     }

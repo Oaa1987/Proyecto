@@ -31,16 +31,16 @@ export default function Privacidad() {
           nadie, tampoco el titular, puede leerla.
         </li>
         <li>
-          <strong>Datos de tu actividad apícola:</strong> apiarios (nombre, ubicación y, si quieres, sus
-          coordenadas), colmenas, reinas, inspecciones, tratamientos y alimentaciones.
+          <strong>Datos de tu actividad apícola:</strong> apiarios (nombre y, si quieres, una ubicación
+          descriptiva), colmenas, reinas, inspecciones, tratamientos y alimentaciones.
         </li>
         <li>
           <strong>Consultas al asistente:</strong> las preguntas que haces y sus respuestas.
         </li>
       </ul>
       <p>
-        Solo pedimos los datos imprescindibles para prestar el servicio. Las coordenadas de los apiarios son
-        opcionales.
+        Solo pedimos los datos imprescindibles para prestar el servicio. No guardamos las coordenadas GPS de
+        los apiarios.
       </p>
 
       <h2>3. Para qué y con qué base legal</h2>

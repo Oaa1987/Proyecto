@@ -32,15 +32,11 @@ class DatabaseSeeder extends Seeder
         $souto = $demo->apiarios()->create([
             'nombre' => 'Apiario do Souto',
             'ubicacion' => 'Ribeira Sacra',
-            'latitud' => 42.43,
-            'longitud' => -7.51,
             'descripcion' => 'Zona de castaños, orientado al sur',
         ]);
         $serra = $demo->apiarios()->create([
             'nombre' => 'Apiario da Serra',
             'ubicacion' => 'Serra do Courel',
-            'latitud' => 42.61,
-            'longitud' => -7.18,
             'descripcion' => 'Zona de brezo, altitud media',
         ]);
 

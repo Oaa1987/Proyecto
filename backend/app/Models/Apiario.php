@@ -22,8 +22,6 @@ class Apiario extends Model
     protected $fillable = [
         'nombre',
         'ubicacion',
-        'latitud',
-        'longitud',
         'descripcion',
     ];
 
@@ -35,8 +33,6 @@ class Apiario extends Model
     protected function casts(): array
     {
         return [
-            'latitud' => 'float',
-            'longitud' => 'float',
         ];
     }
 
