@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import api from '../api/client'
 import { useAuth } from '../context/useAuth'
 import TarjetaResumen from '../components/TarjetaResumen'
+import RevisionesPendientes from '../components/RevisionesPendientes'
 
 // El primer return que se cumple corta la función: nunca salen dos saludos juntos
 function saludo() {
@@ -97,26 +98,7 @@ export default function Panel() {
           </div>
 
           {/* Solo sale si hay alguna: sin colmenas pendientes, el panel no muestra una lista vacía */}
-          {resumen.sin_revisar.length > 0 && (
-            <section className="mt-8">
-              <h2 className="mb-1 text-xl">Toca revisar</h2>
-              <p className="mb-4 text-sm text-gris">Colmenas sin ninguna revisión en los últimos 30 días.</p>
-              <ul className="flex flex-wrap gap-3">
-                {resumen.sin_revisar.map((colmena) => (
-                  <li key={colmena.id}>
-                    {/* El código se repite entre apiarios (dos C-01): el apiario distingue cada enlace (WCAG 2.4.4) */}
-                    <Link
-                      to={`/colmenas/${colmena.id}`}
-                      className="flex min-h-11 flex-col justify-center rounded-lg bg-white px-4 py-1 shadow-sm hover:bg-crema"
-                    >
-                      <span className="font-bold">{colmena.codigo}</span>
-                      <span className="text-xs text-gris">{colmena.apiario.nombre}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          {resumen.sin_revisar.length > 0 && <RevisionesPendientes colmenas={resumen.sin_revisar} />}
         </>
       )}
     </>
