@@ -113,7 +113,8 @@ export default function EstructuraApp() {
           </div>
         </nav>
 
-        <div className="flex min-h-0 flex-1 flex-col">
+        {/* min-w-0: sin él, una tabla ancha estira esta columna y toda la página hace scroll lateral */}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {/* scrollbar-gutter: el hueco de la barra siempre reservado, para que el contenido no salte */}
           <main
             id="contenido"
