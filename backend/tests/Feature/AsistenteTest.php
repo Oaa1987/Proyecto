@@ -51,6 +51,30 @@ class AsistenteTest extends TestCase
         $this->assertDatabaseCount('consultas_ia', 0);
     }
 
+    public function test_en_produccion_sin_clave_de_ia_da_503_y_no_guarda_nada(): void
+    {
+        $this->app['env'] = 'production';
+        config(['services.openrouter.key' => null]);
+        Http::fake();
+
+        $this->actingAs(User::factory()->create(), 'sanctum')
+            ->postJson('/api/asistente', ['pregunta' => 'Hola'])
+            ->assertServiceUnavailable();
+
+        Http::assertNothingSent();
+        $this->assertDatabaseCount('consultas_ia', 0);
+    }
+
+    public function test_fuera_de_produccion_sin_clave_de_ia_responde_en_modo_prueba(): void
+    {
+        config(['services.openrouter.key' => null]);
+
+        $this->actingAs(User::factory()->create(), 'sanctum')
+            ->postJson('/api/asistente', ['pregunta' => 'Hola'])
+            ->assertOk()
+            ->assertJsonPath('respuesta', 'Modo prueba (no hay clave de IA en el .env). Has preguntado: Hola');
+    }
+
     public function test_la_ia_recibe_mis_colmenas_pero_no_las_de_otros_ni_mis_datos_personales(): void
     {
         // Clave falsa para salir del modo prueba; Http::fake hace de OpenRouter y guarda lo que le llega

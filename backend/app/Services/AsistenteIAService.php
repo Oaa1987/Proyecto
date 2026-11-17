@@ -29,8 +29,13 @@ class AsistenteIAService
      */
     public function preguntar(string $pregunta, string $datos): string
     {
-        // Sin clave en el .env (por ejemplo, quien descarga el proyecto) funciona en modo prueba
         if (! config('services.openrouter.key')) {
+            // En producción, sin clave es un fallo de configuración: el controlador lo anota en el log y responde 503
+            if (app()->isProduction()) {
+                throw new RuntimeException('Falta OPENROUTER_API_KEY en las variables de entorno.');
+            }
+
+            // En local (por ejemplo, quien descarga el proyecto) funciona en modo prueba
             return 'Modo prueba (no hay clave de IA en el .env). Has preguntado: '.$pregunta;
         }
 
