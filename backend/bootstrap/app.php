@@ -4,6 +4,7 @@ use App\Http\Middleware\StrictTransportSecurity;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -15,7 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Global: todas las respuestas, de la web y de la API, llevan la cabecera HSTS en producción
         $middleware->append(StrictTransportSecurity::class);
+
+        // Sin sesión, la URL de entrada es la pantalla /login de React (Laravel no tiene una ruta llamada "login")
+        $middleware->redirectGuestsTo('/login');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // La API responde siempre en JSON: sin sesión da 401 aunque el navegador no pida JSON
+        $exceptions->shouldRenderJsonWhen(fn (Request $request): bool => $request->is('api/*'));
     })->create();

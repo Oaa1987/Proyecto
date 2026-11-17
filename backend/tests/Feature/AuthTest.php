@@ -56,4 +56,12 @@ class AuthTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors('email');
     }
+
+    public function test_la_api_sin_sesion_da_401_aunque_no_se_pida_json(): void
+    {
+        // Como al abrir la URL en el navegador: get() en vez de getJson(), sin cabecera Accept
+        $this->get('/api/user')
+            ->assertUnauthorized()
+            ->assertJsonPath('message', 'Unauthenticated.');
+    }
 }
