@@ -4,7 +4,7 @@ import PaginaLegal from '../components/PaginaLegal'
 // Política de privacidad: información de los artículos 13 del RGPD y 11 de la LOPDGDD
 export default function Privacidad() {
   return (
-    <PaginaLegal titulo="Política de privacidad" actualizada="27/10/2026">
+    <PaginaLegal titulo="Política de privacidad" actualizada="17/11/2026">
       <p>
         Esta política explica qué datos personales trata Nectara, para qué y cómo puedes ejercer tus derechos,
         según el Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica 3/2018 de Protección de Datos Personales y
@@ -20,7 +20,7 @@ export default function Privacidad() {
           <strong>Domicilio:</strong> Rúa Quiroga de Argentina n.º 12, 1.º C, 27320 Quiroga (Lugo)
         </li>
         <li>
-          <strong>Email:</strong> <a href="mailto:privacidad@nectara.es">privacidad@nectara.es</a>
+          <strong>Email:</strong> <a href="mailto:omaralvarezalvarez87@gmail.com">omaralvarezalvarez87@gmail.com</a>
         </li>
       </ul>
 
@@ -64,7 +64,7 @@ export default function Privacidad() {
             <tr>
               <td>
                 Responder a las consultas de soporte y a las solicitudes para ejercer tus derechos que envíes
-                a privacidad@nectara.es
+                a omaralvarezalvarez87@gmail.com
               </td>
               <td>
                 Ejecución del contrato (6.1.b) y, para los derechos, cumplimiento de una obligación legal
@@ -121,11 +121,6 @@ export default function Privacidad() {
               <td>Intermediario del servicio de IA del asistente</td>
               <td>Estados Unidos (transferencia internacional de datos)</td>
             </tr>
-            <tr>
-              <td>OVHcloud</td>
-              <td>Dominio y correo de nectara.es</td>
-              <td>Unión Europea</td>
-            </tr>
           </tbody>
         </table>
       </div>
@@ -163,7 +158,7 @@ export default function Privacidad() {
       </ul>
       <p>
         Para cualquier derecho puedes escribir a{' '}
-        <a href="mailto:privacidad@nectara.es">privacidad@nectara.es</a> desde el email de tu cuenta. Te
+        <a href="mailto:omaralvarezalvarez87@gmail.com">omaralvarezalvarez87@gmail.com</a> desde el email de tu cuenta. Te
         responderemos en el plazo máximo de un mes.
       </p>
       <p>

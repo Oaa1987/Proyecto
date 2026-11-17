@@ -4,11 +4,11 @@ import PaginaLegal from '../components/PaginaLegal'
 // Aviso legal exigido por el artículo 10 de la LSSI-CE
 export default function AvisoLegal() {
   return (
-    <PaginaLegal titulo="Aviso legal y condiciones de uso" actualizada="14/11/2026">
+    <PaginaLegal titulo="Aviso legal y condiciones de uso" actualizada="17/11/2026">
       <h2>1. Titular de la web</h2>
       <p>
         En cumplimiento del artículo 10 de la Ley 34/2002, de Servicios de la Sociedad de la Información y de
-        Comercio Electrónico (LSSI-CE), estos son los datos del titular de nectara.es:
+        Comercio Electrónico (LSSI-CE), estos son los datos del titular de nectara.laravel.cloud:
       </p>
       <ul>
         <li>
@@ -21,7 +21,7 @@ export default function AvisoLegal() {
           <strong>Domicilio:</strong> Rúa Quiroga de Argentina n.º 12, 1.º C, 27320 Quiroga (Lugo)
         </li>
         <li>
-          <strong>Email de contacto:</strong> <a href="mailto:support@nectara.es">support@nectara.es</a>
+          <strong>Email de contacto:</strong> <a href="mailto:omaralvarezalvarez87@gmail.com">omaralvarezalvarez87@gmail.com</a>
         </li>
       </ul>
 
