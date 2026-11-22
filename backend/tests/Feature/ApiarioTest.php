@@ -73,6 +73,23 @@ class ApiarioTest extends TestCase
         $this->assertDatabaseMissing('colmenas', ['id' => $colmena->id]);
     }
 
+    public function test_un_usuario_ajeno_no_puede_ver_la_ficha(): void
+    {
+        $apiario = Apiario::factory()->create(['nombre' => 'Apiario secreto']);
+
+        // 404 y no 403: al ajeno se le responde como si el apiario no existiera
+        $this->actingAs(User::factory()->create(), 'sanctum')
+            ->getJson("/api/apiarios/{$apiario->id}")
+            ->assertNotFound()
+            ->assertDontSee('Apiario secreto');
+
+        // Su dueño sí la ve
+        $this->actingAs($apiario->user, 'sanctum')
+            ->getJson("/api/apiarios/{$apiario->id}")
+            ->assertOk()
+            ->assertJsonPath('nombre', 'Apiario secreto');
+    }
+
     public function test_un_usuario_ajeno_no_puede_editarlo(): void
     {
         $apiario = Apiario::factory()->create(['nombre' => 'Mio']);

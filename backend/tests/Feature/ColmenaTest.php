@@ -75,6 +75,23 @@ class ColmenaTest extends TestCase
         $this->assertDatabaseHas('colmenas', ['id' => $colmena->id, 'codigo' => 'S-01']);
     }
 
+    public function test_un_usuario_ajeno_no_puede_ver_la_ficha(): void
+    {
+        $colmena = Colmena::factory()->create(['codigo' => 'SECRETA-1']);
+
+        // 404 y no 403: al ajeno se le responde como si la colmena no existiera
+        $this->actingAs(User::factory()->create(), 'sanctum')
+            ->getJson("/api/colmenas/{$colmena->id}")
+            ->assertNotFound()
+            ->assertDontSee('SECRETA-1');
+
+        // El dueño de su apiario sí la ve
+        $this->actingAs($colmena->apiario->user, 'sanctum')
+            ->getJson("/api/colmenas/{$colmena->id}")
+            ->assertOk()
+            ->assertJsonPath('codigo', 'SECRETA-1');
+    }
+
     public function test_un_usuario_ajeno_no_puede_editarla(): void
     {
         $colmena = Colmena::factory()->create(['codigo' => 'Original']);

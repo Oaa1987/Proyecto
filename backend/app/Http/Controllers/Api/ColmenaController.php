@@ -8,16 +8,15 @@ use App\Http\Requests\UpdateColmenaRequest;
 use App\Models\Apiario;
 use App\Models\Colmena;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
 class ColmenaController extends Controller
 {
-    public function show(Request $request, Colmena $colmena)
+    public function show(Colmena $colmena): Colmena
     {
-        // El dueño de la colmena es el de su apiario; si es de otro, como si no existiera
-        abort_if($colmena->apiario->user()->isNot($request->user()), 404);
+        // La regla está en ColmenaPolicy::view: el dueño es el de su apiario; si es de otro, 404
+        Gate::authorize('view', $colmena);
 
         // Con su apiario (para el enlace de vuelta) y los historiales, del más reciente al más antiguo
         return $colmena->load([
@@ -52,7 +51,7 @@ class ColmenaController extends Controller
 
     public function destroy(Colmena $colmena): Response
     {
-        Gate::authorize('update', $colmena);
+        Gate::authorize('delete', $colmena);
 
         $colmena->delete();
 

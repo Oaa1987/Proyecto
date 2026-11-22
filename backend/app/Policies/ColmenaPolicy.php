@@ -8,11 +8,28 @@ use Illuminate\Auth\Access\Response;
 
 class ColmenaPolicy
 {
+    /**
+     * Ver una colmena: solo el dueño de su apiario. Al resto, 404, como si no existiera.
+     */
+    public function view(User $user, Colmena $colmena): Response
+    {
+        return $colmena->apiario->user()->is($user) ? Response::allow() : Response::denyAsNotFound();
+    }
+
+    /**
+     * Editar una colmena o anotarle revisiones: la misma regla que para verla.
+     */
     public function update(User $user, Colmena $colmena): Response
     {
+        return $this->view($user, $colmena);
+    }
 
-        return $colmena->apiario->user()->is($user) ? Response::allow() : Response::denyAsNotFound();
-
+    /**
+     * Borrar una colmena: la misma regla.
+     */
+    public function delete(User $user, Colmena $colmena): Response
+    {
+        return $this->view($user, $colmena);
     }
 
     /**
@@ -21,7 +38,7 @@ class ColmenaPolicy
     public function cuidar(User $user, Colmena $colmena): Response
     {
         // Primero la misma comprobación de dueño (404 si es de otro)
-        $esDelUsuario = $this->update($user, $colmena);
+        $esDelUsuario = $this->view($user, $colmena);
         if ($esDelUsuario->denied()) {
             return $esDelUsuario;
         }

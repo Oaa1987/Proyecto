@@ -11,7 +11,7 @@ class DestroyApiarioRequest extends FormRequest
 {
     public function authorize(): Response
     {
-        return Gate::inspect('update', $this->route('apiario'));
+        return Gate::inspect('delete', $this->route('apiario'));
     }
 
     /**
