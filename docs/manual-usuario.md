@@ -1,0 +1,333 @@
+# Manual de usuario de Nectara
+
+Nectara es un cuaderno de campo digital para apicultores. Sirve para llevar al día tus apiarios y colmenas, con sus reinas, revisiones, tratamientos y alimentaciones. Incluye **MaIA**, un asistente que contesta preguntas sobre apicultura y sobre tus propias colmenas.
+
+Dirección: **https://nectara.laravel.cloud**
+
+## Índice
+
+1. [Qué necesitas](#1-qué-necesitas)
+2. [Crear una cuenta y entrar](#2-crear-una-cuenta-y-entrar)
+3. [Cómo se mueve uno por Nectara](#3-cómo-se-mueve-uno-por-nectara)
+4. [El panel](#4-el-panel)
+5. [Apiarios](#5-apiarios)
+6. [Colmenas](#6-colmenas)
+7. [Registro de tratamientos del apiario](#7-registro-de-tratamientos-del-apiario)
+8. [MaIA, el asistente](#8-maia-el-asistente)
+9. [Tu perfil](#9-tu-perfil)
+10. [Preguntas frecuentes](#10-preguntas-frecuentes)
+
+---
+
+## 1. Qué necesitas
+
+- Un navegador actualizado (Chrome, Edge, Firefox o Safari) en el ordenador, la tableta o el móvil. No hay que instalar nada.
+- Conexión a internet.
+- Para **preguntar a MaIA con la voz**: Chrome o Edge.
+
+Para probar Nectara sin crear una cuenta, puedes entrar con la cuenta de demostración: `demo@nectara.test`, contraseña `demo1234`.
+
+## 2. Crear una cuenta y entrar
+
+### Crear una cuenta
+
+1. En la pantalla de inicio, pulsa **Regístrate**.
+2. Escribe tu nombre, tu email y una contraseña de **al menos 8 caracteres**, y repítela. Nectara rechaza las contraseñas que han aparecido en filtraciones de datos de otras webs (como `password123`): si te sale ese aviso, elige otra. Para comprobarlo, tu contraseña nunca sale de Nectara.
+3. Marca la casilla para aceptar el aviso legal y la política de privacidad. Los dos enlaces se abren en una pestaña nueva, para que puedas leerlos sin perder lo que has escrito.
+4. Pulsa **Crear cuenta**. Entrarás directamente en el panel.
+
+![Pantalla de registro](img/manual/registro.png)
+
+### Iniciar sesión
+
+1. Escribe tu email y tu contraseña.
+2. Si estás en **tu** dispositivo, marca **Recuérdame en este dispositivo**:
+   - **Marcada:** la sesión dura 30 días aunque cierres el navegador, y la próxima vez el email ya aparece escrito.
+   - **Sin marcar:** la sesión se cierra al cerrar la pestaña y como mucho dura 8 horas. Úsala en ordenadores compartidos.
+3. Pulsa **Entrar**.
+
+![Pantalla de inicio de sesión](img/manual/login.png)
+
+Si fallas la contraseña varias veces seguidas, Nectara te hará esperar un minuto antes de volver a intentarlo. Es una protección contra quien intente adivinarla.
+
+### Cerrar sesión
+
+Pulsa **Salir**: en el ordenador está abajo del menú lateral, junto a tu nombre; en el móvil, arriba a la derecha.
+
+## 3. Cómo se mueve uno por Nectara
+
+El menú tiene cuatro apartados:
+
+| Apartado | Para qué |
+|---|---|
+| **Panel** | Resumen de tu explotación y colmenas que necesitan revisión |
+| **Apiarios** | Tus apiarios y, dentro de cada uno, sus colmenas |
+| **Asistente** | MaIA, el asistente de IA |
+| **Perfil** | Tus datos, tu contraseña y el borrado de la cuenta |
+
+En el ordenador y la tableta, el menú está a la izquierda. En el móvil está abajo, al alcance del pulgar.
+
+En las fichas, el enlace con la flecha **←** de arriba te devuelve a la página anterior: de una colmena a su apiario, y de un apiario a la lista.
+
+## 4. El panel
+
+Es lo primero que ves al entrar.
+
+![Panel](img/manual/panel.png)
+
+**Las tres tarjetas de arriba** resumen tu explotación:
+- **Apiarios:** cuántos tienes.
+- **Colmenas activas:** las activas sobre el total (por ejemplo, 3/5).
+- **Tratamientos en curso:** los que todavía no han terminado.
+
+**Tareas pendientes** lista las colmenas que llevan **más de 15 días sin revisar**. No aparecen las muertas ni las vendidas. La columna **Última revisión** te indica la urgencia por el color:
+
+| Color | Significado |
+|---|---|
+| Amarillo | Entre 15 y 30 días sin revisar |
+| Rojo | Más de 30 días, o la colmena no se ha revisado nunca («Sin revisión») |
+
+Al pasar el ratón por la fecha (o llegar a ella con el tabulador) aparece cuántos días lleva sin revisar.
+
+Puedes:
+- Ordenar la lista por **Colmena** o por **Apiario** pulsando el título de la columna. La flecha indica el orden.
+- Pulsar una colmena para ir a su ficha.
+- Elegir cuántas colmenas ver por página en **Mostrar … por página**, abajo.
+
+## 5. Apiarios
+
+Un apiario es cada lugar donde tienes colmenas.
+
+![Lista de apiarios](img/manual/apiarios.png)
+
+### Crear un apiario
+
+1. En **Apiarios**, pulsa **Nuevo apiario**.
+2. Escribe el **nombre** (obligatorio). La **ubicación** y la **descripción** son opcionales.
+3. Pulsa **Guardar apiario**.
+
+### La ficha del apiario
+
+Pulsa un apiario de la lista para abrir su ficha.
+
+![Ficha de un apiario](img/manual/ficha-apiario.png)
+
+Arriba a la derecha, junto al nombre del apiario, hay dos botones:
+
+- **Editar apiario:** cambiar el nombre, la ubicación o la descripción.
+- **⋯ (más acciones):** abre un menú con el resto de opciones.
+
+| Opción del menú ⋯ | Qué hace |
+|---|---|
+| **Añadir colmena** | Crear una colmena en este apiario ([apartado 6](#6-colmenas)) |
+| **Tratar varias colmenas** | Registrar el mismo tratamiento en varias colmenas a la vez (ver abajo). Solo aparece si hay colmenas vivas |
+| **Ver registro de tratamientos** | La lista de tratamientos para imprimir ([apartado 7](#7-registro-de-tratamientos-del-apiario)) |
+| **Eliminar apiario** | Borrarlo (ver abajo). Va en rojo y separada del resto |
+
+Los formularios se abren en una **ficha emergente** sobre la pantalla, que queda difuminada detrás. Para cerrarla sin guardar: **Cancelar**, la **✕** de arriba a la derecha, la tecla **Esc** o un clic fuera de la ficha, en la zona difuminada. Al cerrarla así se pierde lo que hayas escrito.
+
+Debajo están las **colmenas** del apiario, dibujadas como colmenas sobre un prado: el código arriba y el tipo y el estado abajo. Las muertas o vendidas salen en gris. Pulsa una para abrir su ficha.
+
+### Tratar varias colmenas a la vez
+
+Es lo habitual con la varroa: se trata todo el apiario el mismo día.
+
+1. Pulsa **⋯** y elige **Tratar varias colmenas**.
+2. En **Colmenas a tratar**, marca las colmenas, o **Todas**. Las muertas y vendidas no aparecen.
+3. Rellena el tratamiento (producto, motivo, dosis, fechas…; los campos se explican en el [apartado 6.4](#64-tratamientos)).
+4. Pulsa **Guardar tratamiento**. Nectara confirma en cuántas colmenas se ha registrado.
+
+### Eliminar un apiario
+
+1. Pulsa **⋯** y elige **Eliminar apiario**. Se abre un aviso.
+2. Escribe tu **contraseña** y pulsa **Eliminar apiario**.
+
+> Se borran el apiario, **todas sus colmenas y todo su historial**. No se puede deshacer.
+
+## 6. Colmenas
+
+### 6.1. Crear y editar una colmena
+
+En la ficha del apiario, pulsa **⋯** y elige **Añadir colmena**. En la ficha que se abre, rellena:
+
+| Campo | Notas |
+|---|---|
+| **Código** | Obligatorio, hasta 30 caracteres. Es el nombre con el que la reconoces, por ejemplo `S-01`. No puede repetirse dentro del mismo apiario |
+| **Tipo** | Layens, Langstroth, Dadant, Perfección u Otro |
+| **Estado** | Activa, Huérfana, Enjambrada, Muerta o Vendida |
+| **Fecha de alta** | Opcional |
+| **Notas** | Opcional |
+
+Para cambiar algo después, en la ficha de la colmena pulsa **Editar colmena**.
+
+### La ficha de la colmena
+
+![Ficha de una colmena](img/manual/ficha-colmena.png)
+
+Como en la ficha del apiario, arriba a la derecha están **Editar colmena** y el botón **⋯**, con estas opciones:
+
+- **Nueva revisión**
+- **Nuevo tratamiento**
+- **Nueva alimentación**
+- **Registrar o sustituir reina**
+- **Eliminar colmena** (en rojo, separada del resto)
+
+Si la colmena está **muerta o vendida**, el menú solo ofrece «Nueva revisión» y «Eliminar colmena», y un aviso bajo el título lo recuerda.
+
+Cada opción abre su formulario en una **ficha emergente**. Se guarda con su botón **Guardar** (revisión, tratamiento, alimentación o reina) y se cierra sin guardar con la **✕**, con **Esc** o con un clic fuera de la ficha. Debajo del título está el **historial**, con todo lo apuntado.
+
+### 6.2. Reina
+
+Pulsa **⋯** y elige **Registrar o sustituir reina**:
+
+| Campo | Notas |
+|---|---|
+| **Año de nacimiento** | Opcional |
+| **Está marcada** | Márcala si la reina lleva marca de color |
+| **Color de la marca** | Aparece al marcar la casilla. Nectara **propone el color del código internacional** según el año (acabados en 1 o 6: blanco; 2 o 7: amarillo; 3 u 8: rojo; 4 o 9: verde; 5 o 0: azul). Puedes cambiarlo |
+| **Origen** | Propia, Comprada, De enjambre o Desconocido |
+
+Si la colmena ya tenía reina, la anterior pasa al historial con la fecha de hoy como retirada.
+
+### 6.3. Revisiones
+
+Después de cada inspección, pulsa **⋯** y elige **Nueva revisión**:
+
+| Campo | Notas |
+|---|---|
+| **Fecha** | Obligatoria. No puede ser un día futuro |
+| **He visto la reina** | Casilla |
+| **Hay puesta (huevos o cría joven)** | Casilla |
+| **Cuadros de cría** y **Cuadros de miel** | De 0 a 30 |
+| **Nivel de varroa** | Sin varroa, Bajo, Medio o Alto |
+| **Temperamento** | Tranquila, Normal o Agresiva |
+| **Estado general** | Bueno, Regular o Malo |
+| **Observaciones** | Texto libre |
+
+Al guardar una revisión, la colmena sale de las **Tareas pendientes** del panel.
+
+### 6.4. Tratamientos
+
+Pulsa **⋯** y elige **Nuevo tratamiento**:
+
+| Campo | Notas |
+|---|---|
+| **Producto** | Obligatorio. Por ejemplo, Apivar |
+| **Materia activa** | Por ejemplo, amitraz |
+| **Motivo** | Varroa, Nosemosis, Loque u Otro |
+| **Dosis** | Por ejemplo, 2 tiras |
+| **Fecha de inicio** | Obligatoria. No puede ser futura |
+| **Fecha de fin** | Opcional. Déjala vacía si el tratamiento sigue en curso |
+| **Observaciones** | Texto libre |
+
+Un tratamiento **en curso** muestra un campo **Fecha de fin** y el botón **Finalizar** para cerrarlo el día que retires el producto.
+
+Una colmena muerta o vendida no se puede tratar.
+
+### 6.5. Alimentación
+
+Pulsa **⋯** y elige **Nueva alimentación**:
+
+| Campo | Notas |
+|---|---|
+| **Fecha** | Obligatoria. No puede ser futura |
+| **Tipo** | Jarabe 1:1, Jarabe 2:1, Candy, Polen u Otro |
+| **Cantidad** y **Unidad** | Cantidad obligatoria, en kg o en litros |
+| **Observaciones** | Texto libre |
+
+Una colmena muerta o vendida no se puede alimentar.
+
+### 6.6. Historial
+
+Debajo del título, lo apuntado de la colmena se reparte en **un cuadro de panal por cada tipo**, como los que se sacan de la colmena al revisarla: **Reinas**, **Revisiones**, **Tratamientos** y **Alimentación**. Cada panal dice cuántos registros tiene y los ordena por fecha, lo más reciente primero. Si un tipo no tiene nada, su panal lo indica.
+
+Puedes filtrarlos:
+- **Mostrar:** Todo, o un solo panal (Reinas, Revisiones, Tratamientos o Alimentación).
+- **Desde** y **Hasta:** un periodo de fechas, que se aplica a todos los panales.
+
+### 6.7. Eliminar una colmena
+
+1. En la ficha, pulsa **⋯** y elige **Eliminar colmena**. Se abre un aviso.
+2. Pulsa **Eliminar colmena**.
+
+> Se borran la colmena y **todo su historial**. No se puede deshacer. Si la colmena ha muerto o la has vendido y quieres conservar su historial, **no la borres**: cambia su estado a «Muerta» o «Vendida» con **Editar colmena**.
+
+## 7. Registro de tratamientos del apiario
+
+En la ficha del apiario, **Ver registro de tratamientos** muestra todos los tratamientos de sus colmenas en un periodo. Sirve, por ejemplo, para tener a mano el registro de tratamientos veterinarios de la explotación.
+
+![Registro de tratamientos](img/manual/registro-tratamientos.png)
+
+1. Elige el periodo con **Desde** y **Hasta**. Por defecto, desde el 1 de enero hasta hoy.
+2. Pulsa **Imprimir o guardar en PDF**. Se abre el cuadro de impresión del navegador; para obtener un PDF, elige **Guardar como PDF** como impresora.
+
+La hoja impresa lleva el apiario, el titular y el periodo, sin menús ni botones.
+
+## 8. MaIA, el asistente
+
+MaIA contesta preguntas de apicultura y preguntas sobre **tus** apiarios y colmenas.
+
+![MaIA](img/manual/asistente.png)
+
+### Preguntar
+
+- **Escribiendo:** escribe la pregunta y pulsa el botón de la flecha o **Enter**. Para cambiar de línea sin enviar, **Mayúsculas + Enter**.
+- **Con la voz** (Chrome y Edge): pulsa el **micrófono**, permite el acceso la primera vez y habla. Cuando dejas de hablar un momento, o si vuelves a pulsar el micrófono, la pregunta se envía sola.
+
+Algunos ejemplos:
+- «¿Qué colmenas llevan más tiempo sin revisar?»
+- «¿Qué tratamientos tengo en curso?»
+- «Haz una tabla con las colmenas del Apiario do Souto y su última revisión.»
+- «¿Cuándo conviene tratar contra la varroa?»
+
+La respuesta puede tardar unos segundos. Si una tabla es más ancha que la pantalla, se desplaza de lado dentro de la respuesta.
+
+### Qué datos ve MaIA
+
+Para contestar, MaIA recibe los datos de tus apiarios y colmenas (nombres, colmenas, revisiones, tratamientos…), pero **nunca tu nombre, tu email ni la ubicación de tus apiarios**.
+
+Las respuestas las genera una inteligencia artificial y son **orientativas**: pueden contener errores. Para decisiones sanitarias, consulta con tu veterinario o tu asociación.
+
+### Consultas anteriores
+
+Debajo aparecen tus **10 últimas consultas**. Pulsa una para desplegar la respuesta.
+
+## 9. Tu perfil
+
+![Perfil](img/manual/perfil.png)
+
+La página muestra los **datos de tu cuenta**: nombre, email y fecha de alta. Para cambiarlos, pulsa **Editar perfil**, arriba a la derecha. Se despliega un menú con tres opciones, y cada una se abre en una ficha emergente:
+
+- **Cambiar nombre o email:** pide también tu **contraseña**, para confirmar que eres tú. Así nadie puede cambiarte el email si te dejas la sesión abierta.
+- **Cambiar contraseña:** pide la contraseña actual y la nueva dos veces (al menos 8 caracteres, distinta de la actual y que no haya aparecido en filtraciones de datos). Al cambiarla, se cierran las sesiones abiertas en tus otros dispositivos.
+- **Eliminar mi cuenta** (en rojo, separada del resto): pide tu contraseña. Se borran tu cuenta y **todos** tus apiarios, colmenas e historial. No se puede deshacer.
+
+Al guardar, la ficha se cierra y un aviso bajo el título confirma el cambio. Si haces más de seis intentos en un minuto, Nectara te hará esperar un poco antes de volver a probar: es una protección contra quien intente adivinar tu contraseña.
+
+## 10. Preguntas frecuentes
+
+**¿Puedo usar Nectara en el móvil?**
+Sí. La aplicación se adapta a la pantalla: el menú pasa abajo y los botones son grandes para usarlos en el colmenar, incluso con guantes.
+
+![Panel en el móvil](img/manual/movil-panel.png)
+
+**¿Pueden ver mis datos otros apicultores?**
+No. Cada usuario solo ve y modifica sus propios apiarios y colmenas.
+
+**He olvidado la contraseña.**
+De momento Nectara no tiene recuperación de contraseña por email. Escribe a la dirección de contacto que aparece en el **Aviso legal**.
+
+**Me sale «No se pudo conectar con el servidor».**
+Comprueba tu conexión a internet y vuelve a intentarlo.
+
+**No veo el botón del micrófono en MaIA.**
+Tu navegador no admite el dictado por voz. Usa Chrome o Edge, o escribe la pregunta.
+
+**MaIA tarda mucho o da un error.**
+El servicio de IA a veces tiene mucha demanda. Espera un poco y vuelve a preguntar.
+
+**¿Cómo corrijo una revisión, un tratamiento o una alimentación mal apuntados?**
+De momento no se pueden editar ni borrar una vez guardados. Lo que sí se puede editar es el apiario, la colmena y la fecha de fin de un tratamiento en curso.
+
+**¿Dónde están el aviso legal, la privacidad y las cookies?**
+Los enlaces están en el pie de todas las páginas.

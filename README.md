@@ -1,6 +1,8 @@
 # Nectara
 
-Aplicación web para la gestión de apiarios: colmenas, reinas, revisiones, alimentaciones y tratamientos.
+Aplicación web para la gestión de apiarios: colmenas, reinas, revisiones, alimentaciones y tratamientos, con MaIA, un asistente de IA que responde con los datos del propio apicultor.
+
+**Aplicación publicada:** https://nectara.laravel.cloud
 
 ## Estructura del repositorio
 
@@ -8,38 +10,24 @@ Aplicación web para la gestión de apiarios: colmenas, reinas, revisiones, alim
 Nectara_app/
 ├── backend/    API REST con Laravel 12 y Sanctum (autenticación por token)
 ├── frontend/   Aplicación React + Vite + Tailwind que consume la API
-└── docs/
-    ├── casos-uso/   Diagramas de los casos de uso (FU-01 … FU-14)
-    ├── img/         Logos e imágenes del proyecto
-    └── bd/          Script SQL de la base de datos
+└── docs/       Manuales, imágenes, prototipo y script SQL de la base de datos
 ```
 
-El backend y el frontend son proyectos independientes: cada uno tiene sus dependencias, su `.env` y se arranca por separado.
+## Documentación
 
-## Puesta en marcha
+- [Manual de usuario](docs/manual-usuario.md): cómo se usa Nectara, pantalla a pantalla.
+- [Manual de instalación](docs/manual-instalacion.md): requisitos, instalación en local, variables de entorno, tests y despliegue en Laravel Cloud.
 
-### 1. Backend (API)
+## Arranque rápido
 
-```bash
-cd backend
-composer install
-cp .env.example .env
-php artisan key:generate
-php artisan migrate
-php artisan serve
+Con la instalación ya hecha (ver el manual), en dos terminales:
+
+```powershell
+cd backend; php artisan serve
 ```
 
-La API queda en http://127.0.0.1:8000/api. Más detalles en [backend/README.md](backend/README.md).
-
-### 2. Frontend
-
-En otra terminal:
-
-```bash
-cd frontend
-npm install
-cp .env.example .env
-npm run dev
+```powershell
+cd frontend; npm run dev
 ```
 
-La aplicación queda en http://localhost:5173. La variable `VITE_API_URL` del `.env` indica la dirección de la API.
+Y abrir http://localhost:5173 con la cuenta de demostración `demo@nectara.test` / `demo1234`.

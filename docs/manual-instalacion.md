@@ -1,0 +1,289 @@
+# Manual de instalación de Nectara
+
+Este manual explica cómo instalar Nectara en un ordenador para desarrollarla o probarla, y cómo se despliega en Laravel Cloud. Está pensado para alguien con conocimientos técnicos básicos: saber abrir una terminal y ejecutar comandos.
+
+La aplicación publicada está en **https://nectara.laravel.cloud**.
+
+## Índice
+
+1. [Cómo está hecha Nectara](#1-cómo-está-hecha-nectara)
+2. [Requisitos](#2-requisitos)
+3. [Instalación en local](#3-instalación-en-local)
+4. [Uso diario en local](#4-uso-diario-en-local)
+5. [Variables de entorno](#5-variables-de-entorno)
+6. [Pruebas automáticas](#6-pruebas-automáticas)
+7. [Despliegue en Laravel Cloud](#7-despliegue-en-laravel-cloud)
+8. [Problemas habituales](#8-problemas-habituales)
+
+---
+
+## 1. Cómo está hecha Nectara
+
+El repositorio tiene dos proyectos:
+
+| Carpeta | Qué es | Tecnologías |
+|---|---|---|
+| `backend/` | API REST: guarda los datos, comprueba permisos y habla con la IA | Laravel 12, PHP 8.2, Sanctum (tokens), MySQL o MariaDB |
+| `frontend/` | La interfaz que ve el usuario en el navegador | React 19, Vite, Tailwind CSS 4, React Router, Axios |
+| `docs/` | Documentación, imágenes y script SQL de la base de datos | — |
+
+El navegador solo habla con la API de Nectara. La clave del servicio de IA (OpenRouter) vive en el servidor y nunca llega al navegador.
+
+```
+Navegador (React) ──/api──▶ Laravel ──▶ MySQL
+                                └────▶ OpenRouter (IA del asistente MaIA)
+```
+
+## 2. Requisitos
+
+| Programa | Versión | Comprobar con |
+|---|---|---|
+| PHP | 8.2 o superior | `php -v` |
+| Composer | 2 | `composer -V` |
+| Node.js | 22 o superior (probado con la 24) | `node -v` |
+| npm | el que trae Node | `npm -v` |
+| MySQL o MariaDB | cualquiera reciente | — |
+| Git | cualquiera reciente | `git --version` |
+
+En Windows, lo más cómodo es **XAMPP**, que trae PHP, MariaDB y phpMyAdmin.
+
+PHP necesita estas extensiones activas: `pdo_mysql`, `pdo_sqlite` (para los tests), `mbstring`, `openssl`, `fileinfo`, `curl` y `zip`. Las de XAMPP ya vienen activadas.
+
+> **En Windows, usa PowerShell** para los comandos de este manual. En Git Bash, `VITE_API_URL=/api` se convierte en una ruta de Windows (`C:/Program Files/Git/api`) y la aplicación compilada no encuentra la API.
+
+## 3. Instalación en local
+
+### 3.1. Descargar el código
+
+```powershell
+git clone https://github.com/Oaa1987/Proyecto.git Nectara_app
+cd Nectara_app
+```
+
+### 3.2. Crear la base de datos
+
+Arranca MySQL (en XAMPP, botón **Start** de MySQL) y crea una base de datos vacía llamada `nectara_app` con el cotejamiento `utf8mb4_unicode_ci`. En phpMyAdmin: **Bases de datos → Crear base de datos**.
+
+O desde la terminal:
+
+```powershell
+C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE nectara_app CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+```
+
+### 3.3. Backend
+
+```powershell
+cd backend
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+```
+
+Abre `backend/.env` y revisa los datos de conexión. Con XAMPP recién instalado ya valen los que vienen:
+
+```ini
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=nectara_app
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Crea las tablas y carga la cuenta de demostración:
+
+```powershell
+php artisan migrate
+php artisan db:seed
+```
+
+`db:seed` crea una apicultora de prueba con 2 apiarios, 5 colmenas, revisiones, tratamientos y alimentaciones:
+
+| Email | Contraseña |
+|---|---|
+| `demo@nectara.test` | `demo1234` |
+
+> Ejecuta `db:seed` **una sola vez**. Si lo repites, falla porque el email de la demo ya existe. Para empezar de cero: `php artisan migrate:fresh --seed` (**borra todos los datos**).
+
+### 3.4. Frontend
+
+En otra terminal, desde la raíz del repositorio:
+
+```powershell
+cd frontend
+npm ci
+Copy-Item .env.example .env
+```
+
+El `.env` del frontend solo tiene una línea, `VITE_API_URL=/api`, y no hace falta cambiarla (se explica en el [apartado 5](#5-variables-de-entorno)).
+
+### 3.5. Arrancar
+
+Hacen falta dos terminales abiertas a la vez:
+
+```powershell
+# Terminal 1, en backend/
+php artisan serve
+```
+
+```powershell
+# Terminal 2, en frontend/
+npm run dev
+```
+
+Abre **http://localhost:5173** y entra con la cuenta de demostración.
+
+Vite reenvía todo lo que empieza por `/api` a Laravel (`http://127.0.0.1:8000`), así que el navegador solo necesita conocer la dirección de Vite. Por eso también se puede probar desde un móvil de la misma red con `npm run dev -- --host` y la IP del ordenador.
+
+## 4. Uso diario en local
+
+| Quiero… | Comando |
+|---|---|
+| Arrancar la app | `php artisan serve` (backend) y `npm run dev` (frontend) |
+| Ver la versión compilada, como en producción | en `frontend/`: `npm run build`, copiar `dist\*` a `backend\public\` y abrir `http://localhost:8000` |
+| Aplicar migraciones nuevas | `php artisan migrate` |
+| Volver a la base de datos de demo | `php artisan migrate:fresh --seed` (borra todo) |
+| Pasar los tests | `php artisan test` |
+| Formatear el PHP | `vendor\bin\pint` |
+| Revisar el JavaScript | `npm run lint` |
+
+Para ver la versión compilada servida por Laravel, en PowerShell:
+
+```powershell
+cd frontend
+npm run build
+Copy-Item -Recurse -Force dist\* ..\backend\public\
+```
+
+Esos archivos copiados están en el `.gitignore` del backend: no se suben al repositorio.
+
+## 5. Variables de entorno
+
+### Backend (`backend/.env`)
+
+| Variable | En local | En producción | Para qué sirve |
+|---|---|---|---|
+| `APP_NAME` | `Nectara` | `Nectara` | Nombre de la app; también da nombre a la cookie de sesión |
+| `APP_LOCALE` | `es` | `es` | Idioma de los mensajes de Laravel (errores de validación…). Sin ella salen en inglés |
+| `APP_KEY` | la crea `key:generate` | la crea Cloud | Cifrado de Laravel |
+| `APP_ENV` | `local` | `production` | En `production` se envía la cabecera HSTS |
+| `APP_DEBUG` | `true` | `false` | Con `true`, los errores muestran el código: **nunca en producción** |
+| `APP_URL` | `http://localhost` | `https://nectara.laravel.cloud` | Dirección pública |
+| `LOG_LEVEL` | `debug` | `error` | Qué se guarda en el log |
+| `DB_*` | los de XAMPP | los pone Cloud | Conexión a la base de datos |
+| `OPENROUTER_API_KEY` | opcional | obligatoria | Clave del servicio de IA |
+| `OPENROUTER_MODEL` | `openrouter/free` | `nvidia/nemotron-3-ultra-550b-a55b:free` | Modelo de IA que usa MaIA |
+
+**Sobre la clave de IA:**
+- Se consigue gratis en https://openrouter.ai, en **Keys**. Conviene ponerle un límite de gasto.
+- Va **solo** en el `.env` o en el panel de Cloud: nunca en el código ni en un commit. El `.env` está en el `.gitignore`.
+- Sin clave, el resto de la aplicación funciona igual, pero MaIA no llama a la IA:
+  - **En local**, contesta con un mensaje de «modo prueba» que repite la pregunta. Así se puede probar la pantalla sin clave.
+  - **En producción** (`APP_ENV=production`), responde «El asistente no está disponible ahora mismo» y anota `Falta OPENROUTER_API_KEY` en el log. No guarda la consulta.
+- Los modelos gratuitos a veces tienen cola: el backend espera hasta 55 segundos la respuesta.
+
+### Frontend (`frontend/.env`)
+
+| Variable | Valor | Para qué sirve |
+|---|---|---|
+| `VITE_API_URL` | `/api` | Dirección de la API. Es relativa: en local la atiende el proxy de Vite y en producción el mismo Laravel que sirve la web |
+
+Las variables `VITE_*` se escriben dentro del JavaScript al compilar, así que cualquiera puede leerlas: no deben contener nada secreto.
+
+## 6. Pruebas automáticas
+
+```powershell
+cd backend
+php artisan test
+```
+
+Son pruebas de PHPUnit (80 en el momento de escribir este manual) que comprueban la API: registro e inicio de sesión, que cada usuario solo ve sus propios apiarios y colmenas, validaciones, el asistente, el resumen del panel, la cabecera HSTS, etc.
+
+Los tests usan una base de datos SQLite en memoria (lo indica `backend/phpunit.xml`): **no tocan** la base de datos de MySQL.
+
+## 7. Despliegue en Laravel Cloud
+
+La aplicación se publica como **una sola app** de Laravel Cloud: Laravel sirve la API y también la web de React ya compilada. Cualquier dirección que no empiece por `/api` devuelve el `index.html` de React (ruta de `backend/routes/web.php`), así funcionan las recargas y los enlaces directos.
+
+### 7.1. Crear la aplicación
+
+1. En https://cloud.laravel.com, **New application** y conectar el repositorio de GitHub.
+2. **Application directory:** `/backend`.
+3. **Región:** Fráncfort (Europa), la misma que indica la política de privacidad.
+4. **Recursos:** añadir una base de datos **Laravel MySQL**. Cloud rellena solo las variables `DB_*`.
+
+### 7.2. Comandos de build y de deploy
+
+En **Settings → Deployments**:
+
+**Build commands** (se ejecutan al construir la imagen):
+
+```bash
+composer install --no-dev --optimize-autoloader
+cd ../frontend && npm ci && VITE_API_URL=/api npm run build && cp -r dist/. ../backend/public/
+```
+
+La segunda línea compila React y copia el resultado en `backend/public`. `VITE_API_URL` se pasa en el propio comando porque el `.env` del frontend no está en el repositorio. Aquí no hay problema con Git Bash: Cloud compila en Linux.
+
+**Deploy command** (se ejecuta justo antes de publicar cada versión):
+
+```bash
+php artisan migrate --force
+```
+
+`--force` es obligatorio en producción: sin él, Laravel pide confirmación y el despliegue se queda esperando.
+
+### 7.3. Variables de entorno
+
+En **Settings → Environment → Environment variables**, añadir las del [apartado 5](#5-variables-de-entorno) con sus valores de producción. `APP_KEY` y `DB_*` ya las pone Cloud.
+
+Después de cambiar una variable hay que **volver a desplegar** (botón **Deploy**) para que se aplique.
+
+### 7.4. Primer despliegue y cuenta demo
+
+Pulsa **Deploy** y espera a que ponga **Deployed**. Con **push-to-deploy** activado, cada `git push` a `main` vuelve a desplegar solo.
+
+Para crear la cuenta demo, en **Commands** se ejecuta **una sola vez**:
+
+```bash
+php artisan db:seed --force
+```
+
+### 7.5. Tareas programadas (scheduler)
+
+En el lienzo del entorno, abrir la caja **App**, activar **Scheduler**, **Save** y **Deploy**.
+
+Cloud ejecuta entonces cada minuto `php artisan schedule:run`, y Laravel lanza las tareas de `backend/routes/console.php`. Ahora mismo hay una: cada día borra los tokens de sesión caducados (`sanctum:prune-expired`).
+
+### 7.6. Dominio
+
+Cloud da una dirección `*.laravel.cloud` gratuita. En **Settings → Network** se puede cambiar el nombre (Nectara usa `nectara.laravel.cloud`) o conectar un dominio propio. Cloud pone el certificado HTTPS y redirige `http` a `https` sin configurar nada más.
+
+### 7.7. Comprobar el despliegue
+
+| Prueba | Resultado esperado |
+|---|---|
+| Abrir https://nectara.laravel.cloud | Pantalla de inicio de sesión |
+| Recargar (F5) en `/apiarios` | La misma página, no un error 404 |
+| Abrir `/api/user` sin sesión | `{"message":"Unauthenticated."}` (401) |
+| Abrir `/api/no-existe` | Error 404 en JSON, **sin** código ni rutas de archivos (eso indicaría `APP_DEBUG=true`) |
+| Abrir `/.well-known/security.txt` | Texto plano con `Contact:` (a quién avisar de un fallo de seguridad) |
+
+El `security.txt` está en `frontend/public/.well-known/` y caduca en la fecha de su línea `Expires:`. **Hay que renovarla cada año**, como mucho a un año vista: si caduca, quien encuentre un fallo entenderá que el contacto ya no vale.
+| Preguntar algo a MaIA | Respuesta de la IA, no «El asistente no está disponible» |
+
+## 8. Problemas habituales
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| «No se pudo conectar con el servidor» al entrar | Laravel no está arrancado | `php artisan serve` en `backend/` |
+| Error `SQLSTATE[HY000] [2002]` | MySQL apagado | Arrancar MySQL en XAMPP |
+| Error `Unknown database 'nectara_app'` | Falta crear la base de datos | [Apartado 3.2](#32-crear-la-base-de-datos) |
+| `db:seed` falla con `Duplicate entry 'demo@nectara.test'` | La demo ya existe | Nada que hacer, o `php artisan migrate:fresh --seed` para empezar de cero |
+| La versión compilada llama a `C:/Program Files/Git/api` | Se compiló desde Git Bash | Compilar desde PowerShell |
+| Error «No application encryption key has been specified» | Falta `APP_KEY` | `php artisan key:generate` |
+| En local, MaIA contesta «Modo prueba…» | No hay `OPENROUTER_API_KEY` en el `.env` | Añadir la clave al `.env` |
+| En producción, MaIA dice «no está disponible» siempre | Falta la clave (el log dice `Falta OPENROUTER_API_KEY`), la clave es incorrecta (401) o el modelo ya no existe (404) | Revisar en **Logs** de Cloud el mensaje `Asistente IA:`, corregir la variable y volver a desplegar |
+| MaIA tarda mucho o da error de tiempo | Cola del modelo gratuito | Volver a preguntar pasado un rato, o cambiar `OPENROUTER_MODEL` |
+| Demasiados intentos al iniciar sesión | Límite de 6 intentos por minuto | Esperar un minuto |
+| El dictado por voz no aparece | El navegador no lo admite | Usar Chrome o Edge |
