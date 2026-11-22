@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Middleware\StrictTransportSecurity;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,8 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Global: todas las respuestas, de la web y de la API, llevan la cabecera HSTS en producción
-        $middleware->append(StrictTransportSecurity::class);
+        // Global: todas las respuestas, de la web y de la API, llevan las cabeceras de seguridad (y HSTS en producción)
+        $middleware->append(SecurityHeaders::class);
 
         // Sin sesión, la URL de entrada es la pantalla /login de React (Laravel no tiene una ruta llamada "login")
         $middleware->redirectGuestsTo('/login');
