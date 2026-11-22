@@ -125,8 +125,14 @@ export default function RegistroTratamientos() {
       {tratamientos === null ? null : tratamientos.length === 0 ? (
         <p className="text-gris">No hay tratamientos en este periodo.</p>
       ) : (
-        // overflow-x-auto: en el móvil la tabla se desplaza de lado sin romper la página
-        <div className="overflow-x-auto rounded-xl bg-white shadow-sm print:shadow-none">
+        // overflow-x-auto: en el móvil la tabla se desplaza de lado sin romper la página.
+        // tabIndex + role + aria-label: con el teclado también se puede entrar y moverla con las flechas (WCAG 2.1.1)
+        <div
+          className="overflow-x-auto rounded-xl bg-white shadow-sm print:shadow-none"
+          tabIndex={0}
+          role="region"
+          aria-label="Tratamientos del periodo"
+        >
           <table className="w-full text-left text-sm">
             <thead className="border-b border-borde-control">
               <tr>

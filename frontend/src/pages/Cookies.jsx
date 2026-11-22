@@ -20,7 +20,7 @@ export default function Cookies() {
 
       <h2>2. Qué guarda Nectara</h2>
       <p>Solo lo imprescindible para mantener tu sesión iniciada mientras usas la aplicación:</p>
-      <div className="tabla">
+      <div className="tabla" tabIndex={0} role="region" aria-label="Datos que guarda Nectara en el navegador">
         <table>
           <thead>
             <tr>

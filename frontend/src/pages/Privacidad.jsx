@@ -20,7 +20,8 @@ export default function Privacidad() {
           <strong>Domicilio:</strong> Rúa Quiroga de Argentina n.º 12, 1.º C, 27320 Quiroga (Lugo)
         </li>
         <li>
-          <strong>Email:</strong> <a href="mailto:omaralvarezalvarez87@gmail.com">omaralvarezalvarez87@gmail.com</a>
+          <strong>Email:</strong>{' '}
+          <a href="mailto:omaralvarezalvarez87@gmail.com">omaralvarezalvarez87@gmail.com</a>
         </li>
       </ul>
 
@@ -44,7 +45,7 @@ export default function Privacidad() {
       </p>
 
       <h2>3. Para qué y con qué base legal</h2>
-      <div className="tabla">
+      <div className="tabla" tabIndex={0} role="region" aria-label="Finalidades y base legal">
         <table>
           <thead>
             <tr>
@@ -101,7 +102,7 @@ export default function Privacidad() {
         No cedemos tus datos a terceros salvo obligación legal. Los siguientes proveedores los tratan por
         cuenta de Nectara, como encargados del tratamiento, con un contrato que les obliga a protegerlos:
       </p>
-      <div className="tabla">
+      <div className="tabla" tabIndex={0} role="region" aria-label="Proveedores que reciben datos">
         <table>
           <thead>
             <tr>
@@ -158,8 +159,8 @@ export default function Privacidad() {
       </ul>
       <p>
         Para cualquier derecho puedes escribir a{' '}
-        <a href="mailto:omaralvarezalvarez87@gmail.com">omaralvarezalvarez87@gmail.com</a> desde el email de tu cuenta. Te
-        responderemos en el plazo máximo de un mes.
+        <a href="mailto:omaralvarezalvarez87@gmail.com">omaralvarezalvarez87@gmail.com</a> desde el email de
+        tu cuenta. Te responderemos en el plazo máximo de un mes.
       </p>
       <p>
         Si crees que no hemos tratado bien tus datos, puedes reclamar ante la{' '}
