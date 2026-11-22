@@ -1,0 +1,6 @@
+# Si encuentras un fallo de seguridad en Nectara, escríbenos antes de hacerlo público.
+# If you find a security issue in Nectara, please tell us before disclosing it.
+Contact: mailto:omaralvarezalvarez87@gmail.com
+Expires: 2027-11-20T00:00:00.000Z
+Preferred-Languages: es, en
+Canonical: https://nectara.laravel.cloud/.well-known/security.txt
