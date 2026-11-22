@@ -1,0 +1,292 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+  <!-- Fondo de la ficha del apiario: un prado en perspectiva donde se posan las colmenas, con sol y nubes.
+       Flores repartidas al azar con semilla fija, más pequeñas cuanto más lejos. Cielo transparente: se ve el crema de la página -->
+  <defs>
+    <linearGradient id="prado" x1="0" y1="390" x2="0" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d6e6ba"/>
+      <stop offset="0.45" stop-color="#bcd598"/>
+      <stop offset="1" stop-color="#9cc176"/>
+    </linearGradient>
+    <symbol id="margarita" viewBox="0 0 20 20">
+      <g fill="#ffffff">
+        <circle cx="10" cy="4" r="4"/><circle cx="16" cy="10" r="4"/>
+        <circle cx="10" cy="16" r="4"/><circle cx="4" cy="10" r="4"/>
+      </g>
+      <circle cx="10" cy="10" r="3.2" fill="#f4b733"/>
+    </symbol>
+    <symbol id="flor" viewBox="0 0 20 20">
+      <g fill="#f4c43a">
+        <circle cx="10" cy="4" r="4"/><circle cx="16" cy="10" r="4"/>
+        <circle cx="10" cy="16" r="4"/><circle cx="4" cy="10" r="4"/>
+      </g>
+      <circle cx="10" cy="10" r="3" fill="#e09a1f"/>
+    </symbol>
+    <symbol id="arbol" viewBox="0 0 40 60">
+      <rect x="17" y="34" width="6" height="26" rx="2" fill="#8a9a7a"/>
+      <circle cx="20" cy="22" r="18" fill="#9bb683"/>
+    </symbol>
+  </defs>
+
+  <!-- En pantallas estrechas solo se ve la franja central (x 470-1130 en tablet, 550-1050 en móvil), con el título
+       y la descripción a la izquierda: el sol va arriba, entre el título y los botones, y las nubes a la derecha -->
+  <!-- Sol con halo -->
+  <circle cx="850" cy="82" r="64" fill="#fde9a8" opacity="0.55"/>
+  <circle cx="850" cy="82" r="38" fill="#fdd36a"/>
+
+  <!-- Nubes: más pequeñas y más bajas cuanto más lejos, hacia el horizonte -->
+  <g fill="#f2e2c4">
+    <ellipse cx="1070" cy="228" rx="60" ry="13"/>
+    <circle cx="1050" cy="219" r="18"/><circle cx="1084" cy="211" r="24"/>
+    <ellipse cx="930" cy="316" rx="34" ry="7"/>
+    <circle cx="922" cy="311" r="10"/><circle cx="940" cy="307" r="12"/>
+  </g>
+
+  <!-- Colinas lejanas, pálidas por la distancia -->
+  <path d="M0 368 Q260 320 560 360 T1120 350 T1600 356 V400 H0 Z" fill="#d6dfe0"/>
+  <use href="#arbol" x="130" y="368" width="20" height="30"/>
+  <use href="#arbol" x="168" y="373.2" width="16" height="24"/>
+  <use href="#arbol" x="520" y="368" width="20" height="30"/>
+  <use href="#arbol" x="548" y="373.2" width="16" height="24"/>
+  <use href="#arbol" x="980" y="368" width="20" height="30"/>
+  <use href="#arbol" x="1012" y="373.2" width="16" height="24"/>
+  <use href="#arbol" x="1046" y="368" width="20" height="30"/>
+  <use href="#arbol" x="1450" y="373.2" width="16" height="24"/>
+
+  <!-- El prado: un degradado continuo, claro y apagado a lo lejos y más verde cerca (perspectiva aérea) -->
+  <path d="M0 390 Q800 376 1600 390 V1000 H0 Z" fill="url(#prado)"/>
+  <!-- Dos lomas suaves para dar relieve, sin bordes rectos -->
+  <path d="M-100 1000 Q200 560 760 640 Q1100 690 1100 1000 Z" fill="#8fb565" opacity="0.11"/>
+  <path d="M700 1000 Q900 600 1300 560 Q1600 540 1700 600 V1000 Z" fill="#8fb565" opacity="0.09"/>
+
+  <!-- Flores y hierba -->
+  <use href="#flor" x="60.4" y="405.1" width="2.5" height="2.5"/>
+  <path d="M754.5 406.4 q-0.4 -2.1 -1.0 -3.5 M754.5 406.4 q0.1 -2.5 0.3 -3.9 M754.5 406.4 q0.5 -1.8 1.1 -3.0" stroke="#6f9a4c" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+  <use href="#margarita" x="1411.5" y="407.5" width="2.5" height="2.5"/>
+  <use href="#margarita" x="154.7" y="408.0" width="2.5" height="2.5"/>
+  <use href="#flor" x="1042.1" y="408.3" width="2.5" height="2.5"/>
+  <use href="#margarita" x="1400.0" y="409.2" width="2.5" height="2.5"/>
+  <use href="#flor" x="148.8" y="409.4" width="2.5" height="2.5"/>
+  <use href="#flor" x="359.1" y="409.5" width="2.5" height="2.5"/>
+  <path d="M1557.9 411.7 q-0.4 -2.1 -1.0 -3.6 M1557.9 411.7 q0.1 -2.5 0.3 -3.9 M1557.9 411.7 q0.5 -1.8 1.1 -3.0" stroke="#6f9a4c" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+  <path d="M972.4 413.4 q-0.4 -2.1 -1.0 -3.6 M972.4 413.4 q0.1 -2.5 0.3 -3.9 M972.4 413.4 q0.5 -1.8 1.1 -3.0" stroke="#6f9a4c" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+  <use href="#margarita" x="1582.1" y="412.8" width="2.5" height="2.5"/>
+  <use href="#margarita" x="764.0" y="414.2" width="2.6" height="2.6"/>
+  <use href="#margarita" x="920.9" y="414.7" width="2.6" height="2.6"/>
+  <use href="#margarita" x="664.9" y="415.0" width="2.6" height="2.6"/>
+  <path d="M1113.2 417.0 q-0.4 -2.1 -1.0 -3.6 M1113.2 417.0 q0.1 -2.5 0.3 -3.9 M1113.2 417.0 q0.5 -1.8 1.2 -3.0" stroke="#6f9a4c" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+  <use href="#flor" x="684.6" y="415.8" width="2.6" height="2.6"/>
+  <use href="#flor" x="109.7" y="416.0" width="2.6" height="2.6"/>
+  <use href="#margarita" x="26.4" y="416.8" width="2.6" height="2.6"/>
+  <use href="#flor" x="433.1" y="417.4" width="2.6" height="2.6"/>
+  <use href="#margarita" x="1009.4" y="418.4" width="2.6" height="2.6"/>
+  <use href="#margarita" x="450.8" y="418.6" width="2.6" height="2.6"/>
+  <use href="#margarita" x="86.6" y="418.9" width="2.6" height="2.6"/>
+  <path d="M706.7 422.6 q-0.4 -2.2 -1.0 -3.6 M706.7 422.6 q0.1 -2.5 0.3 -4.0 M706.7 422.6 q0.5 -1.8 1.2 -3.1" stroke="#6f9a4c" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+  <use href="#margarita" x="150.0" y="422.2" width="2.6" height="2.6"/>
+  <use href="#margarita" x="620.2" y="422.9" width="2.6" height="2.6"/>
+  <use href="#margarita" x="349.5" y="423.5" width="2.6" height="2.6"/>
+  <use href="#margarita" x="134.4" y="423.6" width="2.6" height="2.6"/>
+  <use href="#flor" x="617.8" y="423.9" width="2.6" height="2.6"/>
+  <use href="#flor" x="683.7" y="424.4" width="2.6" height="2.6"/>
+  <use href="#flor" x="830.8" y="425.1" width="2.6" height="2.6"/>
+  <use href="#flor" x="1272.2" y="425.5" width="2.6" height="2.6"/>
+  <use href="#flor" x="240.6" y="426.2" width="2.6" height="2.6"/>
+  <use href="#margarita" x="1315.3" y="428.1" width="2.6" height="2.6"/>
+  <use href="#margarita" x="338.9" y="428.2" width="2.6" height="2.6"/>
+  <use href="#margarita" x="4.7" y="429.6" width="2.6" height="2.6"/>
+  <use href="#flor" x="1534.9" y="429.9" width="2.6" height="2.6"/>
+  <use href="#margarita" x="207.1" y="432.2" width="2.7" height="2.7"/>
+  <use href="#flor" x="962.2" y="432.2" width="2.7" height="2.7"/>
+  <use href="#margarita" x="814.0" y="434.6" width="2.7" height="2.7"/>
+  <use href="#flor" x="91.9" y="435.0" width="2.7" height="2.7"/>
+  <use href="#margarita" x="415.6" y="437.9" width="2.7" height="2.7"/>
+  <use href="#flor" x="859.9" y="438.2" width="2.7" height="2.7"/>
+  <use href="#flor" x="880.2" y="440.2" width="2.7" height="2.7"/>
+  <use href="#margarita" x="856.7" y="440.7" width="2.7" height="2.7"/>
+  <use href="#margarita" x="748.9" y="440.9" width="2.7" height="2.7"/>
+  <use href="#margarita" x="211.1" y="441.5" width="2.7" height="2.7"/>
+  <use href="#margarita" x="1168.8" y="441.9" width="2.7" height="2.7"/>
+  <use href="#margarita" x="433.3" y="442.3" width="2.7" height="2.7"/>
+  <use href="#margarita" x="113.8" y="444.1" width="2.7" height="2.7"/>
+  <use href="#flor" x="1480.5" y="444.6" width="2.8" height="2.8"/>
+  <use href="#margarita" x="472.7" y="445.1" width="2.8" height="2.8"/>
+  <use href="#margarita" x="1234.4" y="445.4" width="2.8" height="2.8"/>
+  <use href="#margarita" x="797.5" y="445.9" width="2.8" height="2.8"/>
+  <use href="#margarita" x="82.3" y="446.3" width="2.8" height="2.8"/>
+  <use href="#margarita" x="866.1" y="446.7" width="2.8" height="2.8"/>
+  <use href="#margarita" x="176.0" y="448.0" width="2.8" height="2.8"/>
+  <use href="#flor" x="892.8" y="449.9" width="2.8" height="2.8"/>
+  <use href="#margarita" x="1129.3" y="450.0" width="2.8" height="2.8"/>
+  <use href="#flor" x="11.3" y="450.7" width="2.8" height="2.8"/>
+  <use href="#margarita" x="888.4" y="453.6" width="2.8" height="2.8"/>
+  <path d="M1509.2 456.1 q-0.4 -2.4 -1.1 -4.0 M1509.2 456.1 q0.1 -2.8 0.3 -4.4 M1509.2 456.1 q0.6 -2.0 1.3 -3.4" stroke="#6f9a4c" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+  <use href="#flor" x="1354.8" y="454.9" width="2.9" height="2.9"/>
+  <use href="#flor" x="986.4" y="456.3" width="2.9" height="2.9"/>
+  <use href="#flor" x="609.7" y="458.6" width="2.9" height="2.9"/>
+  <path d="M1133.7 460.2 q-0.4 -2.4 -1.2 -4.1 M1133.7 460.2 q0.1 -2.8 0.3 -4.5 M1133.7 460.2 q0.6 -2.0 1.3 -3.4" stroke="#6f9a4c" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+  <use href="#flor" x="1515.0" y="460.8" width="2.9" height="2.9"/>
+  <use href="#margarita" x="1156.2" y="461.4" width="2.9" height="2.9"/>
+  <use href="#margarita" x="1069.6" y="464.9" width="3.0" height="3.0"/>
+  <use href="#margarita" x="1312.1" y="465.1" width="3.0" height="3.0"/>
+  <use href="#margarita" x="1576.5" y="467.7" width="3.0" height="3.0"/>
+  <use href="#margarita" x="837.0" y="472.4" width="3.1" height="3.1"/>
+  <use href="#flor" x="858.9" y="473.5" width="3.1" height="3.1"/>
+  <path d="M276.5 477.2 q-0.5 -2.6 -1.2 -4.4 M276.5 477.2 q0.2 -3.1 0.3 -4.8 M276.5 477.2 q0.6 -2.2 1.4 -3.7" stroke="#6f9a4c" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+  <use href="#flor" x="999.9" y="476.5" width="3.1" height="3.1"/>
+  <use href="#margarita" x="1452.9" y="478.5" width="3.2" height="3.2"/>
+  <use href="#margarita" x="856.7" y="479.4" width="3.2" height="3.2"/>
+  <use href="#margarita" x="564.3" y="480.9" width="3.2" height="3.2"/>
+  <use href="#flor" x="1206.4" y="489.9" width="3.3" height="3.3"/>
+  <use href="#margarita" x="800.3" y="489.9" width="3.3" height="3.3"/>
+  <path d="M1484.1 491.6 q-0.5 -2.8 -1.3 -4.7 M1484.1 491.6 q0.2 -3.3 0.3 -5.1 M1484.1 491.6 q0.7 -2.3 1.5 -4.0" stroke="#6f9a4c" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+  <use href="#margarita" x="888.2" y="498.0" width="3.5" height="3.5"/>
+  <use href="#margarita" x="392.1" y="506.4" width="3.6" height="3.6"/>
+  <path d="M1526.6 511.3 q-0.6 -3.1 -1.5 -5.2 M1526.6 511.3 q0.2 -3.6 0.4 -5.7 M1526.6 511.3 q0.7 -2.6 1.7 -4.4" stroke="#6f9a4c" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+  <use href="#flor" x="1009.0" y="509.5" width="3.7" height="3.7"/>
+  <use href="#flor" x="1479.5" y="512.2" width="3.7" height="3.7"/>
+  <use href="#margarita" x="1444.5" y="513.0" width="3.8" height="3.8"/>
+  <use href="#margarita" x="844.0" y="517.0" width="3.8" height="3.8"/>
+  <path d="M808.2 520.8 q-0.6 -3.3 -1.6 -5.4 M808.2 520.8 q0.2 -3.8 0.4 -6.0 M808.2 520.8 q0.8 -2.7 1.7 -4.6" stroke="#6f9a4c" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+  <use href="#margarita" x="666.9" y="520.1" width="3.9" height="3.9"/>
+  <use href="#margarita" x="1548.6" y="520.8" width="3.9" height="3.9"/>
+  <use href="#margarita" x="382.7" y="521.7" width="3.9" height="3.9"/>
+  <use href="#margarita" x="383.5" y="521.9" width="3.9" height="3.9"/>
+  <use href="#flor" x="147.5" y="523.1" width="4.0" height="4.0"/>
+  <use href="#margarita" x="1193.6" y="523.5" width="4.0" height="4.0"/>
+  <use href="#margarita" x="1206.3" y="527.5" width="4.1" height="4.1"/>
+  <use href="#flor" x="492.4" y="527.8" width="4.1" height="4.1"/>
+  <use href="#flor" x="640.1" y="529.7" width="4.1" height="4.1"/>
+  <use href="#margarita" x="345.1" y="531.2" width="4.2" height="4.2"/>
+  <use href="#margarita" x="531.7" y="531.7" width="4.2" height="4.2"/>
+  <use href="#flor" x="316.0" y="535.8" width="4.3" height="4.3"/>
+  <use href="#flor" x="1256.5" y="550.2" width="4.6" height="4.6"/>
+  <use href="#flor" x="1252.4" y="550.6" width="4.6" height="4.6"/>
+  <use href="#margarita" x="736.9" y="550.6" width="4.6" height="4.6"/>
+  <use href="#margarita" x="836.9" y="552.1" width="4.7" height="4.7"/>
+  <use href="#margarita" x="1165.9" y="553.6" width="4.7" height="4.7"/>
+  <use href="#flor" x="1193.6" y="553.8" width="4.7" height="4.7"/>
+  <use href="#flor" x="1494.1" y="554.1" width="4.7" height="4.7"/>
+  <use href="#flor" x="689.9" y="556.6" width="4.8" height="4.8"/>
+  <use href="#margarita" x="1529.6" y="557.5" width="4.8" height="4.8"/>
+  <use href="#flor" x="1184.3" y="557.6" width="4.8" height="4.8"/>
+  <use href="#margarita" x="795.2" y="558.6" width="4.9" height="4.9"/>
+  <use href="#flor" x="537.2" y="559.0" width="4.9" height="4.9"/>
+  <use href="#margarita" x="1104.5" y="567.8" width="5.1" height="5.1"/>
+  <path d="M649.0 571.1 q-0.8 -4.3 -2.1 -7.2 M649.0 571.1 q0.3 -5.0 0.5 -7.9 M649.0 571.1 q1.0 -3.6 2.3 -6.1" stroke="#6f9a4c" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+  <use href="#margarita" x="660.2" y="569.2" width="5.2" height="5.2"/>
+  <path d="M813.6 572.5 q-0.8 -4.4 -2.1 -7.3 M813.6 572.5 q0.3 -5.1 0.5 -8.0 M813.6 572.5 q1.0 -3.6 2.3 -6.2" stroke="#6f9a4c" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+  <use href="#margarita" x="1340.9" y="570.1" width="5.2" height="5.2"/>
+  <use href="#margarita" x="715.2" y="572.8" width="5.3" height="5.3"/>
+  <use href="#margarita" x="1007.8" y="573.2" width="5.3" height="5.3"/>
+  <use href="#margarita" x="1383.3" y="575.5" width="5.4" height="5.4"/>
+  <use href="#margarita" x="1068.7" y="577.3" width="5.4" height="5.4"/>
+  <path d="M1317.3 586.5 q-0.8 -4.7 -2.2 -7.9 M1317.3 586.5 q0.3 -5.5 0.6 -8.6 M1317.3 586.5 q1.1 -3.9 2.5 -6.7" stroke="#6f9a4c" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+  <use href="#flor" x="1544.5" y="588.5" width="5.8" height="5.8"/>
+  <use href="#margarita" x="966.6" y="589.3" width="5.8" height="5.8"/>
+  <use href="#margarita" x="400.7" y="592.9" width="5.9" height="5.9"/>
+  <use href="#flor" x="1020.8" y="600.9" width="6.2" height="6.2"/>
+  <use href="#margarita" x="564.7" y="601.2" width="6.2" height="6.2"/>
+  <use href="#flor" x="1464.1" y="605.9" width="6.4" height="6.4"/>
+  <use href="#flor" x="1353.3" y="606.6" width="6.4" height="6.4"/>
+  <path d="M837.5 610.1 q-1.0 -5.4 -2.6 -9.0 M837.5 610.1 q0.3 -6.3 0.6 -9.9 M837.5 610.1 q1.3 -4.5 2.9 -7.6" stroke="#6f9a4c" stroke-width="1.0" fill="none" stroke-linecap="round"/>
+  <use href="#flor" x="125.9" y="607.9" width="6.4" height="6.4"/>
+  <use href="#flor" x="871.7" y="608.2" width="6.5" height="6.5"/>
+  <use href="#margarita" x="643.5" y="613.1" width="6.6" height="6.6"/>
+  <use href="#flor" x="1298.6" y="614.3" width="6.7" height="6.7"/>
+  <use href="#flor" x="328.8" y="621.6" width="7.0" height="7.0"/>
+  <use href="#flor" x="257.3" y="625.8" width="7.1" height="7.1"/>
+  <use href="#margarita" x="307.9" y="626.9" width="7.2" height="7.2"/>
+  <use href="#margarita" x="1521.7" y="627.9" width="7.2" height="7.2"/>
+  <use href="#margarita" x="97.0" y="638.0" width="7.6" height="7.6"/>
+  <use href="#margarita" x="1591.8" y="639.0" width="7.7" height="7.7"/>
+  <use href="#margarita" x="493.4" y="639.1" width="7.7" height="7.7"/>
+  <use href="#margarita" x="201.2" y="640.1" width="7.7" height="7.7"/>
+  <use href="#margarita" x="262.3" y="645.1" width="7.9" height="7.9"/>
+  <path d="M1310.9 661.2 q-1.3 -7.1 -3.4 -11.8 M1310.9 661.2 q0.4 -8.3 0.8 -13.0 M1310.9 661.2 q1.7 -5.9 3.8 -10.0" stroke="#6f9a4c" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+  <use href="#margarita" x="1209.0" y="659.5" width="8.5" height="8.5"/>
+  <use href="#flor" x="559.0" y="660.2" width="8.6" height="8.6"/>
+  <use href="#margarita" x="401.6" y="668.1" width="8.9" height="8.9"/>
+  <use href="#margarita" x="1286.3" y="689.4" width="10.0" height="10.0"/>
+  <use href="#flor" x="714.2" y="689.7" width="10.0" height="10.0"/>
+  <path d="M1317.1 700.2 q1.0 7.0 0 13.1" stroke="#6f9a4c" stroke-width="1.1" fill="none" stroke-linecap="round"/><use href="#margarita" x="1312.1" y="691.2" width="10.1" height="10.1"/>
+  <path d="M228.9 703.0 q1.0 7.1 0 13.3" stroke="#6f9a4c" stroke-width="1.1" fill="none" stroke-linecap="round"/><use href="#margarita" x="223.8" y="693.8" width="10.2" height="10.2"/>
+  <path d="M1243.9 704.5 q-1.6 -8.8 -4.2 -14.7 M1243.9 704.5 q0.5 -10.3 1.0 -16.1 M1243.9 704.5 q2.1 -7.3 4.7 -12.5" stroke="#6f9a4c" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+  <path d="M826.2 714.8 q1.1 7.5 0 14.0" stroke="#6f9a4c" stroke-width="1.2" fill="none" stroke-linecap="round"/><use href="#margarita" x="820.8" y="705.1" width="10.8" height="10.8"/>
+  <path d="M1501.2 729.4 q1.2 8.1 0 15.0" stroke="#6f9a4c" stroke-width="1.3" fill="none" stroke-linecap="round"/><use href="#margarita" x="1495.4" y="719.0" width="11.5" height="11.5"/>
+  <path d="M745.5 729.9 q1.2 8.1 0 15.0" stroke="#6f9a4c" stroke-width="1.3" fill="none" stroke-linecap="round"/><use href="#flor" x="739.7" y="719.5" width="11.6" height="11.6"/>
+  <path d="M1520.1 730.3 q1.2 8.1 0 15.1" stroke="#6f9a4c" stroke-width="1.3" fill="none" stroke-linecap="round"/><use href="#flor" x="1514.3" y="719.8" width="11.6" height="11.6"/>
+  <path d="M1348.3 733.1 q1.2 8.2 0 15.3" stroke="#6f9a4c" stroke-width="1.3" fill="none" stroke-linecap="round"/><use href="#margarita" x="1342.4" y="722.6" width="11.7" height="11.7"/>
+  <path d="M1258.1 728.7 q-1.8 -9.9 -4.7 -16.4 M1258.1 728.7 q0.6 -11.5 1.2 -18.1 M1258.1 728.7 q2.3 -8.2 5.3 -14.0" stroke="#6f9a4c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <path d="M1017.6 738.5 q1.2 8.4 0 15.6" stroke="#6f9a4c" stroke-width="1.3" fill="none" stroke-linecap="round"/><use href="#flor" x="1011.6" y="727.6" width="12.0" height="12.0"/>
+  <path d="M173.2 743.5 q1.2 8.6 0 16.0" stroke="#6f9a4c" stroke-width="1.4" fill="none" stroke-linecap="round"/><use href="#margarita" x="167.1" y="732.4" width="12.3" height="12.3"/>
+  <path d="M924.5 750.0 q1.3 8.9 0 16.5" stroke="#6f9a4c" stroke-width="1.4" fill="none" stroke-linecap="round"/><use href="#margarita" x="918.2" y="738.7" width="12.7" height="12.7"/>
+  <path d="M907.7 759.6 q1.3 9.2 0 17.2" stroke="#6f9a4c" stroke-width="1.5" fill="none" stroke-linecap="round"/><use href="#margarita" x="901.1" y="747.7" width="13.2" height="13.2"/>
+  <path d="M1295.4 764.0 q1.3 9.4 0 17.5" stroke="#6f9a4c" stroke-width="1.5" fill="none" stroke-linecap="round"/><use href="#margarita" x="1288.6" y="751.9" width="13.5" height="13.5"/>
+  <path d="M1067.6 769.0 q1.4 9.6 0 17.9" stroke="#6f9a4c" stroke-width="1.5" fill="none" stroke-linecap="round"/><use href="#margarita" x="1060.7" y="756.6" width="13.7" height="13.7"/>
+  <path d="M1548.7 763.8 q-2.1 -11.6 -5.5 -19.3 M1548.7 763.8 q0.7 -13.5 1.4 -21.2 M1548.7 763.8 q2.8 -9.6 6.2 -16.4" stroke="#6f9a4c" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+  <path d="M1253.9 773.1 q1.4 9.8 0 18.2" stroke="#6f9a4c" stroke-width="1.6" fill="none" stroke-linecap="round"/><use href="#flor" x="1246.9" y="760.6" width="14.0" height="14.0"/>
+  <path d="M216.7 779.8 q1.4 10.1 0 18.7" stroke="#6f9a4c" stroke-width="1.6" fill="none" stroke-linecap="round"/><use href="#margarita" x="209.5" y="766.8" width="14.4" height="14.4"/>
+  <path d="M1417.6 780.8 q1.4 10.1 0 18.8" stroke="#6f9a4c" stroke-width="1.6" fill="none" stroke-linecap="round"/><use href="#flor" x="1410.4" y="767.8" width="14.5" height="14.5"/>
+  <path d="M633.6 782.7 q1.5 10.2 0 18.9" stroke="#6f9a4c" stroke-width="1.6" fill="none" stroke-linecap="round"/><use href="#margarita" x="626.3" y="769.6" width="14.6" height="14.6"/>
+  <path d="M834.6 784.3 q1.5 10.3 0 19.1" stroke="#6f9a4c" stroke-width="1.6" fill="none" stroke-linecap="round"/><use href="#margarita" x="827.2" y="771.1" width="14.7" height="14.7"/>
+  <path d="M1258.0 786.0 q1.5 10.3 0 19.2" stroke="#6f9a4c" stroke-width="1.6" fill="none" stroke-linecap="round"/><use href="#margarita" x="1250.6" y="772.7" width="14.8" height="14.8"/>
+  <path d="M632.8 793.9 q1.5 10.7 0 19.8" stroke="#6f9a4c" stroke-width="1.7" fill="none" stroke-linecap="round"/><use href="#margarita" x="625.2" y="780.2" width="15.3" height="15.3"/>
+  <path d="M269.7 789.4 q-2.3 -12.9 -6.1 -21.5 M269.7 789.4 q0.8 -15.1 1.5 -23.7 M269.7 789.4 q3.1 -10.8 6.9 -18.3" stroke="#6f9a4c" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+  <path d="M827.7 798.4 q1.6 10.9 0 20.2" stroke="#6f9a4c" stroke-width="1.7" fill="none" stroke-linecap="round"/><use href="#flor" x="819.9" y="784.4" width="15.5" height="15.5"/>
+  <path d="M116.4 799.3 q1.6 10.9 0 20.3" stroke="#6f9a4c" stroke-width="1.7" fill="none" stroke-linecap="round"/><use href="#margarita" x="108.6" y="785.3" width="15.6" height="15.6"/>
+  <path d="M196.4 800.5 q1.6 11.0 0 20.4" stroke="#6f9a4c" stroke-width="1.7" fill="none" stroke-linecap="round"/><use href="#margarita" x="188.5" y="786.4" width="15.7" height="15.7"/>
+  <path d="M460.2 803.8 q1.6 11.1 0 20.7" stroke="#6f9a4c" stroke-width="1.8" fill="none" stroke-linecap="round"/><use href="#flor" x="452.2" y="789.5" width="15.9" height="15.9"/>
+  <path d="M480.1 798.8 q-2.4 -13.4 -6.4 -22.4 M480.1 798.8 q0.8 -15.7 1.6 -24.6 M480.1 798.8 q3.2 -11.2 7.2 -19.0" stroke="#6f9a4c" stroke-width="2.0" fill="none" stroke-linecap="round"/>
+  <path d="M407.2 807.0 q1.6 11.3 0 20.9" stroke="#6f9a4c" stroke-width="1.8" fill="none" stroke-linecap="round"/><use href="#margarita" x="399.1" y="792.6" width="16.1" height="16.1"/>
+  <path d="M921.5 808.8 q1.6 11.3 0 21.1" stroke="#6f9a4c" stroke-width="1.8" fill="none" stroke-linecap="round"/><use href="#margarita" x="913.4" y="794.2" width="16.2" height="16.2"/>
+  <path d="M787.3 809.3 q1.6 11.4 0 21.1" stroke="#6f9a4c" stroke-width="1.8" fill="none" stroke-linecap="round"/><use href="#margarita" x="779.2" y="794.7" width="16.2" height="16.2"/>
+  <path d="M825.8 810.6 q1.6 11.4 0 21.2" stroke="#6f9a4c" stroke-width="1.8" fill="none" stroke-linecap="round"/><use href="#margarita" x="817.6" y="795.9" width="16.3" height="16.3"/>
+  <path d="M1111.1 812.8 q1.6 11.5 0 21.4" stroke="#6f9a4c" stroke-width="1.8" fill="none" stroke-linecap="round"/><use href="#flor" x="1102.9" y="798.0" width="16.5" height="16.5"/>
+  <path d="M1303.1 818.2 q1.7 11.8 0 21.9" stroke="#6f9a4c" stroke-width="1.9" fill="none" stroke-linecap="round"/><use href="#margarita" x="1294.6" y="803.1" width="16.8" height="16.8"/>
+  <path d="M1529.2 822.3 q1.7 12.0 0 22.2" stroke="#6f9a4c" stroke-width="1.9" fill="none" stroke-linecap="round"/><use href="#margarita" x="1520.7" y="806.9" width="17.1" height="17.1"/>
+  <path d="M512.1 834.9 q1.8 12.6 0 23.3" stroke="#6f9a4c" stroke-width="2.0" fill="none" stroke-linecap="round"/><use href="#margarita" x="503.1" y="818.7" width="17.9" height="17.9"/>
+  <path d="M1359.4 836.4 q1.8 12.6 0 23.5" stroke="#6f9a4c" stroke-width="2.0" fill="none" stroke-linecap="round"/><use href="#flor" x="1350.3" y="820.2" width="18.1" height="18.1"/>
+  <path d="M1543.7 837.8 q1.8 12.7 0 23.6" stroke="#6f9a4c" stroke-width="2.0" fill="none" stroke-linecap="round"/><use href="#flor" x="1534.6" y="821.5" width="18.1" height="18.1"/>
+  <path d="M627.5 840.1 q1.8 12.8 0 23.8" stroke="#6f9a4c" stroke-width="2.0" fill="none" stroke-linecap="round"/><use href="#flor" x="618.3" y="823.6" width="18.3" height="18.3"/>
+  <path d="M931.2 840.2 q1.8 12.8 0 23.8" stroke="#6f9a4c" stroke-width="2.0" fill="none" stroke-linecap="round"/><use href="#flor" x="922.1" y="823.7" width="18.3" height="18.3"/>
+  <path d="M517.6 842.2 q1.8 12.9 0 24.0" stroke="#6f9a4c" stroke-width="2.1" fill="none" stroke-linecap="round"/><use href="#margarita" x="508.4" y="825.6" width="18.5" height="18.5"/>
+  <path d="M635.3 850.4 q1.9 13.3 0 24.7" stroke="#6f9a4c" stroke-width="2.1" fill="none" stroke-linecap="round"/><use href="#margarita" x="625.8" y="833.3" width="19.0" height="19.0"/>
+  <path d="M207.3 860.6 q2.0 13.8 0 25.7" stroke="#6f9a4c" stroke-width="2.2" fill="none" stroke-linecap="round"/><use href="#margarita" x="197.4" y="842.8" width="19.8" height="19.8"/>
+  <path d="M496.9 861.6 q2.0 13.9 0 25.8" stroke="#6f9a4c" stroke-width="2.2" fill="none" stroke-linecap="round"/><use href="#margarita" x="487.0" y="843.7" width="19.8" height="19.8"/>
+  <path d="M633.6 858.6 q-3.0 -17.0 -8.1 -28.3 M633.6 858.6 q1.0 -19.8 2.0 -31.1 M633.6 858.6 q4.0 -14.1 9.1 -24.0" stroke="#6f9a4c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M568.0 868.3 q2.0 14.2 0 26.4" stroke="#6f9a4c" stroke-width="2.3" fill="none" stroke-linecap="round"/><use href="#flor" x="557.8" y="850.0" width="20.3" height="20.3"/>
+  <path d="M479.6 871.1 q2.1 14.4 0 26.7" stroke="#6f9a4c" stroke-width="2.3" fill="none" stroke-linecap="round"/><use href="#flor" x="469.4" y="852.6" width="20.5" height="20.5"/>
+  <path d="M1430.7 874.5 q2.1 14.5 0 27.0" stroke="#6f9a4c" stroke-width="2.3" fill="none" stroke-linecap="round"/><use href="#margarita" x="1420.3" y="855.8" width="20.8" height="20.8"/>
+  <path d="M932.7 866.7 q-3.1 -17.5 -8.3 -29.1 M932.7 866.7 q1.0 -20.4 2.1 -32.1 M932.7 866.7 q4.2 -14.6 9.4 -24.8" stroke="#6f9a4c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M1484.2 876.7 q2.1 14.7 0 27.2" stroke="#6f9a4c" stroke-width="2.3" fill="none" stroke-linecap="round"/><use href="#margarita" x="1473.7" y="857.9" width="20.9" height="20.9"/>
+  <path d="M862.2 870.8 q-3.2 -17.8 -8.5 -29.6 M862.2 870.8 q1.1 -20.7 2.1 -32.6 M862.2 870.8 q4.2 -14.8 9.5 -25.2" stroke="#6f9a4c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M806.6 882.2 q2.1 15.0 0 27.8" stroke="#6f9a4c" stroke-width="2.4" fill="none" stroke-linecap="round"/><use href="#margarita" x="795.9" y="863.0" width="21.4" height="21.4"/>
+  <path d="M370.0 886.5 q2.2 15.2 0 28.2" stroke="#6f9a4c" stroke-width="2.4" fill="none" stroke-linecap="round"/><use href="#flor" x="359.2" y="867.0" width="21.7" height="21.7"/>
+  <path d="M1460.7 887.2 q-3.4 -18.8 -9.0 -31.4 M1460.7 887.2 q1.1 -22.0 2.2 -34.5 M1460.7 887.2 q4.5 -15.7 10.1 -26.7" stroke="#6f9a4c" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+  <path d="M75.3 898.5 q2.3 15.8 0 29.4" stroke="#6f9a4c" stroke-width="2.5" fill="none" stroke-linecap="round"/><use href="#flor" x="64.0" y="878.1" width="22.6" height="22.6"/>
+  <path d="M677.3 900.5 q2.3 15.9 0 29.6" stroke="#6f9a4c" stroke-width="2.5" fill="none" stroke-linecap="round"/><use href="#flor" x="665.9" y="880.0" width="22.8" height="22.8"/>
+  <path d="M1588.1 900.7 q2.3 15.9 0 29.6" stroke="#6f9a4c" stroke-width="2.5" fill="none" stroke-linecap="round"/><use href="#margarita" x="1576.7" y="880.2" width="22.8" height="22.8"/>
+  <path d="M28.6 912.8 q2.4 16.6 0 30.9" stroke="#6f9a4c" stroke-width="2.6" fill="none" stroke-linecap="round"/><use href="#flor" x="16.8" y="891.4" width="23.7" height="23.7"/>
+  <path d="M688.8 919.2 q2.4 17.0 0 31.5" stroke="#6f9a4c" stroke-width="2.7" fill="none" stroke-linecap="round"/><use href="#margarita" x="676.7" y="897.3" width="24.3" height="24.3"/>
+  <path d="M1544.8 919.6 q2.4 17.0 0 31.6" stroke="#6f9a4c" stroke-width="2.7" fill="none" stroke-linecap="round"/><use href="#margarita" x="1532.7" y="897.8" width="24.3" height="24.3"/>
+  <path d="M513.5 920.8 q2.4 17.1 0 31.7" stroke="#6f9a4c" stroke-width="2.7" fill="none" stroke-linecap="round"/><use href="#margarita" x="501.3" y="898.9" width="24.4" height="24.4"/>
+  <path d="M875.7 928.2 q2.5 17.5 0 32.5" stroke="#6f9a4c" stroke-width="2.8" fill="none" stroke-linecap="round"/><use href="#flor" x="863.2" y="905.7" width="25.0" height="25.0"/>
+  <path d="M235.1 932.3 q2.5 17.7 0 32.9" stroke="#6f9a4c" stroke-width="2.8" fill="none" stroke-linecap="round"/><use href="#flor" x="222.4" y="909.5" width="25.3" height="25.3"/>
+  <path d="M1530.4 925.8 q-3.8 -21.5 -10.3 -35.9 M1530.4 925.8 q1.3 -25.1 2.6 -39.5 M1530.4 925.8 q5.1 -18.0 11.5 -30.5" stroke="#6f9a4c" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+  <path d="M161.0 944.5 q2.6 18.4 0 34.3" stroke="#6f9a4c" stroke-width="2.9" fill="none" stroke-linecap="round"/><use href="#flor" x="147.8" y="920.8" width="26.4" height="26.4"/>
+  <path d="M282.6 936.7 q-4.0 -22.3 -10.6 -37.2 M282.6 936.7 q1.3 -26.1 2.7 -41.0 M282.6 936.7 q5.3 -18.6 12.0 -31.7" stroke="#6f9a4c" stroke-width="3.3" fill="none" stroke-linecap="round"/>
+  <path d="M1544.0 949.6 q2.7 18.8 0 34.8" stroke="#6f9a4c" stroke-width="3.0" fill="none" stroke-linecap="round"/><use href="#flor" x="1530.6" y="925.5" width="26.8" height="26.8"/>
+  <path d="M1210.6 956.0 q2.7 19.1 0 35.5" stroke="#6f9a4c" stroke-width="3.0" fill="none" stroke-linecap="round"/><use href="#margarita" x="1196.9" y="931.4" width="27.3" height="27.3"/>
+  <path d="M1214.8 964.0 q2.8 19.6 0 36.4" stroke="#6f9a4c" stroke-width="3.1" fill="none" stroke-linecap="round"/><use href="#flor" x="1200.8" y="938.8" width="28.0" height="28.0"/>
+  <path d="M1346.2 970.7 q2.9 20.0 0 37.2" stroke="#6f9a4c" stroke-width="3.2" fill="none" stroke-linecap="round"/><use href="#flor" x="1331.8" y="945.0" width="28.6" height="28.6"/>
+  <path d="M794.0 972.5 q2.9 20.2 0 37.4" stroke="#6f9a4c" stroke-width="3.2" fill="none" stroke-linecap="round"/><use href="#margarita" x="779.6" y="946.6" width="28.8" height="28.8"/>
+  <path d="M960.1 973.0 q2.9 20.2 0 37.5" stroke="#6f9a4c" stroke-width="3.2" fill="none" stroke-linecap="round"/><use href="#margarita" x="945.7" y="947.1" width="28.8" height="28.8"/>
+  <path d="M1226.5 976.3 q2.9 20.4 0 37.9" stroke="#6f9a4c" stroke-width="3.2" fill="none" stroke-linecap="round"/><use href="#margarita" x="1211.9" y="950.0" width="29.1" height="29.1"/>
+  <path d="M1462.6 978.2 q2.9 20.5 0 38.1" stroke="#6f9a4c" stroke-width="3.3" fill="none" stroke-linecap="round"/><use href="#margarita" x="1448.0" y="951.8" width="29.3" height="29.3"/>
+  <path d="M1259.0 986.6 q3.0 21.0 0 39.1" stroke="#6f9a4c" stroke-width="3.3" fill="none" stroke-linecap="round"/><use href="#flor" x="1244.0" y="959.6" width="30.1" height="30.1"/>
+  <path d="M1047.3 994.4 q3.1 21.5 0 40.0" stroke="#6f9a4c" stroke-width="3.4" fill="none" stroke-linecap="round"/><use href="#flor" x="1031.9" y="966.7" width="30.8" height="30.8"/>
+  <path d="M744.2 994.5 q3.1 21.5 0 40.0" stroke="#6f9a4c" stroke-width="3.4" fill="none" stroke-linecap="round"/><use href="#flor" x="728.8" y="966.8" width="30.8" height="30.8"/>
+  <path d="M478.5 998.3 q3.1 21.8 0 40.5" stroke="#6f9a4c" stroke-width="3.5" fill="none" stroke-linecap="round"/><use href="#flor" x="463.0" y="970.3" width="31.1" height="31.1"/>
+  <path d="M1286.8 999.0 q3.1 21.8 0 40.5" stroke="#6f9a4c" stroke-width="3.5" fill="none" stroke-linecap="round"/><use href="#flor" x="1271.2" y="970.9" width="31.2" height="31.2"/>
+  <path d="M344.8 1000.4 q3.1 21.9 0 40.7" stroke="#6f9a4c" stroke-width="3.5" fill="none" stroke-linecap="round"/><use href="#margarita" x="329.2" y="972.2" width="31.3" height="31.3"/>
+</svg>

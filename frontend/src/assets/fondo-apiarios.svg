@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 520" preserveAspectRatio="xMidYMax slice">
+  <!-- Fondo de /apiarios: apiarios en el campo y la montaña, con río, sol y nubes.
+       Mismo estilo plano y colores que la portada del login. El cielo es transparente: se ve el crema de la página -->
+  <defs>
+    <symbol id="colmena" viewBox="0 0 40 42">
+      <rect x="0" y="0" width="40" height="7" rx="2" fill="#4a5555"/>
+      <rect x="3" y="7" width="34" height="27" rx="1.5" fill="#f4b733"/>
+      <rect x="3" y="19" width="34" height="2.5" fill="#e09a1f"/>
+      <rect x="14" y="29" width="12" height="3" rx="1" fill="#4a5555"/>
+      <rect x="6" y="34" width="4" height="8" fill="#7a6648"/>
+      <rect x="30" y="34" width="4" height="8" fill="#7a6648"/>
+    </symbol>
+    <symbol id="arbol" viewBox="0 0 40 60">
+      <rect x="17" y="34" width="6" height="26" rx="2" fill="#7a6648"/>
+      <circle cx="20" cy="22" r="18" fill="#6f9a52"/>
+      <circle cx="13" cy="28" r="10" fill="#5f8a46"/>
+    </symbol>
+    <symbol id="pino" viewBox="0 0 30 60">
+      <rect x="13" y="46" width="4" height="14" fill="#7a6648"/>
+      <path d="M15 0 L30 48 H0 Z" fill="#4f7d43"/>
+    </symbol>
+    <symbol id="margarita" viewBox="0 0 20 20">
+      <g fill="#ffffff">
+        <circle cx="10" cy="4" r="4"/><circle cx="16" cy="10" r="4"/>
+        <circle cx="10" cy="16" r="4"/><circle cx="4" cy="10" r="4"/>
+      </g>
+      <circle cx="10" cy="10" r="3.2" fill="#f4b733"/>
+    </symbol>
+    <symbol id="flor" viewBox="0 0 20 20">
+      <g fill="#f4c43a">
+        <circle cx="10" cy="4" r="4"/><circle cx="16" cy="10" r="4"/>
+        <circle cx="10" cy="16" r="4"/><circle cx="4" cy="10" r="4"/>
+      </g>
+      <circle cx="10" cy="10" r="3" fill="#e09a1f"/>
+    </symbol>
+  </defs>
+
+  <!-- Sol con halo -->
+  <circle cx="1290" cy="120" r="88" fill="#fde9a8" opacity="0.55"/>
+  <circle cx="1290" cy="120" r="52" fill="#fdd36a"/>
+
+  <!-- Nubes -->
+  <g fill="#f2e2c4">
+    <ellipse cx="250" cy="128" rx="130" ry="28"/>
+    <circle cx="195" cy="110" r="38"/><circle cx="262" cy="92" r="52"/><circle cx="330" cy="114" r="34"/>
+    <ellipse cx="860" cy="84" rx="90" ry="20"/>
+    <circle cx="830" cy="72" r="28"/><circle cx="880" cy="62" r="36"/>
+    <ellipse cx="1490" cy="200" rx="80" ry="18"/>
+    <circle cx="1470" cy="190" r="24"/><circle cx="1512" cy="182" r="30"/>
+  </g>
+
+  <!-- Montañas lejanas con nieve en las cumbres -->
+  <path d="M0 330 L120 252 L210 290 L330 196 L450 280 L560 232 L700 300 L820 206 L960 290 L1080 222 L1210 282 L1340 200 L1460 270 L1600 232 V520 H0 Z" fill="#c9d4d6"/>
+  <g fill="#eef2f2">
+    <path d="M330 196 L305 216 L318 212 L330 224 L343 211 L357 218 Z"/>
+    <path d="M820 206 L796 225 L809 221 L820 232 L832 220 L846 226 Z"/>
+    <path d="M1340 200 L1316 219 L1329 215 L1340 226 L1352 214 L1366 220 Z"/>
+  </g>
+  <path d="M0 362 Q150 296 300 330 T600 318 T900 338 T1200 308 T1600 328 V520 H0 Z" fill="#aebfc2"/>
+
+  <!-- Colinas del fondo -->
+  <path d="M0 392 Q210 330 430 372 T870 362 T1260 372 T1600 350 V520 H0 Z" fill="#b8d196"/>
+
+  <!-- Pinos en la ladera -->
+  <use href="#pino" x="140" y="340" width="16" height="32"/>
+  <use href="#pino" x="160" y="346" width="14" height="28"/>
+  <use href="#pino" x="1380" y="330" width="16" height="32"/>
+  <use href="#pino" x="1400" y="336" width="14" height="28"/>
+  <use href="#pino" x="1420" y="332" width="15" height="30"/>
+
+  <!-- Apiario lejano en la colina -->
+  <use href="#colmena" x="470" y="358" width="16" height="17"/>
+  <use href="#colmena" x="490" y="360" width="16" height="17"/>
+  <use href="#colmena" x="510" y="358" width="16" height="17"/>
+
+  <!-- Campos del medio -->
+  <path d="M0 424 Q260 372 530 406 T1010 400 T1600 388 V520 H0 Z" fill="#9fc27a"/>
+  <!-- Campo de colza a la derecha -->
+  <path d="M1040 432 Q1250 396 1510 418 L1600 430 V470 Q1300 446 1070 468 Z" fill="#efd57c"/>
+  <g stroke="#e2c25c" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M1090 455 Q1280 428 1580 444"/>
+    <path d="M1120 444 Q1290 418 1560 432"/>
+  </g>
+  <!-- Huerta a la izquierda -->
+  <path d="M60 440 Q220 410 420 428 L400 452 Q230 440 80 462 Z" fill="#bcd78f"/>
+  <g stroke="#a9c87c" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M90 452 Q230 430 405 440"/>
+    <path d="M110 444 Q240 424 410 432"/>
+  </g>
+
+  <!-- Río que baja de las montañas -->
+  <path d="M786 366 C800 382 770 398 712 418 C630 446 566 474 606 520 H790 C746 478 796 448 856 426 C910 406 818 386 793 366 Z" fill="#bddbe5"/>
+  <g stroke="#e6f3f7" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M760 412 Q730 424 700 432"/>
+    <path d="M690 470 Q672 480 664 494"/>
+    <path d="M780 446 Q760 458 750 470"/>
+  </g>
+
+  <!-- Árboles junto al río -->
+  <use href="#arbol" x="640" y="384" width="30" height="45"/>
+  <use href="#arbol" x="868" y="392" width="34" height="51"/>
+  <use href="#arbol" x="1000" y="380" width="28" height="42"/>
+
+  <!-- Apiario junto al río -->
+  <use href="#colmena" x="920" y="420" width="28" height="29"/>
+  <use href="#colmena" x="954" y="424" width="28" height="29"/>
+
+  <!-- Apiario junto al campo de colza -->
+  <use href="#colmena" x="1160" y="404" width="24" height="25"/>
+  <use href="#colmena" x="1190" y="402" width="24" height="25"/>
+  <use href="#colmena" x="1220" y="404" width="24" height="25"/>
+
+  <!-- Apiario en la huerta -->
+  <use href="#colmena" x="250" y="398" width="24" height="25"/>
+  <use href="#colmena" x="280" y="400" width="24" height="25"/>
+
+  <!-- Primer plano -->
+  <path d="M0 476 Q300 446 610 470 Q640 480 650 520 H0 Z" fill="#89b062"/>
+  <path d="M770 520 Q800 476 1100 470 T1600 458 V520 Z" fill="#89b062"/>
+  <g stroke="#6f9a4c" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M40 520 Q46 500 40 486"/><path d="M52 520 Q56 498 64 488"/>
+    <path d="M520 520 Q526 498 520 486"/><path d="M1540 520 Q1546 500 1538 486"/>
+    <path d="M1552 520 Q1558 502 1566 492"/><path d="M880 520 Q886 500 880 488"/>
+  </g>
+  <use href="#margarita" x="70" y="482" width="16" height="16"/>
+  <use href="#margarita" x="150" y="492" width="13" height="13"/>
+  <use href="#flor" x="110" y="476" width="14" height="14"/>
+  <use href="#margarita" x="470" y="488" width="14" height="14"/>
+  <use href="#flor" x="540" y="480" width="12" height="12"/>
+  <use href="#margarita" x="1380" y="476" width="16" height="16"/>
+  <use href="#flor" x="1440" y="486" width="14" height="14"/>
+  <use href="#margarita" x="1500" y="470" width="13" height="13"/>
+  <use href="#flor" x="930" y="486" width="12" height="12"/>
+
+  <!-- Abeja con su vuelo -->
+  <path d="M1060 250 C1110 230 1130 290 1180 270 S1240 220 1270 236" stroke="#f4b733" stroke-width="2.5" stroke-dasharray="7 7" fill="none" stroke-linecap="round"/>
+  <g transform="translate(1040 252) rotate(-15)">
+    <ellipse cx="0" cy="-9" rx="8" ry="6" fill="#ffffff" opacity="0.85"/>
+    <ellipse cx="0" cy="0" rx="13" ry="8" fill="#f4b733"/>
+    <rect x="-4" y="-8" width="3" height="16" fill="#2a3737"/>
+    <rect x="3" y="-7" width="3" height="14" fill="#2a3737"/>
+    <circle cx="-13" cy="0" r="5" fill="#2a3737"/>
+  </g>
+</svg>

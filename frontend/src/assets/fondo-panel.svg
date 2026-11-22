@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 380" preserveAspectRatio="xMidYMax slice">
+  <!-- Fondo del panel: un horizonte tranquilo con un "gráfico" de celdas de panal y la abeja trazando la tendencia.
+       Mismo estilo plano que la portada del login y que el fondo de /apiarios. El cielo es transparente -->
+  <defs>
+    <symbol id="colmena" viewBox="0 0 40 42">
+      <rect x="0" y="0" width="40" height="7" rx="2" fill="#4a5555"/>
+      <rect x="3" y="7" width="34" height="27" rx="1.5" fill="#f4b733"/>
+      <rect x="3" y="19" width="34" height="2.5" fill="#e09a1f"/>
+      <rect x="14" y="29" width="12" height="3" rx="1" fill="#4a5555"/>
+      <rect x="6" y="34" width="4" height="8" fill="#7a6648"/>
+      <rect x="30" y="34" width="4" height="8" fill="#7a6648"/>
+    </symbol>
+    <!-- Celda de panal (hexágono con un vértice arriba) -->
+    <symbol id="celda" viewBox="-15 -16 30 32">
+      <path d="M0 -15 L13 -7.5 V7.5 L0 15 L-13 7.5 V-7.5 Z" fill="#f4b733" stroke="#e09a1f" stroke-width="2"/>
+    </symbol>
+    <symbol id="celda-clara" viewBox="-15 -16 30 32">
+      <path d="M0 -15 L13 -7.5 V7.5 L0 15 L-13 7.5 V-7.5 Z" fill="#f9d77e" stroke="#e8b23a" stroke-width="2"/>
+    </symbol>
+    <symbol id="margarita" viewBox="0 0 20 20">
+      <g fill="#ffffff">
+        <circle cx="10" cy="4" r="4"/><circle cx="16" cy="10" r="4"/>
+        <circle cx="10" cy="16" r="4"/><circle cx="4" cy="10" r="4"/>
+      </g>
+      <circle cx="10" cy="10" r="3.2" fill="#f4b733"/>
+    </symbol>
+  </defs>
+
+  <!-- Sin sol ni nubes: las tarjetas del panel los cortarían a media altura -->
+  <!-- Horizonte suave, sin picos: es una página de datos y no debe distraer -->
+  <path d="M0 292 Q300 232 620 270 T1200 248 T1600 262 V380 H0 Z" fill="#d3dcdd"/>
+  <path d="M0 322 Q400 272 800 302 T1600 288 V380 H0 Z" fill="#b8d196"/>
+
+  <!-- Gráfico y abeja al 80 %, anclados en la colina (1250, 300): así quedan por debajo de las tarjetas -->
+  <g transform="translate(250 60) scale(0.8)">
+  <!-- Gráfico de barras hecho de celdas de panal, de menos a más -->
+  <g>
+    <!-- columna 1: 2 celdas -->
+    <use href="#celda" x="1130" y="280" width="30" height="32"/>
+    <use href="#celda-clara" x="1130" y="254" width="30" height="32"/>
+    <!-- columna 2: 3 celdas -->
+    <use href="#celda" x="1170" y="278" width="30" height="32"/>
+    <use href="#celda" x="1170" y="252" width="30" height="32"/>
+    <use href="#celda-clara" x="1170" y="226" width="30" height="32"/>
+    <!-- columna 3: 3 celdas -->
+    <use href="#celda" x="1210" y="276" width="30" height="32"/>
+    <use href="#celda" x="1210" y="250" width="30" height="32"/>
+    <use href="#celda-clara" x="1210" y="224" width="30" height="32"/>
+    <!-- columna 4: 5 celdas -->
+    <use href="#celda" x="1250" y="275" width="30" height="32"/>
+    <use href="#celda" x="1250" y="249" width="30" height="32"/>
+    <use href="#celda" x="1250" y="223" width="30" height="32"/>
+    <use href="#celda" x="1250" y="197" width="30" height="32"/>
+    <use href="#celda-clara" x="1250" y="171" width="30" height="32"/>
+    <!-- columna 5: 4 celdas -->
+    <use href="#celda" x="1290" y="275" width="30" height="32"/>
+    <use href="#celda" x="1290" y="249" width="30" height="32"/>
+    <use href="#celda" x="1290" y="223" width="30" height="32"/>
+    <use href="#celda-clara" x="1290" y="197" width="30" height="32"/>
+    <!-- columna 6: 6 celdas -->
+    <use href="#celda" x="1330" y="276" width="30" height="32"/>
+    <use href="#celda" x="1330" y="250" width="30" height="32"/>
+    <use href="#celda" x="1330" y="224" width="30" height="32"/>
+    <use href="#celda" x="1330" y="198" width="30" height="32"/>
+    <use href="#celda" x="1330" y="172" width="30" height="32"/>
+    <use href="#celda-clara" x="1330" y="146" width="30" height="32"/>
+  </g>
+
+  <!-- La abeja traza la tendencia por encima de las barras -->
+  <!-- Un punto 12 px por encima de cada columna, y la línea pasa por todos ellos -->
+  <path d="M1100 262 L1145 243 L1185 215 L1225 213 L1265 160 L1305 186 L1345 135 L1394 120" stroke="#f4b733" stroke-width="2.5" stroke-dasharray="7 7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#4a5555">
+    <circle cx="1145" cy="243" r="4"/><circle cx="1185" cy="215" r="4"/><circle cx="1225" cy="213" r="4"/>
+    <circle cx="1265" cy="160" r="4"/><circle cx="1305" cy="186" r="4"/><circle cx="1345" cy="135" r="4"/>
+  </g>
+  <g transform="translate(1410 116) rotate(-15)">
+    <ellipse cx="0" cy="-9" rx="8" ry="6" fill="#ffffff" opacity="0.85"/>
+    <ellipse cx="0" cy="0" rx="13" ry="8" fill="#f4b733"/>
+    <rect x="-4" y="-8" width="3" height="16" fill="#2a3737"/>
+    <rect x="3" y="-7" width="3" height="14" fill="#2a3737"/>
+    <circle cx="13" cy="0" r="5" fill="#2a3737"/>
+  </g>
+
+  </g>
+
+  <!-- Dos colmenas con el cuaderno de campo apoyado -->
+  <use href="#colmena" x="210" y="270" width="32" height="34"/>
+  <use href="#colmena" x="250" y="268" width="32" height="34"/>
+  <g transform="translate(292 282) rotate(8)">
+    <rect x="0" y="0" width="20" height="26" rx="2" fill="#fffaf0" stroke="#7a6648" stroke-width="1.5"/>
+    <rect x="6" y="-3" width="8" height="5" rx="1.5" fill="#7a6648"/>
+    <g stroke="#aebfc2" stroke-width="1.5" stroke-linecap="round">
+      <path d="M4 9 H16"/><path d="M4 14 H16"/><path d="M4 19 H12"/>
+    </g>
+  </g>
+
+  <!-- Primer plano -->
+  <path d="M0 352 Q500 322 1000 342 T1600 332 V380 H0 Z" fill="#9fc27a"/>
+  <use href="#margarita" x="120" y="346" width="14" height="14"/>
+  <use href="#margarita" x="610" y="342" width="12" height="12"/>
+  <use href="#margarita" x="1480" y="338" width="14" height="14"/>
+</svg>

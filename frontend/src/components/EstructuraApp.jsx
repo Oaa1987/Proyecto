@@ -1,7 +1,13 @@
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { CircleUser, Hexagon, House, LogOut, Sparkles } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
 import icono from '../assets/nectara-icono.webp'
+import fondoApiarios from '../assets/fondo-apiarios.svg'
+import fondoPanel from '../assets/fondo-panel.svg'
+import fondoAsistente from '../assets/fondo-asistente.svg'
+import fondoPerfil from '../assets/fondo-perfil.svg'
+import fondoFichaApiario from '../assets/fondo-ficha-apiario.svg'
+import fondoFichaColmena from '../assets/fondo-ficha-colmena.svg'
 import PieLegal from './PieLegal'
 // La versión sale de package.json: al subirla allí, el pie se actualiza solo
 import { version } from '../../package.json'
@@ -14,10 +20,32 @@ const secciones = [
   { ruta: '/perfil', texto: 'Perfil', Icono: CircleUser },
 ]
 
+// Paisaje de fondo de cada página, al pie del contenido. Para otra página, otra línea
+const fondos = {
+  '/': fondoPanel,
+  '/apiarios': fondoApiarios,
+  '/asistente-ia': fondoAsistente,
+  '/perfil': fondoPerfil,
+}
+// Páginas cuyo fondo no se pone en el móvil: el dibujo caería encima del texto
+const sinFondoEnMovil = ['/asistente-ia']
+
 // Estructura de las páginas con sesión iniciada: cabecera, menú y, en <Outlet />, la página
 // de la ruta actual. En móvil el menú va abajo, al alcance del pulgar; desde 768 px, a la izquierda
 export default function EstructuraApp() {
   const { user, logout } = useAuth()
+  const { pathname } = useLocation()
+  // La ficha de un apiario (/apiarios/3) lleva un prado que ocupa toda la zona: sus colmenas se posan en él.
+  // La de una colmena (/colmenas/5), el mismo cielo sin el campo: abajo va el cuadro de panal
+  const esFichaApiario = /^\/apiarios\/\d+$/.test(pathname)
+  const esFichaColmena = /^\/colmenas\/\d+$/.test(pathname)
+  const fondo = esFichaApiario ? fondoFichaApiario : esFichaColmena ? fondoFichaColmena : fondos[pathname]
+  const fondoEnMovil = fondo && !sinFondoEnMovil.includes(pathname)
+  // Las fichas cubren todo, recortando lo que sobre: en pantallas grandes se anclan arriba para que el recorte
+  // caiga abajo y no en el sol. Los paisajes de las demás páginas van al pie, a todo lo ancho
+  const tamanoFondo = esFichaApiario || esFichaColmena
+    ? 'bg-cover bg-bottom lg:bg-top'
+    : 'bg-[length:max(100%,1100px)_auto] bg-right-bottom md:bg-[length:max(100%,900px)_auto]'
 
   return (
     // Alto fijo de pantalla: la cabecera y el menú no se mueven y solo hace scroll el <main>,
@@ -119,7 +147,12 @@ export default function EstructuraApp() {
           <main
             id="contenido"
             tabIndex={-1}
-            className="min-h-0 flex-1 overflow-y-auto px-4 py-6 outline-none [scrollbar-gutter:stable] md:p-8 print:overflow-visible print:p-0"
+            className={`min-h-0 flex-1 overflow-y-auto ${tamanoFondo} bg-no-repeat px-4 py-6 outline-none [scrollbar-gutter:stable] md:bg-(image:--fondo) md:p-8 print:overflow-visible print:bg-none print:p-0 ${fondoEnMovil ? 'bg-(image:--fondo)' : ''}`}
+            // El fondo de un elemento con scroll no se mueve con el contenido: el paisaje queda siempre al pie.
+            // En pantallas estrechas el dibujo no cabe y se recorta: se ve su parte derecha, donde están
+            // MaIA, el gráfico del panel y el sol. En el móvil, más grande para que no quede diminuto
+            // La imagen va en una variable CSS: así cada tamaño de pantalla decide si la usa
+            style={fondo ? { '--fondo': `url("${fondo}")` } : undefined}
           >
             {/* min-h-full + flex-1: el pie móvil queda al fondo y no salta cuando llegan los datos */}
             <div className="flex min-h-full flex-col">
@@ -127,10 +160,13 @@ export default function EstructuraApp() {
                 <Outlet />
               </div>
               {/* En móvil no hay barra lateral: enlaces legales y versión van al final de la página */}
-              <footer className="mt-10 flex flex-col gap-4 md:hidden">
+              {/* Con paisaje de fondo, el pie cae encima del dibujo: una tarjeta crema translúcida lo hace legible */}
+              <footer
+                className={`mt-10 flex flex-col gap-4 md:hidden ${fondoEnMovil ? 'rounded-xl bg-crema/85 p-3 backdrop-blur-sm' : ''}`}
+              >
                 <PieLegal />
                 <hr className="border-borde" />
-                <p className="text-center text-[13px] text-black">Nectara · v{version}</p>
+                <p className="text-center text-[13px] text-black">© 2026 Nectara · v{version}</p>
               </footer>
             </div>
           </main>
@@ -139,7 +175,7 @@ export default function EstructuraApp() {
               así la línea termina justo donde termina el contenido */}
           <footer className="hidden shrink-0 overflow-hidden px-8 [scrollbar-gutter:stable] md:block print:hidden">
             <hr className="border-borde" />
-            <p className="py-3 text-right text-[13px] text-black">Nectara · v{version}</p>
+            <p className="py-3 text-right text-[13px] text-black">© 2026 Nectara · v{version}</p>
           </footer>
         </div>
       </div>

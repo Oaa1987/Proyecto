@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+  <!-- Fondo de la ficha de la colmena: el mismo cielo que el prado de la ficha del apiario, sin el campo.
+       Las dos fichas tienen la misma cabecera, así que el sol cae en el mismo hueco libre -->
+  <!-- En pantallas estrechas solo se ve la franja central (x 470-1130 en tablet, 550-1050 en móvil), con el título
+       y la descripción a la izquierda: el sol va arriba, entre el título y los botones, y las nubes a la derecha -->
+  <!-- Sol con halo -->
+  <circle cx="850" cy="82" r="64" fill="#fde9a8" opacity="0.55"/>
+  <circle cx="850" cy="82" r="38" fill="#fdd36a"/>
+
+  <!-- Nubes: más pequeñas y más bajas cuanto más lejos, hacia el horizonte -->
+  <g fill="#f2e2c4">
+    <ellipse cx="1070" cy="228" rx="60" ry="13"/>
+    <circle cx="1050" cy="219" r="18"/><circle cx="1084" cy="211" r="24"/>
+    <ellipse cx="930" cy="316" rx="34" ry="7"/>
+    <circle cx="922" cy="311" r="10"/><circle cx="940" cy="307" r="12"/>
+  </g>
+
+</svg>

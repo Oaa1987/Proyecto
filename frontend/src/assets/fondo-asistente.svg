@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 380" preserveAspectRatio="xMidYMax slice">
+  <!-- Fondo del asistente: MaIA, la abeja de Nectara, conversando. Basada en la abeja del logo,
+       con el mismo estilo plano que los demás fondos. Todo queda en la mitad baja para que no lo corten las tarjetas -->
+  <defs>
+    <symbol id="colmena" viewBox="0 0 40 42">
+      <rect x="0" y="0" width="40" height="7" rx="2" fill="#4a5555"/>
+      <rect x="3" y="7" width="34" height="27" rx="1.5" fill="#f4b733"/>
+      <rect x="3" y="19" width="34" height="2.5" fill="#e09a1f"/>
+      <rect x="14" y="29" width="12" height="3" rx="1" fill="#4a5555"/>
+      <rect x="6" y="34" width="4" height="8" fill="#7a6648"/>
+      <rect x="30" y="34" width="4" height="8" fill="#7a6648"/>
+    </symbol>
+    <!-- Destello de cuatro puntas, como el icono del asistente -->
+    <symbol id="destello" viewBox="-10 -10 20 20">
+      <path d="M0 -10 Q1.5 -1.5 10 0 Q1.5 1.5 0 10 Q-1.5 1.5 -10 0 Q-1.5 -1.5 0 -10 Z" fill="#f4b733"/>
+    </symbol>
+    <symbol id="margarita" viewBox="0 0 20 20">
+      <g fill="#ffffff">
+        <circle cx="10" cy="4" r="4"/><circle cx="16" cy="10" r="4"/>
+        <circle cx="10" cy="16" r="4"/><circle cx="4" cy="10" r="4"/>
+      </g>
+      <circle cx="10" cy="10" r="3.2" fill="#f4b733"/>
+    </symbol>
+    <symbol id="flor" viewBox="0 0 20 20">
+      <g fill="#f4c43a">
+        <circle cx="10" cy="4" r="4"/><circle cx="16" cy="10" r="4"/>
+        <circle cx="10" cy="16" r="4"/><circle cx="4" cy="10" r="4"/>
+      </g>
+      <circle cx="10" cy="10" r="3" fill="#e09a1f"/>
+    </symbol>
+  </defs>
+
+  <!-- Horizonte suave, igual que en el panel -->
+  <path d="M0 292 Q300 232 620 270 T1200 248 T1600 262 V380 H0 Z" fill="#d3dcdd"/>
+  <path d="M0 322 Q400 272 800 302 T1600 288 V380 H0 Z" fill="#b8d196"/>
+
+  <!-- La colmena de la que sale MaIA -->
+  <use href="#colmena" x="300" y="266" width="34" height="36"/>
+  <use href="#flor" x="350" y="290" width="14" height="14"/>
+  <use href="#margarita" x="280" y="296" width="12" height="12"/>
+
+  <!-- Su vuelo desde la colmena, con un rizo -->
+  <path d="M340 262 C460 200 560 250 660 230 C760 210 800 160 860 190 C910 216 870 260 830 236 C800 218 880 180 960 200 C1040 220 1080 214 1140 214" stroke="#f4b733" stroke-width="2.5" stroke-dasharray="7 7" fill="none" stroke-linecap="round"/>
+
+  <!-- MaIA -->
+  <g transform="translate(1210 222)">
+    <!-- Alas -->
+    <ellipse cx="-10" cy="-42" rx="26" ry="17" transform="rotate(-25 -10 -42)" fill="#ffffff" opacity="0.9" stroke="#d3dcdd" stroke-width="2"/>
+    <ellipse cx="18" cy="-44" rx="24" ry="15" transform="rotate(20 18 -44)" fill="#ffffff" opacity="0.9" stroke="#d3dcdd" stroke-width="2"/>
+    <!-- Cuerpo con rayas y aguijón -->
+    <path d="M-70 0 L-84 6 L-70 10 Z" fill="#2a3737"/>
+    <ellipse cx="-18" cy="4" rx="54" ry="34" fill="#f4b733"/>
+    <path d="M-40 -27 Q-48 4 -40 35 L-28 37 Q-36 4 -28 -31 Z" fill="#2a3737"/>
+    <path d="M-12 -33 Q-20 4 -12 38 L0 37 Q-8 4 0 -33 Z" fill="#2a3737"/>
+    <path d="M-62 -14 Q-68 4 -62 22 L-56 26 Q-62 4 -56 -19 Z" fill="#2a3737"/>
+    <!-- Cabeza -->
+    <circle cx="40" cy="-2" r="30" fill="#2a3737"/>
+    <!-- Antenas -->
+    <path d="M30 -30 Q24 -58 8 -62" stroke="#2a3737" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M50 -30 Q60 -58 76 -60" stroke="#2a3737" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="8" cy="-62" r="5" fill="#2a3737"/>
+    <circle cx="76" cy="-60" r="5" fill="#2a3737"/>
+    <!-- Cara amable -->
+    <circle cx="33" cy="-8" r="6" fill="#ffffff"/>
+    <circle cx="53" cy="-8" r="6" fill="#ffffff"/>
+    <circle cx="34.5" cy="-7" r="3" fill="#2a3737"/>
+    <circle cx="54.5" cy="-7" r="3" fill="#2a3737"/>
+    <path d="M32 8 Q43 18 54 8" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="24" cy="6" r="4" fill="#f4b733" opacity="0.6"/>
+    <circle cx="62" cy="6" r="4" fill="#f4b733" opacity="0.6"/>
+  </g>
+
+  <!-- Bocadillo: MaIA está pensando la respuesta -->
+  <g transform="translate(1300 128)">
+    <path d="M0 0 H120 Q136 0 136 16 V44 Q136 60 120 60 H40 L18 78 L24 60 H16 Q0 60 0 44 V16 Q0 0 16 0 Z" fill="#ffffff" stroke="#d3dcdd" stroke-width="2"/>
+    <circle cx="44" cy="30" r="7" fill="#f4b733"/>
+    <circle cx="68" cy="30" r="7" fill="#f4b733"/>
+    <circle cx="92" cy="30" r="7" fill="#f4b733"/>
+  </g>
+
+  <!-- Ondas de voz: también se le habla -->
+  <g stroke="#e8b23a" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M1460 196 Q1472 214 1460 232"/>
+    <path d="M1476 188 Q1494 214 1476 240"/>
+  </g>
+
+  <!-- Destellos -->
+  <use href="#destello" x="1130" y="150" width="22" height="22"/>
+  <use href="#destello" x="1158" y="132" width="12" height="12"/>
+  <use href="#destello" x="1470" y="124" width="16" height="16"/>
+
+  <!-- Primer plano -->
+  <path d="M0 352 Q500 322 1000 342 T1600 332 V380 H0 Z" fill="#9fc27a"/>
+  <use href="#margarita" x="120" y="346" width="14" height="14"/>
+  <use href="#flor" x="700" y="344" width="12" height="12"/>
+  <use href="#margarita" x="1480" y="338" width="14" height="14"/>
+</svg>

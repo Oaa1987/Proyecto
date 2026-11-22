@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 380" preserveAspectRatio="xMidYMax slice">
+  <!-- Fondo del perfil: el apicultor, con su traje, sombrero con velo, un cuadro de panal y el ahumador.
+       Mismo estilo plano y horizonte que los demás fondos. Va a la derecha: en el móvil se ve esa parte -->
+  <defs>
+    <symbol id="colmena" viewBox="0 0 40 42">
+      <rect x="0" y="0" width="40" height="7" rx="2" fill="#4a5555"/>
+      <rect x="3" y="7" width="34" height="27" rx="1.5" fill="#f4b733"/>
+      <rect x="3" y="19" width="34" height="2.5" fill="#e09a1f"/>
+      <rect x="14" y="29" width="12" height="3" rx="1" fill="#4a5555"/>
+      <rect x="6" y="34" width="4" height="8" fill="#7a6648"/>
+      <rect x="30" y="34" width="4" height="8" fill="#7a6648"/>
+    </symbol>
+    <symbol id="margarita" viewBox="0 0 20 20">
+      <g fill="#ffffff">
+        <circle cx="10" cy="4" r="4"/><circle cx="16" cy="10" r="4"/>
+        <circle cx="10" cy="16" r="4"/><circle cx="4" cy="10" r="4"/>
+      </g>
+      <circle cx="10" cy="10" r="3.2" fill="#f4b733"/>
+    </symbol>
+    <symbol id="flor" viewBox="0 0 20 20">
+      <g fill="#f4c43a">
+        <circle cx="10" cy="4" r="4"/><circle cx="16" cy="10" r="4"/>
+        <circle cx="10" cy="16" r="4"/><circle cx="4" cy="10" r="4"/>
+      </g>
+      <circle cx="10" cy="10" r="3" fill="#e09a1f"/>
+    </symbol>
+    <!-- Celdillas del cuadro -->
+    <pattern id="panal" width="10" height="17.32" patternUnits="userSpaceOnUse">
+      <rect width="10" height="17.32" fill="#f4b733"/>
+      <path d="M0 0 L5 2.9 L5 8.66 L0 11.55 M10 0 L5 2.9 M5 8.66 L10 11.55 M0 11.55 V17.32 M10 11.55 V17.32" stroke="#e09a1f" stroke-width="1.2" fill="none"/>
+    </pattern>
+  </defs>
+
+  <!-- Horizonte suave, igual que en el panel y el asistente -->
+  <path d="M0 292 Q300 232 620 270 T1200 248 T1600 262 V380 H0 Z" fill="#d3dcdd"/>
+  <path d="M0 322 Q400 272 800 302 T1600 288 V380 H0 Z" fill="#b8d196"/>
+
+  <!-- Sus colmenas, detrás -->
+  <use href="#colmena" x="1080" y="262" width="34" height="36"/>
+  <use href="#colmena" x="1122" y="260" width="34" height="36"/>
+  <use href="#colmena" x="1380" y="256" width="34" height="36"/>
+
+  <!-- Ahumador, con su humo -->
+  <g fill="#ece6da">
+    <circle cx="1190" cy="232" r="8"/><circle cx="1200" cy="220" r="10"/><circle cx="1194" cy="204" r="12"/>
+  </g>
+  <g>
+    <path d="M1180 248 L1196 248 L1192 238 L1184 238 Z" fill="#8b9a9d"/>
+    <rect x="1178" y="248" width="20" height="42" rx="3" fill="#aebfc2"/>
+    <rect x="1178" y="262" width="20" height="3" fill="#8b9a9d"/>
+    <path d="M1164 260 L1178 256 L1178 284 L1164 280 Z" fill="#9b7a52"/>
+  </g>
+
+  <!-- El apicultor, al 125 % y anclado por los pies (1265, 304) -->
+  <g transform="translate(-316.25 -76) scale(1.25)">
+    <!-- Piernas y botas -->
+    <rect x="1246" y="252" width="16" height="46" rx="6" fill="#fffaf0" stroke="#d3dcdd" stroke-width="2"/>
+    <rect x="1268" y="252" width="16" height="46" rx="6" fill="#fffaf0" stroke="#d3dcdd" stroke-width="2"/>
+    <rect x="1242" y="292" width="22" height="12" rx="4" fill="#4a5555"/>
+    <rect x="1266" y="292" width="22" height="12" rx="4" fill="#4a5555"/>
+    <!-- Brazo izquierdo, colgando -->
+    <path d="M1242 204 Q1228 230 1232 256" stroke="#d3dcdd" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <path d="M1242 204 Q1228 230 1232 256" stroke="#fffaf0" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <circle cx="1232" cy="260" r="8" fill="#f2d58a"/>
+    <!-- Cuerpo del traje -->
+    <path d="M1240 196 Q1265 186 1290 196 L1292 258 Q1265 266 1238 258 Z" fill="#fffaf0" stroke="#d3dcdd" stroke-width="2"/>
+    <path d="M1265 198 V258" stroke="#d3dcdd" stroke-width="2"/>
+    <rect x="1240" y="246" width="52" height="6" fill="#efe7d6"/>
+    <!-- Brazo derecho, sujetando el cuadro -->
+    <path d="M1288 206 Q1306 216 1316 228" stroke="#d3dcdd" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <path d="M1288 206 Q1306 216 1316 228" stroke="#fffaf0" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <!-- Cuadro con panal -->
+    <rect x="1308" y="196" width="62" height="44" rx="2" fill="#c99a5b"/>
+    <rect x="1314" y="202" width="50" height="32" fill="url(#panal)"/>
+    <rect x="1302" y="194" width="74" height="5" rx="2" fill="#a8783f"/>
+    <circle cx="1318" cy="230" r="8" fill="#f2d58a"/>
+    <!-- Velo -->
+    <rect x="1244" y="150" width="42" height="44" rx="14" fill="#4a5555" opacity="0.88"/>
+    <g stroke="#6b7777" stroke-width="1">
+      <path d="M1248 162 H1282"/><path d="M1248 172 H1282"/><path d="M1248 182 H1282"/>
+    </g>
+    <!-- Sombrero -->
+    <ellipse cx="1265" cy="152" rx="42" ry="8" fill="#e8d9b5"/>
+    <path d="M1247 152 Q1247 124 1265 124 Q1283 124 1283 152 Z" fill="#f2e7c9"/>
+    <rect x="1247" y="144" width="36" height="5" fill="#d9c79c"/>
+  </g>
+
+  <!-- Dos abejas curiosas -->
+  <g transform="translate(1372 118) rotate(-12)">
+    <ellipse cx="0" cy="-7" rx="6" ry="4.5" fill="#ffffff" opacity="0.9"/>
+    <ellipse cx="0" cy="0" rx="10" ry="6" fill="#f4b733"/>
+    <rect x="-3" y="-6" width="2.5" height="12" fill="#2a3737"/>
+    <rect x="2" y="-5" width="2.5" height="10" fill="#2a3737"/>
+    <circle cx="10" cy="0" r="4" fill="#2a3737"/>
+  </g>
+  <g transform="translate(1424 140) rotate(10)">
+    <ellipse cx="0" cy="-6" rx="5" ry="4" fill="#ffffff" opacity="0.9"/>
+    <ellipse cx="0" cy="0" rx="8" ry="5" fill="#f4b733"/>
+    <rect x="-2" y="-5" width="2" height="10" fill="#2a3737"/>
+    <circle cx="-8" cy="0" r="3.5" fill="#2a3737"/>
+  </g>
+  <path d="M1380 126 C1394 144 1406 118 1414 138" stroke="#f4b733" stroke-width="2" stroke-dasharray="5 5" fill="none" stroke-linecap="round"/>
+
+  <!-- Primer plano -->
+  <path d="M0 352 Q500 322 1000 342 T1600 332 V380 H0 Z" fill="#9fc27a"/>
+  <use href="#margarita" x="120" y="346" width="14" height="14"/>
+  <use href="#flor" x="1220" y="306" width="12" height="12"/>
+  <use href="#margarita" x="1330" y="308" width="13" height="13"/>
+  <use href="#margarita" x="1480" y="338" width="14" height="14"/>
+</svg>
