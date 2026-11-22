@@ -45,7 +45,7 @@ export default function AvisoLegal() {
         <li>El titular puede bloquear o eliminar las cuentas que incumplan estas condiciones.</li>
         <li>El uso de Nectara es gratuito y no incluye pagos ni suscripciones.</li>
         <li>
-          Puedes darte de baja cuando quieras desde Perfil → Eliminar cuenta: se borran tu cuenta, tus
+          Puedes darte de baja cuando quieras desde Perfil → Editar perfil → Eliminar mi cuenta: se borran tu cuenta, tus
           apiarios, colmenas, historiales y consultas a MaIA, y no se pueden recuperar.
         </li>
         <li>

@@ -15,7 +15,7 @@ class UpdateUserTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user, 'sanctum')
-            ->putJson('/api/user', ['name' => 'Paco Nuevo', 'email' => 'nuevo@nectara.test'])
+            ->putJson('/api/user', ['name' => 'Paco Nuevo', 'email' => 'nuevo@nectara.test', 'current_password' => 'password'])
             ->assertOk()
             ->assertJsonPath('email', 'nuevo@nectara.test')
             ->assertJsonMissingPath('password');
@@ -28,7 +28,7 @@ class UpdateUserTest extends TestCase
         $user = User::factory()->create(['email' => 'mismo@nectara.test']);
 
         $this->actingAs($user, 'sanctum')
-            ->putJson('/api/user', ['name' => 'Otro nombre', 'email' => 'mismo@nectara.test'])
+            ->putJson('/api/user', ['name' => 'Otro nombre', 'email' => 'mismo@nectara.test', 'current_password' => 'password'])
             ->assertOk();
     }
 
@@ -38,11 +38,35 @@ class UpdateUserTest extends TestCase
         $user = User::factory()->create(['email' => 'libre@nectara.test']);
 
         $this->actingAs($user, 'sanctum')
-            ->putJson('/api/user', ['name' => $user->name, 'email' => 'ocupado@nectara.test'])
+            ->putJson('/api/user', ['name' => $user->name, 'email' => 'ocupado@nectara.test', 'current_password' => 'password'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['email']);
 
         $this->assertDatabaseHas('users', ['id' => $user->id, 'email' => 'libre@nectara.test']);
+    }
+
+    public function test_con_la_contrasena_mal_no_cambia_nada(): void
+    {
+        $user = User::factory()->create(['name' => 'Paco', 'email' => 'paco@nectara.test']);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/user', ['name' => 'Otro', 'email' => 'otro@nectara.test', 'current_password' => 'no-es-esta'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['current_password']);
+
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'name' => 'Paco', 'email' => 'paco@nectara.test']);
+    }
+
+    public function test_sin_contrasena_no_cambia_nada(): void
+    {
+        $user = User::factory()->create(['email' => 'paco@nectara.test']);
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/user', ['name' => 'Otro', 'email' => 'otro@nectara.test'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['current_password']);
+
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'email' => 'paco@nectara.test']);
     }
 
     public function test_sin_sesion_no_se_puede_modificar(): void

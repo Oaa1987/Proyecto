@@ -1,16 +1,23 @@
 import { useEffect, useState } from 'react'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
 import Campo from '../components/Campo'
+import Modal from '../components/Modal'
+import MenuAcciones from '../components/MenuAcciones'
 import { useAuth } from '../context/useAuth'
 import api from '../api/client'
 import { formatearFecha } from '../datos/revisiones'
+
+const claseBotonPrincipal =
+  'min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]'
+const claseBotonCancelar =
+  'min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-[52px]'
 
 // Datos de la cuenta, solo para leer. Salen del usuario de la sesión: al guardar cambios se actualizan solos
 function DatosCuenta() {
   const { user } = useAuth()
 
   return (
-    <section className="max-w-xl rounded-xl bg-white p-4 shadow-sm">
+    <section className="mt-4 max-w-xl rounded-xl bg-white p-4 shadow-sm">
       <h2 className="mb-3 text-xl">Datos de la cuenta</h2>
       {/* <dl>: lista de pares "dato: valor"; el lector de pantalla los lee emparejados */}
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
@@ -26,10 +33,10 @@ function DatosCuenta() {
   )
 }
 
-// Cambia el nombre y el email (RF-04). Empieza con los datos actuales del usuario
-function EditarPerfil() {
+// Cambia el nombre y el email (RF-04). Empieza con los datos actuales y pide la contraseña para confirmar
+function EditarPerfil({ onHecho, onCancelar }) {
   const { user, actualizarPerfil } = useAuth()
-  const [datos, setDatos] = useState({ name: user.name, email: user.email })
+  const [datos, setDatos] = useState({ name: user.name, email: user.email, current_password: '' })
   const [errores, setErrores] = useState({})
   const [mensaje, setMensaje] = useState('')
   const [cargando, setCargando] = useState(false)
@@ -50,67 +57,73 @@ function EditarPerfil() {
     setCargando(true)
     try {
       await actualizarPerfil(datos)
-      setMensaje('Cambios guardados.')
+      onHecho('Cambios guardados.')
     } catch (err) {
       if (err.response?.status === 422) {
         setErrores(erroresPorCampo(err))
       } else {
         setMensaje(mensajeDeError(err))
       }
-    } finally {
       setCargando(false)
     }
   }
 
   return (
-    <details className="mt-6 max-w-xl rounded-xl bg-white p-4 shadow-sm">
-      <summary className="cursor-pointer py-2">
-        <h2 className="inline text-xl">Cambiar nombre o email</h2>
-      </summary>
-      <form onSubmit={handleSubmit} className="mt-2 flex flex-col gap-4">
-        <Campo
-          id="name"
-          name="name"
-          etiqueta="Nombre"
-          required
-          maxLength={255}
-          autoComplete="name"
-          value={datos.name}
-          onChange={cambiar}
-          error={errores.name}
-        />
-        <Campo
-          id="email"
-          name="email"
-          etiqueta="Email"
-          type="email"
-          required
-          maxLength={255}
-          autoComplete="email"
-          value={datos.email}
-          onChange={cambiar}
-          error={errores.email}
-        />
-        {/* role="status": el lector de pantalla lee "Cambios guardados" sin interrumpir */}
-        <p role="status" className={mensaje ? 'text-sm font-semibold' : 'sr-only'}>
-          {mensaje}
-        </p>
-        <button
-          type="submit"
-          disabled={cargando}
-          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
-        >
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <Campo
+        id="name"
+        name="name"
+        etiqueta="Nombre"
+        required
+        maxLength={255}
+        autoComplete="name"
+        value={datos.name}
+        onChange={cambiar}
+        error={errores.name}
+      />
+      <Campo
+        id="email"
+        name="email"
+        etiqueta="Email"
+        type="email"
+        required
+        maxLength={255}
+        autoComplete="email"
+        value={datos.email}
+        onChange={cambiar}
+        error={errores.email}
+      />
+      <Campo
+        id="password-confirmar"
+        name="current_password"
+        etiqueta="Contraseña"
+        type="password"
+        required
+        autoComplete="current-password"
+        ayuda="Para confirmar que eres tú."
+        value={datos.current_password}
+        onChange={cambiar}
+        error={errores.current_password}
+      />
+      {/* role="status": el lector de pantalla lo lee sin interrumpir */}
+      <p role="status" className={mensaje ? 'text-sm font-semibold' : 'sr-only'}>
+        {mensaje}
+      </p>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <button type="submit" disabled={cargando} className={claseBotonPrincipal}>
           {cargando ? 'Guardando…' : 'Guardar cambios'}
         </button>
-      </form>
-    </details>
+        <button type="button" onClick={onCancelar} className={claseBotonCancelar}>
+          Cancelar
+        </button>
+      </div>
+    </form>
   )
 }
 
 // Cambia la contraseña (RF-05). Las sesiones abiertas en otros dispositivos se cierran; esta sigue abierta
-function CambiarContrasena() {
-  const vacio = { current_password: '', password: '', password_confirmation: '' }
-  const [datos, setDatos] = useState(vacio)
+function CambiarContrasena({ onHecho, onCancelar }) {
+  const [datos, setDatos] = useState({ current_password: '', password: '', password_confirmation: '' })
   const [errores, setErrores] = useState({})
   const [mensaje, setMensaje] = useState('')
   const [cargando, setCargando] = useState(false)
@@ -126,82 +139,75 @@ function CambiarContrasena() {
     setCargando(true)
     try {
       await api.put('/user/password', datos)
-      setDatos(vacio) // las contraseñas no se quedan escritas en el formulario
-      setMensaje('Contraseña cambiada. Se ha cerrado la sesión en tus otros dispositivos.')
+      // La ficha se cierra y las contraseñas desaparecen con ella
+      onHecho('Contraseña cambiada. Se ha cerrado la sesión en tus otros dispositivos.')
     } catch (err) {
       if (err.response?.status === 422) {
         setErrores(erroresPorCampo(err))
       } else {
         setMensaje(mensajeDeError(err))
       }
-    } finally {
       setCargando(false)
     }
   }
 
   return (
-    <details className="mt-6 max-w-xl rounded-xl bg-white p-4 shadow-sm">
-      <summary className="cursor-pointer py-2">
-        <h2 className="inline text-xl">Cambiar contraseña</h2>
-      </summary>
-
-      <form onSubmit={handleSubmit} className="mt-2 flex flex-col gap-4">
-        <Campo
-          id="current_password"
-          name="current_password"
-          etiqueta="Contraseña actual"
-          type="password"
-          required
-          autoComplete="current-password"
-          value={datos.current_password}
-          onChange={cambiar}
-          error={errores.current_password}
-        />
-        <Campo
-          id="password-nueva"
-          name="password"
-          etiqueta="Contraseña nueva"
-          type="password"
-          required
-          minLength={8}
-          autoComplete="new-password"
-          ayuda="Al menos 8 caracteres."
-          value={datos.password}
-          onChange={cambiar}
-          error={errores.password}
-        />
-        <Campo
-          id="password_confirmation"
-          name="password_confirmation"
-          etiqueta="Repite la contraseña nueva"
-          type="password"
-          required
-          autoComplete="new-password"
-          value={datos.password_confirmation}
-          onChange={cambiar}
-        />
-        <p role="status" className={mensaje ? 'text-sm font-semibold' : 'sr-only'}>
-          {mensaje}
-        </p>
-        <button
-          type="submit"
-          disabled={cargando}
-          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
-        >
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <Campo
+        id="current_password"
+        name="current_password"
+        etiqueta="Contraseña actual"
+        type="password"
+        required
+        autoComplete="current-password"
+        value={datos.current_password}
+        onChange={cambiar}
+        error={errores.current_password}
+      />
+      <Campo
+        id="password-nueva"
+        name="password"
+        etiqueta="Contraseña nueva"
+        type="password"
+        required
+        minLength={8}
+        autoComplete="new-password"
+        ayuda="Al menos 8 caracteres."
+        value={datos.password}
+        onChange={cambiar}
+        error={errores.password}
+      />
+      <Campo
+        id="password_confirmation"
+        name="password_confirmation"
+        etiqueta="Repite la contraseña nueva"
+        type="password"
+        required
+        autoComplete="new-password"
+        value={datos.password_confirmation}
+        onChange={cambiar}
+      />
+      <p role="status" className={mensaje ? 'text-sm font-semibold' : 'sr-only'}>
+        {mensaje}
+      </p>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <button type="submit" disabled={cargando} className={claseBotonPrincipal}>
           {cargando ? 'Guardando…' : 'Cambiar contraseña'}
         </button>
-      </form>
-    </details>
+        <button type="button" onClick={onCancelar} className={claseBotonCancelar}>
+          Cancelar
+        </button>
+      </div>
+    </form>
   )
 }
 
 // Borra la cuenta y todos sus datos (RF-07). Pide la contraseña porque no se puede deshacer
-function EliminarCuenta() {
+function EliminarCuenta({ onCancelar }) {
   const { eliminarCuenta } = useAuth()
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
-  const [abierto, setAbierto] = useState(false)
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -217,70 +223,102 @@ function EliminarCuenta() {
   }
 
   return (
-    // <details> abre y cierra sin estado propio, y ya funciona con teclado y lector de pantalla
-    // Mismo aspecto que "Eliminar apiario" y "Eliminar colmena"
-    <details
-      className="group mt-6 max-w-xl"
-      onToggle={(e) => {
-        setAbierto(e.currentTarget.open)
-        // Al abrir, el cursor va directo a la contraseña (autoFocus no sirve: el campo ya existe cerrado)
-        if (e.currentTarget.open) {
-          document.getElementById('password-eliminar').focus()
-        }
-      }}
-    >
-      <summary className="flex min-h-12 w-fit cursor-pointer items-center rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95">
-        {/* Con flex el navegador no pinta el triángulo: lo ponemos y gira al abrir */}
-        <span aria-hidden="true" className="mr-2 text-xs transition-transform group-open:rotate-90">
-          ▶
-        </span>
-        {abierto ? 'Cerrar' : 'Eliminar mi cuenta'}
-      </summary>
-
-      <form onSubmit={handleSubmit} className="mt-2 flex flex-col gap-4">
-        <p className="text-gris">
-          Se borrarán tu cuenta y todos tus apiarios, colmenas e historial. No se puede deshacer.
-        </p>
-        <Campo
-          id="password-eliminar"
-          etiqueta="Contraseña"
-          type="password"
-          required
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <p
-          role="alert"
-          className={error ? 'rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'}
-        >
-          {error}
-        </p>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <p className="text-gris">Se borrarán tu cuenta y todos tus apiarios, colmenas e historial. No se puede deshacer.</p>
+      <Campo
+        id="password-eliminar"
+        etiqueta="Contraseña"
+        type="password"
+        required
+        autoComplete="current-password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
+      <p
+        role="alert"
+        className={error ? 'rounded-lg bg-rojo-claro px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'}
+      >
+        {error}
+      </p>
+      {/* Mismo orden que al borrar un apiario o una colmena: Cancelar primero */}
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <button type="button" onClick={onCancelar} className={claseBotonCancelar}>
+          Cancelar
+        </button>
         <button
           type="submit"
           disabled={cargando}
-          className="min-h-12 self-start rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60"
+          className="min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
         >
-          {cargando ? 'Eliminando…' : 'Confirmar'}
+          {cargando ? 'Eliminando…' : 'Eliminar mi cuenta'}
         </button>
-      </form>
-    </details>
+      </div>
+    </form>
   )
 }
 
-// Página del perfil. Editar datos y eliminar cuenta.
+// Página del perfil: los datos de la cuenta y, en "Editar perfil", cambiarlos o eliminar la cuenta
 export default function Perfil() {
+  // Qué ficha emergente está abierta: 'datos', 'contrasena', 'eliminar' o null
+  const [modal, setModal] = useState(null)
+  const [aviso, setAviso] = useState('')
+
   useEffect(() => {
     document.title = 'Perfil · Nectara'
   }, [])
 
+  function cerrarModal() {
+    setModal(null)
+  }
+
+  // Al guardar, la ficha se cierra y el resultado queda escrito en la página
+  function hecho(mensaje) {
+    cerrarModal()
+    setAviso(mensaje)
+  }
+
+  function abrir(cual) {
+    setAviso('')
+    setModal(cual)
+  }
+
+  const acciones = [
+    { texto: 'Cambiar nombre o email', onClick: () => abrir('datos') },
+    { texto: 'Cambiar contraseña', onClick: () => abrir('contrasena') },
+    { texto: 'Eliminar mi cuenta', peligro: true, onClick: () => abrir('eliminar') },
+  ]
+
   return (
     <>
-      <h1 className="mb-4 text-[28px]">Mi perfil</h1>
+      {/* Título a la izquierda y "Editar perfil" a la derecha, como en las fichas de apiario y colmena */}
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+        <h1 className="text-[28px]">Mi perfil</h1>
+        <MenuAcciones texto="Editar perfil" acciones={acciones} />
+      </div>
+
+      {aviso && (
+        <p role="status" className="mt-4 max-w-xl rounded-lg bg-white px-3 py-2 font-semibold shadow-sm">
+          {aviso}
+        </p>
+      )}
+
       <DatosCuenta />
-      <EditarPerfil />
-      <CambiarContrasena />
-      <EliminarCuenta />
+
+      {modal === 'datos' && (
+        <Modal titulo="Cambiar nombre o email" onCerrar={cerrarModal}>
+          <EditarPerfil onHecho={hecho} onCancelar={cerrarModal} />
+        </Modal>
+      )}
+      {modal === 'contrasena' && (
+        <Modal titulo="Cambiar contraseña" onCerrar={cerrarModal}>
+          <CambiarContrasena onHecho={hecho} onCancelar={cerrarModal} />
+        </Modal>
+      )}
+      {modal === 'eliminar' && (
+        <Modal titulo="Eliminar mi cuenta" onCerrar={cerrarModal}>
+          <EliminarCuenta onCancelar={cerrarModal} />
+        </Modal>
+      )}
     </>
   )
 }

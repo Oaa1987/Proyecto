@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24.25" height="42" viewBox="0 0 24.25 42">
+  <!-- Celdillas de panal que se repiten como fondo (hexágonos con un vértice arriba, de lado 14).
+       Tonos muy suaves: encima van las tarjetas del historial y tienen que leerse bien -->
+  <rect width="24.25" height="42" fill="#fbe7ad"/>
+  <g fill="none" stroke="#f1cf73" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M12.125 0 L24.25 7 L24.25 21 L12.125 28 L0 21 L0 7 Z"/>
+    <path d="M0 21 L0 35 L12.125 42 M24.25 21 L24.25 35 L12.125 42 M12.125 28 V42"/>
+  </g>
+</svg>

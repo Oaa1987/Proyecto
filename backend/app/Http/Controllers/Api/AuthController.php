@@ -65,7 +65,7 @@ class AuthController extends Controller
     /**
      * Revoca el token con el que se ha hecho la petición.
      */
-    public function logout(Request $request)
+    public function logout(Request $request): Response
     {
         $request->user()->currentAccessToken()->delete();
 
@@ -78,7 +78,8 @@ class AuthController extends Controller
     public function update(UpdateUserRequest $request): JsonResponse
     {
         $user = $request->user();
-        $user->update($request->validated());
+        // Solo nombre y email: la contraseña llega para validar, no para guardarse
+        $user->update($request->safe()->only(['name', 'email']));
 
         return response()->json($user);
     }

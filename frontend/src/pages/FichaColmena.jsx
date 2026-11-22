@@ -15,13 +15,17 @@ import FormularioAlimentacion from '../components/FormularioAlimentacion'
 import FormularioColmena from '../components/FormularioColmena'
 import Campo from '../components/Campo'
 import Desplegable from '../components/Desplegable'
+import Modal from '../components/Modal'
+import celdas from '../assets/panal-celdas.svg'
+import MenuAcciones from '../components/MenuAcciones'
 
+// Mismo orden que los panales del historial
 const tiposHistorial = {
   todo: 'Todo',
+  reina: 'Reinas',
   revision: 'Revisiones',
   tratamiento: 'Tratamientos',
   alimentacion: 'Alimentación',
-  reina: 'Reinas',
 }
 
 // Enlace de vuelta: al apiario de la colmena si ya lo conocemos, si no al listado
@@ -37,11 +41,27 @@ function Volver({ apiario }) {
   )
 }
 
+// Cada tipo de dato va en su cuadro de panal, como los que se sacan de la colmena al revisarla.
+// La barra de arriba sobresale un poco por los lados: son las orejetas por donde se sujeta el cuadro
+function CuadroPanal({ titulo, children }) {
+  return (
+    <section>
+      <h3 className="mb-2 text-lg font-bold">{titulo}</h3>
+      <div className="h-3 rounded-sm bg-[#a8783f] md:h-5" />
+      <div
+        className="mx-4 min-h-24 border-x-10 border-b-10 border-[#c99a5b] p-3 md:mx-6 md:p-5"
+        style={{ backgroundImage: `url("${celdas}")` }}
+      >
+        {children}
+      </div>
+    </section>
+  )
+}
+
 // Una revisión del historial. Solo muestra los datos que se anotaron
 function TarjetaRevision({ revision }) {
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm">
-      <p className="text-xs font-bold tracking-wide text-gris uppercase">Revisión</p>
       <p className="font-bold">{formatearFecha(revision.fecha)}</p>
       <p className="text-sm text-gris">Estado general: {estadosGenerales[revision.estado_general]}</p>
 
@@ -102,7 +122,7 @@ function FinalizarTratamiento({ tratamiento, onFinalizado }) {
           onChange={(e) => setFechaFin(e.target.value)}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `fecha-fin-${tratamiento.id}-error` : undefined}
-          className="mt-1 block min-h-12 rounded-lg border border-borde-control bg-white px-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-miel aria-[invalid=true]:border-rojo"
+          className="mt-1 block min-h-12 rounded-lg border border-borde-control bg-white px-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra aria-[invalid=true]:border-rojo"
         />
       </div>
       <button
@@ -138,7 +158,6 @@ function TarjetaTratamiento({ tratamiento, onFinalizado }) {
 
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm">
-      <p className="text-xs font-bold tracking-wide text-gris uppercase">Tratamiento</p>
       <p className="font-bold">
         {tratamiento.producto} · {motivosTratamiento[tratamiento.motivo]}
       </p>
@@ -161,7 +180,6 @@ function TarjetaAlimentacion({ alimentacion }) {
   const { fecha, tipo, cantidad, unidad, observaciones } = alimentacion
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm">
-      <p className="text-xs font-bold tracking-wide text-gris uppercase">Alimentación</p>
       <p className="font-bold">{formatearFecha(fecha)}</p>
       <p className="text-sm text-gris">{tiposAlimentacion[tipo]}</p>
       <p className="text-sm text-gris">
@@ -176,7 +194,6 @@ function TarjetaAlimentacion({ alimentacion }) {
 function TarjetaReina({ reina }) {
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm">
-      <p className="text-xs font-bold tracking-wide text-gris uppercase">Reina</p>
       <p className="font-bold">
         {reina.anio_nacimiento ? `Nacida en ${reina.anio_nacimiento}` : 'Año de nacimiento desconocido'}
       </p>
@@ -197,18 +214,18 @@ export default function FichaColmena() {
   const [colmena, setColmena] = useState(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
-  const [mostrarFormulario, setMostrarFormulario] = useState(false)
-  const [editando, setEditando] = useState(false)
+  // Qué ficha emergente está abierta: 'editar', 'revision', 'tratamiento', 'alimentacion', 'reina', 'eliminar' o null
+  const [modal, setModal] = useState(null)
   const navigate = useNavigate()
   const [errorBorrar, setErrorBorrar] = useState('')
   const [borrando, setBorrando] = useState(false)
-  const [confirmandoBorrado, setConfirmandoBorrado] = useState(false)
-  const [mostrarFormTratamiento, setMostrarFormTratamiento] = useState(false)
   const [filtroTipo, setFiltroTipo] = useState('todo')
   const [desde, setDesde] = useState('')
   const [hasta, setHasta] = useState('')
-  const [mostrarFormAlimentacion, setMostrarFormAlimentacion] = useState(false)
-  const [mostrarFormReina, setMostrarFormReina] = useState(false)
+
+  function cerrarModal() {
+    setModal(null)
+  }
 
   useEffect(() => {
     api
@@ -241,7 +258,7 @@ export default function FichaColmena() {
   // Va al principio porque el historial está ordenado de la más reciente a la más antigua
   function anadirRevision(revision) {
     setColmena({ ...colmena, revisiones: [revision, ...colmena.revisiones] })
-    setMostrarFormulario(false) // cerramos el formulario al guardar
+    cerrarModal()
   }
 
   // Aquí sí reordenamos por fecha de inicio: se suele anotar un tratamiento días después de empezarlo.
@@ -251,7 +268,7 @@ export default function FichaColmena() {
       b.fecha_inicio.localeCompare(a.fecha_inicio),
     )
     setColmena({ ...colmena, tratamientos })
-    setMostrarFormTratamiento(false) // cerramos el formulario al guardar
+    cerrarModal()
   }
 
   // Sustituye en la lista el tratamiento que se acaba de finalizar; el orden no cambia
@@ -267,7 +284,7 @@ export default function FichaColmena() {
       b.fecha.localeCompare(a.fecha),
     )
     setColmena({ ...colmena, alimentaciones })
-    setMostrarFormAlimentacion(false) // cerramos el formulario al guardar
+    cerrarModal()
   }
 
   // La nueva queda activa y la anterior pasa al historial, igual que hace el backend en su transacción
@@ -276,7 +293,7 @@ export default function FichaColmena() {
       r.activa ? { ...r, activa: false, fecha_retirada: hoy() } : r,
     )
     setColmena({ ...colmena, reinas: [reina, ...anteriores] })
-    setMostrarFormReina(false)
+    cerrarModal()
   }
 
   if (cargando) {
@@ -291,26 +308,108 @@ export default function FichaColmena() {
       </>
     )
   }
-  // RF-27: las tres listas en una sola línea de tiempo, de la más reciente a la más antigua.
-  // Cada entrada guarda su tipo (para elegir la tarjeta) y la fecha por la que se ordena
-  const historial = [
-    ...colmena.revisiones.map((dato) => ({ tipo: 'revision', fecha: dato.fecha, dato })),
-    ...colmena.tratamientos.map((dato) => ({ tipo: 'tratamiento', fecha: dato.fecha_inicio, dato })),
-    ...colmena.alimentaciones.map((dato) => ({ tipo: 'alimentacion', fecha: dato.fecha, dato })),
-    ...colmena.reinas.map((dato) => ({ tipo: 'reina', fecha: dato.created_at, dato })),
+  // RF-27: un panal por tipo de dato, cada uno de lo más reciente a lo más antiguo.
+  // fecha: el campo por el que se filtra y se ordena cada tipo
+  const panales = [
+    {
+      tipo: 'reina',
+      titulo: 'Reinas',
+      vacio: 'No hay reinas registradas.',
+      datos: colmena.reinas,
+      // created_at lleva hora ("2026-11-05T10:00:00Z"): sin recortarla, con "Hasta" ese mismo día la reina quedaría fuera
+      fecha: (dato) => dato.created_at.slice(0, 10),
+      tarjeta: (dato) => <TarjetaReina key={dato.id} reina={dato} />,
+    },
+    {
+      tipo: 'revision',
+      titulo: 'Revisiones',
+      vacio: 'No hay revisiones registradas.',
+      datos: colmena.revisiones,
+      fecha: (dato) => dato.fecha,
+      tarjeta: (dato) => <TarjetaRevision key={dato.id} revision={dato} />,
+    },
+    {
+      tipo: 'tratamiento',
+      titulo: 'Tratamientos',
+      vacio: 'No hay tratamientos registrados.',
+      datos: colmena.tratamientos,
+      fecha: (dato) => dato.fecha_inicio,
+      tarjeta: (dato) => (
+        <TarjetaTratamiento key={dato.id} tratamiento={dato} onFinalizado={actualizarTratamiento} />
+      ),
+    },
+    {
+      tipo: 'alimentacion',
+      titulo: 'Alimentación',
+      vacio: 'No hay alimentaciones registradas.',
+      datos: colmena.alimentaciones,
+      fecha: (dato) => dato.fecha,
+      tarjeta: (dato) => <TarjetaAlimentacion key={dato.id} alimentacion={dato} />,
+    },
   ]
-    .filter((entrada) => filtroTipo === 'todo' || entrada.tipo === filtroTipo)
-    // Las fechas "2026-11-05" se comparan bien como texto, igual que en TarjetaTratamiento
-    .filter((entrada) => (!desde || entrada.fecha >= desde) && (!hasta || entrada.fecha <= hasta))
-    .sort((a, b) => b.fecha.localeCompare(a.fecha))
+    .filter((panal) => filtroTipo === 'todo' || panal.tipo === filtroTipo)
+    .map((panal) => ({
+      ...panal,
+      // Las fechas "2026-11-05" se comparan bien como texto, igual que en TarjetaTratamiento
+      datos: panal.datos
+        .filter((dato) => (!desde || panal.fecha(dato) >= desde) && (!hasta || panal.fecha(dato) <= hasta))
+        .toSorted((a, b) => panal.fecha(b).localeCompare(panal.fecha(a))),
+    }))
+  const hayFiltroDeFechas = Boolean(desde || hasta)
+
+  // Una colmena muerta o vendida ya no se trata, ni se alimenta, ni cambia de reina
+  const viva = !['muerta', 'vendida'].includes(colmena.estado)
+  const acciones = [
+    { texto: 'Nueva revisión', onClick: () => setModal('revision') },
+    ...(viva
+      ? [
+          { texto: 'Nuevo tratamiento', onClick: () => setModal('tratamiento') },
+          { texto: 'Nueva alimentación', onClick: () => setModal('alimentacion') },
+          { texto: 'Registrar o sustituir reina', onClick: () => setModal('reina') },
+        ]
+      : []),
+    {
+      texto: 'Eliminar colmena',
+      peligro: true,
+      onClick: () => {
+        setErrorBorrar('')
+        setModal('eliminar')
+      },
+    },
+  ]
 
   return (
     <>
       <Volver apiario={colmena.apiario} />
 
-      {editando ? (
-        <>
-          <h1 className="mb-4 text-[28px]">Editar colmena</h1>
+      {/* Título a la izquierda y acciones a la derecha; en el móvil, si no caben, las acciones bajan */}
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+        <div className="min-w-0">
+          <h1 className="text-[28px]">Colmena {colmena.codigo}</h1>
+          <p className="text-gris">
+            {tiposColmena[colmena.tipo]} · {estadosColmena[colmena.estado]}
+          </p>
+          {colmena.notas && <p className="mt-2 whitespace-pre-line">{colmena.notas}</p>}
+          {!viva && (
+            <p className="mt-2 text-sm text-gris">
+              Una colmena muerta o vendida no se puede tratar, alimentar ni cambiar de reina.
+            </p>
+          )}
+        </div>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setModal('editar')}
+            className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
+          >
+            Editar colmena
+          </button>
+          <MenuAcciones etiqueta="Más acciones de la colmena" acciones={acciones} />
+        </div>
+      </div>
+
+      {modal === 'editar' && (
+        <Modal titulo="Editar colmena" onCerrar={cerrarModal}>
           <FormularioColmena
             inicial={{
               codigo: colmena.codigo,
@@ -323,146 +422,81 @@ export default function FichaColmena() {
             enviar={(datos) => api.put(`/colmenas/${colmena.id}`, datos)}
             onGuardado={(actualizada) => {
               setColmena({ ...colmena, ...actualizada })
-              setEditando(false)
+              cerrarModal()
             }}
-            onCancelar={() => setEditando(false)}
+            onCancelar={cerrarModal}
           />
-        </>
-      ) : (
-        <>
-          <h1 className="text-[28px]">Colmena {colmena.codigo}</h1>
-          <p className="text-gris">
-            {tiposColmena[colmena.tipo]} · {estadosColmena[colmena.estado]}
-          </p>
-          {colmena.notas && <p className="mt-2 whitespace-pre-line">{colmena.notas}</p>}
-          <div className="mt-4 flex flex-wrap items-start gap-3">
-            <button
-              type="button"
-              onClick={() => setEditando(true)}
-              className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
-            >
-              Editar colmena
-            </button>
-            <div className="flex-1" />
-            <details
-              className="group max-w-xl rounded-xl"
-              onToggle={(e) => setConfirmandoBorrado(e.currentTarget.open)}
-            >
-              <summary className="flex min-h-12 w-fit cursor-pointer items-center rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95">
-                {/* Con flex el navegador no pinta el triángulo: lo ponemos y gira al abrir */}
-                <span aria-hidden="true" className="mr-2 text-xs transition-transform group-open:rotate-90">
-                  ▶
-                </span>
-                {confirmandoBorrado ? 'Cerrar' : 'Eliminar colmena'}
-              </summary>
-              <form onSubmit={borrarColmena}>
-                <p className="mt-2 text-gris">
-                  Se borrarán la colmena y todo su historial. No se puede deshacer. Si quieres conservarlo,
-                  cambia su estado a "Muerta" o "Vendida".
-                </p>
-                <p
-                  role="alert"
-                  className={
-                    errorBorrar
-                      ? 'mt-3 rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo'
-                      : 'sr-only'
-                  }
-                >
-                  {errorBorrar}
-                </p>
-                <button
-                  type="submit"
-                  disabled={borrando}
-                  className="mt-4 min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60"
-                >
-                  {borrando ? 'Eliminando…' : 'Confirmar'}
-                </button>
-              </form>
-            </details>
-          </div>
-        </>
+        </Modal>
       )}
+
+      {modal === 'revision' && (
+        <Modal titulo="Nueva revisión" onCerrar={cerrarModal}>
+          <FormularioRevision colmenaId={colmena.id} onCreada={anadirRevision} />
+        </Modal>
+      )}
+
+      {modal === 'tratamiento' && (
+        <Modal titulo="Nuevo tratamiento" onCerrar={cerrarModal}>
+          <FormularioTratamiento
+            enviar={(datos) => api.post(`/colmenas/${colmena.id}/tratamientos`, datos)}
+            onCreado={anadirTratamiento}
+            onCancelar={cerrarModal}
+          />
+        </Modal>
+      )}
+
+      {modal === 'alimentacion' && (
+        <Modal titulo="Nueva alimentación" onCerrar={cerrarModal}>
+          <FormularioAlimentacion colmenaId={colmena.id} onCreada={anadirAlimentacion} />
+        </Modal>
+      )}
+
       {/* Registrar o sustituir la reina (RF-17). Todas sus reinas (RF-18) están en el historial, filtrando por "Reinas" */}
+      {modal === 'reina' && (
+        <Modal titulo="Registrar o sustituir reina" onCerrar={cerrarModal}>
+          <FormularioReina colmenaId={colmena.id} onCreada={anadirReina} />
+        </Modal>
+      )}
+
+      {modal === 'eliminar' && (
+        <Modal titulo="Eliminar colmena" onCerrar={cerrarModal}>
+          <form onSubmit={borrarColmena}>
+            <p className="text-gris">
+              Se borrarán la colmena y todo su historial. No se puede deshacer. Si quieres conservarlo, cambia
+              su estado a "Muerta" o "Vendida".
+            </p>
+            <p
+              role="alert"
+              className={
+                errorBorrar
+                  ? 'mt-3 rounded-lg bg-rojo-claro px-3 py-2 text-sm font-semibold text-rojo'
+                  : 'sr-only'
+              }
+            >
+              {errorBorrar}
+            </p>
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+              {/* Cancelar primero: es donde cae el foco, así un Enter sin querer no borra nada */}
+              <button
+                type="button"
+                onClick={cerrarModal}
+                className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={borrando}
+                className="min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60"
+              >
+                {borrando ? 'Eliminando…' : 'Eliminar colmena'}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
       <section className="mt-8">
-        <h2 className="mb-4 text-xl">Reina</h2>
-
-        {!['muerta', 'vendida'].includes(colmena.estado) && (
-          <button
-            type="button"
-            onClick={() => setMostrarFormReina(!mostrarFormReina)}
-            aria-expanded={mostrarFormReina}
-            className="mb-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
-          >
-            {mostrarFormReina ? 'Cerrar sin guardar' : 'Registrar o sustituir reina'}
-          </button>
-        )}
-
-        {mostrarFormReina && <FormularioReina colmenaId={colmena.id} onCreada={anadirReina} />}
-      </section>
-
-      {/* Móvil: una sección debajo de otra; desde 1024 px, dos columnas; desde 1280 px, las tres en fila */}
-      <div className="mt-8 grid items-start gap-8 lg:grid-cols-2 xl:grid-cols-3">
-        <section>
-          <h2 className="mb-4 text-xl">Revisiones ({colmena.revisiones.length})</h2>
-
-          {/* El formulario queda oculto hasta que se pide, para que el historial se vea entero */}
-          <button
-            type="button"
-            onClick={() => setMostrarFormulario(!mostrarFormulario)}
-            aria-expanded={mostrarFormulario}
-            className="mb-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
-          >
-            {mostrarFormulario ? 'Cerrar sin guardar' : 'Nueva revisión'}
-          </button>
-
-          {mostrarFormulario && <FormularioRevision colmenaId={colmena.id} onCreada={anadirRevision} />}
-        </section>
-
-        <section>
-          <h2 className="mb-4 text-xl">Tratamientos ({colmena.tratamientos.length})</h2>
-          {['muerta', 'vendida'].includes(colmena.estado) ? (
-            <p className="mb-4 text-gris">Una colmena muerta o vendida no se puede tratar.</p>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setMostrarFormTratamiento(!mostrarFormTratamiento)}
-              aria-expanded={mostrarFormTratamiento}
-              className="mb-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
-            >
-              {mostrarFormTratamiento ? 'Cerrar sin guardar' : 'Nuevo tratamiento'}
-            </button>
-          )}
-
-          {mostrarFormTratamiento && (
-            <FormularioTratamiento
-              enviar={(datos) => api.post(`/colmenas/${colmena.id}/tratamientos`, datos)}
-              onCreado={anadirTratamiento}
-            />
-          )}
-        </section>
-
-        <section>
-          <h2 className="mb-4 text-xl">Alimentación ({colmena.alimentaciones.length})</h2>
-
-          {['muerta', 'vendida'].includes(colmena.estado) ? (
-            <p className="mb-4 text-gris">Una colmena muerta o vendida no se puede alimentar.</p>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setMostrarFormAlimentacion(!mostrarFormAlimentacion)}
-              aria-expanded={mostrarFormAlimentacion}
-              className="mb-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
-            >
-              {mostrarFormAlimentacion ? 'Cerrar sin guardar' : 'Nueva alimentación'}
-            </button>
-          )}
-
-          {mostrarFormAlimentacion && (
-            <FormularioAlimentacion colmenaId={colmena.id} onCreada={anadirAlimentacion} />
-          )}
-        </section>
-      </div>
-      <section className="mt-10">
         <h2 className="mb-4 text-xl">Historial</h2>
 
         {/* Filtros (RF-27): por tipo y por fechas. Un filtro vacío no filtra */}
@@ -490,27 +524,22 @@ export default function FichaColmena() {
           />
         </div>
 
-        {historial.length === 0 ? (
-          <p className="text-gris">
-            {filtroTipo === 'todo' && !desde && !hasta
-              ? 'Esta colmena aún no tiene nada registrado.'
-              : 'No hay nada que mostrar con estos filtros.'}
-          </p>
-        ) : (
-          <ul className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
-            {historial.map(({ tipo, dato }) => {
-              // La key junta tipo e id: una revisión y un tratamiento pueden tener el mismo id
-              const key = `${tipo}-${dato.id}`
-              if (tipo === 'revision') return <TarjetaRevision key={key} revision={dato} />
-              if (tipo === 'reina') return <TarjetaReina key={key} reina={dato} />
-              if (tipo === 'tratamiento')
-                return (
-                  <TarjetaTratamiento key={key} tratamiento={dato} onFinalizado={actualizarTratamiento} />
-                )
-              return <TarjetaAlimentacion key={key} alimentacion={dato} />
-            })}
-          </ul>
-        )}
+        <div className="flex flex-col gap-8">
+          {panales.map(({ tipo, titulo, vacio, datos, tarjeta }) => (
+            <CuadroPanal key={tipo} titulo={`${titulo} (${datos.length})`}>
+              {datos.length === 0 ? (
+                <p className="w-fit rounded-lg bg-white/90 px-3 py-2 text-gris">
+                  {hayFiltroDeFechas ? 'No hay nada en estas fechas.' : vacio}
+                </p>
+              ) : (
+                // tarjeta(dato) pinta la tarjeta de su tipo; es una función y no un componente para no crearlo en cada render
+                <ul className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
+                  {datos.map((dato) => tarjeta(dato))}
+                </ul>
+              )}
+            </CuadroPanal>
+          ))}
+        </div>
       </section>
     </>
   )

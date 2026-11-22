@@ -26,7 +26,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/resumen', ResumenController::class);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::delete('/user', [AuthController::class, 'destroy'])->middleware('throttle:6,1');
-    Route::put('/user', [AuthController::class, 'update']);
+    // Pide la contraseña: como en borrar la cuenta o cambiarla, 6 intentos por minuto para que no se pueda adivinar
+    Route::put('/user', [AuthController::class, 'update'])->middleware('throttle:6,1');
     Route::put('/user/password', [AuthController::class, 'updatePassword'])->middleware('throttle:6,1');
     Route::post('/apiarios/{apiario}/colmenas', [ColmenaController::class, 'store']);
     Route::get('/colmenas/{colmena}', [ColmenaController::class, 'show']);
