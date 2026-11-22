@@ -30,6 +30,23 @@ class UpdatePasswordTest extends TestCase
         $this->assertSame(1, $user->tokens()->count()); // solo queda el de esta sesión
     }
 
+    public function test_no_cambia_a_una_contrasena_filtrada(): void
+    {
+        $user = User::factory()->create();
+        $this->contrasenaFiltrada('nueva-clave-123');
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/user/password', [
+                'current_password' => 'password',
+                'password' => 'nueva-clave-123',
+                'password_confirmation' => 'nueva-clave-123',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['password' => 'filtración']);
+
+        $this->assertTrue(Hash::check('password', $user->fresh()->password));
+    }
+
     public function test_con_la_contrasena_actual_incorrecta_no_cambia(): void
     {
         $user = User::factory()->create();

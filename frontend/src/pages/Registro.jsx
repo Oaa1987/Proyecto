@@ -14,6 +14,7 @@ const formularioVacio = {
   password: '',
   password_confirmation: '',
   acepta_privacidad: false,
+  sitio_web: '', // honeypot: tiene que llegar vacío
 }
 
 // Registro de una cuenta nueva (RF-01)
@@ -67,8 +68,10 @@ export default function Registro() {
       navigate('/')
     } catch (err) {
       if (err.response?.status === 422) {
-        setErrores(erroresPorCampo(err))
-        setErrorGeneral('Revisa los campos marcados.')
+        const porCampo = erroresPorCampo(err)
+        setErrores(porCampo)
+        // El campo trampa no se ve: su error va como mensaje general, no "revisa los campos marcados"
+        setErrorGeneral(porCampo.sitio_web ?? 'Revisa los campos marcados.')
       } else {
         setErrorGeneral(mensajeDeError(err))
       }
@@ -168,10 +171,25 @@ export default function Registro() {
           )}
         </div>
 
+        {/* Honeypot contra bots: invisible y fuera del tabulador y del lector de pantalla (aria-hidden),
+            así una persona nunca lo rellena. Los bots rellenan todos los campos y el servidor los rechaza */}
+        <div className="sr-only" aria-hidden="true">
+          <label htmlFor="sitio_web">Sitio web (déjalo vacío)</label>
+          <input
+            id="sitio_web"
+            name="sitio_web"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={datos.sitio_web}
+            onChange={cambiar}
+          />
+        </div>
+
         <p
           role="alert"
           className={
-            errorGeneral ? 'rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'
+            errorGeneral ? 'rounded-lg bg-rojo-claro px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'
           }
         >
           {errorGeneral}

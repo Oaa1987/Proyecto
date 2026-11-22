@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class UpdatePasswordRequest extends FormRequest
 {
@@ -25,7 +26,8 @@ class UpdatePasswordRequest extends FormRequest
         return [
             'current_password' => ['required', 'string', 'current_password:sanctum'],
             // confirmed: exige un campo password_confirmation igual, como en el registro
-            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
+            // Igual que en el registro: al menos 8 caracteres y que no haya salido en ninguna filtración
+            'password' => ['required', 'string', Password::min(8)->uncompromised(), 'confirmed', 'different:current_password'],
         ];
     }
 

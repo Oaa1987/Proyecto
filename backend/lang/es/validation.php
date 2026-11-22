@@ -70,6 +70,11 @@ return [
     | Mensajes concretos para un campo y una regla
     */
 
+    // Regla Password::uncompromised(): la contraseña ha aparecido en una filtración (Have I Been Pwned)
+    'password' => [
+        'uncompromised' => 'Esta :attribute ha aparecido en una filtración de datos de otra web. Elige otra distinta.',
+    ],
+
     'custom' => [
         'email' => [
             'unique' => 'Ya hay una cuenta con este email.',
