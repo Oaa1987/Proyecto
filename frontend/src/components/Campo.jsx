@@ -3,7 +3,7 @@ import { Eye, EyeOff } from 'lucide-react'
 
 const claseInput =
   'mt-1 block w-full min-h-12 rounded-lg border border-borde-control bg-white px-3 text-base text-pizarra ' +
-  'focus:border-miel focus:outline-none focus:ring-2 focus:ring-miel ' +
+  'focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra ' +
   'aria-[invalid=true]:border-rojo'
 
 // Campo de formulario con su etiqueta, un texto de ayuda opcional y su mensaje de error.

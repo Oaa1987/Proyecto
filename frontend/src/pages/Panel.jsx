@@ -38,7 +38,7 @@ export default function Panel() {
 
       {/* role="alert": el lector de pantalla anuncia el fallo en cuanto aparece (WCAG 4.1.3) */}
       {error && (
-        <p role="alert" className="mt-4 rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo">
+        <p role="alert" className="mt-4 rounded-lg bg-rojo-claro px-3 py-2 text-sm font-semibold text-rojo">
           {error}
         </p>
       )}

@@ -88,7 +88,7 @@ export default function FormularioApiario({ inicial, textoBoton, enviar, onGuard
           onChange={cambiar}
           aria-invalid={errores.descripcion ? true : undefined}
           aria-describedby={errores.descripcion ? 'descripcion-error' : undefined}
-          className="mt-1 block w-full rounded-lg border border-borde-control bg-white p-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-miel aria-[invalid=true]:border-rojo"
+          className="mt-1 block w-full rounded-lg border border-borde-control bg-white p-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra aria-[invalid=true]:border-rojo"
         />
         {errores.descripcion && (
           <p id="descripcion-error" className="mt-1 text-sm font-semibold text-rojo">
@@ -101,7 +101,7 @@ export default function FormularioApiario({ inicial, textoBoton, enviar, onGuard
       <p
         role="alert"
         className={
-          errorGeneral ? 'rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'
+          errorGeneral ? 'rounded-lg bg-rojo-claro px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'
         }
       >
         {errorGeneral}

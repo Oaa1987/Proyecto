@@ -13,7 +13,7 @@ const formularioVacio = {
 
 const claseControl =
   'mt-1 block w-full min-h-12 rounded-lg border border-borde-control bg-white px-3 text-base text-pizarra ' +
-  'focus:border-miel focus:outline-none focus:ring-2 focus:ring-miel aria-[invalid=true]:border-rojo'
+  'focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra aria-[invalid=true]:border-rojo'
 
 // Alta y edición de una colmena: quien lo usa decide a qué ruta se envía con enviar
 export default function FormularioColmena({ inicial, textoBoton, enviar, onGuardado, onCancelar }) {
@@ -129,7 +129,7 @@ export default function FormularioColmena({ inicial, textoBoton, enviar, onGuard
           onChange={cambiar}
           aria-invalid={errores.notas ? true : undefined}
           aria-describedby={errores.notas ? 'notas-error' : undefined}
-          className="mt-1 block w-full rounded-lg border border-borde-control bg-white p-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-miel aria-[invalid=true]:border-rojo"
+          className="mt-1 block w-full rounded-lg border border-borde-control bg-white p-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra aria-[invalid=true]:border-rojo"
         />
         {errores.notas && (
           <p id="notas-error" className="mt-1 text-sm font-semibold text-rojo">
@@ -141,7 +141,7 @@ export default function FormularioColmena({ inicial, textoBoton, enviar, onGuard
       <p
         role="alert"
         className={
-          errorGeneral ? 'rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'
+          errorGeneral ? 'rounded-lg bg-rojo-claro px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'
         }
       >
         {errorGeneral}

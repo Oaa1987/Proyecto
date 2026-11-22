@@ -90,7 +90,7 @@ export default function Login() {
         <p
           id="error-login"
           role="alert"
-          className={error ? 'rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'}
+          className={error ? 'rounded-lg bg-rojo-claro px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'}
         >
           {error}
         </p>

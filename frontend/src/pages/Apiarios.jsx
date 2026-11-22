@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus } from 'lucide-react'
+import { MapPin, Plus } from 'lucide-react'
 import api from '../api/client'
 
 export default function Apiarios() {
@@ -41,10 +41,15 @@ export default function Apiarios() {
             {/* Toda la tarjeta es el enlace: más fácil de pulsar en el móvil */}
             <Link
               to={`/apiarios/${apiario.id}`}
-              className="block h-full rounded-xl bg-white p-4 shadow-sm hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-miel"
+              className="block h-full rounded-xl bg-white p-4 shadow-sm hover:shadow-md"
             >
               <h2 className="text-lg">{apiario.nombre}</h2>
-              {apiario.ubicacion && <p className="text-sm text-gris">📍 {apiario.ubicacion}</p>}
+              {apiario.ubicacion && (
+                <p className="flex items-center gap-1 text-sm text-gris">
+                  <MapPin size={16} aria-hidden="true" className="shrink-0" />
+                  {apiario.ubicacion}
+                </p>
+              )}
               <p className="mt-2 text-sm font-semibold">
                 {apiario.colmenas_count === 1 ? '1 colmena' : `${apiario.colmenas_count} colmenas`}
               </p>

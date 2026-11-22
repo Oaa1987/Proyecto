@@ -172,7 +172,7 @@ export default function FormularioRevision({ colmenaId, onCreada }) {
           onChange={cambiar}
           aria-invalid={errores.observaciones ? true : undefined}
           aria-describedby={errores.observaciones ? 'observaciones-error' : undefined}
-          className="mt-1 block w-full rounded-lg border border-borde-control bg-white p-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-miel aria-[invalid=true]:border-rojo"
+          className="mt-1 block w-full rounded-lg border border-borde-control bg-white p-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra aria-[invalid=true]:border-rojo"
         />
         {errores.observaciones && (
           <p id="observaciones-error" className="mt-1 text-sm font-semibold text-rojo">

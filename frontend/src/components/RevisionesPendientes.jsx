@@ -30,7 +30,7 @@ function PildoraRevision({ fecha }) {
       // Escape cierra el aviso: quita el foco de la píldora
       onKeyDown={(e) => e.key === 'Escape' && e.currentTarget.blur()}
       className={`group relative inline-block rounded-full whitespace-nowrap px-2.5 py-0.5 text-[13px] font-bold ${
-        urgente ? 'bg-[#f8e1df] text-rojo' : 'bg-[#fff1cc] text-miel-oscuro'
+        urgente ? 'bg-rojo-claro text-rojo' : 'bg-miel-claro text-miel-oscuro'
       }`}
     >
       {fecha ? formatearFecha(fecha) : 'Nunca revisada'}
@@ -170,7 +170,7 @@ export default function RevisionesPendientes({ colmenas }) {
                 setPorPagina(Number(e.target.value)) // el value de un <select> siempre llega como texto
                 setPagina(1)
               }}
-              className="min-h-8 rounded-lg border border-borde-control bg-white px-2 text-pizarra focus:border-miel focus:ring-2 focus:ring-miel focus:outline-none"
+              className="min-h-8 rounded-lg border border-borde-control bg-white px-2 text-pizarra focus:border-miel focus:ring-2 focus:ring-pizarra focus:outline-none"
             >
               {[5, 10, 25].map((cantidad) => (
                 <option key={cantidad} value={cantidad}>

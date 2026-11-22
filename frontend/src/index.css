@@ -11,6 +11,9 @@
   --color-borde-control: #857f6f;
   --color-verde: #356e32;
   --color-rojo: #b3261e;
+  /* Fondos claros de los mensajes: rojo para errores, miel para avisos (texto en rojo o miel-oscuro encima) */
+  --color-rojo-claro: #f8e1df;
+  --color-miel-claro: #fff1cc;
 
   --font-titulo: 'Fredoka', sans-serif;
   --font-texto: 'Nunito', sans-serif;
@@ -30,6 +33,20 @@
   /* Foco visible en todos los controles (WCAG 2.4.7) */
   :focus-visible {
     @apply outline-3 outline-offset-2 outline-pizarra;
+  }
+
+  /* Lo que pinta el navegador también lleva los colores de Nectara:
+     casillas, cursor de escritura, texto seleccionado y barras de scroll */
+  :root {
+    accent-color: var(--color-miel);
+    scrollbar-color: var(--color-borde-control) transparent;
+  }
+  input,
+  textarea {
+    caret-color: var(--color-miel-oscuro);
+  }
+  ::selection {
+    @apply bg-miel/40 text-pizarra;
   }
 }
 

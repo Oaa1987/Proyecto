@@ -108,7 +108,7 @@ export default function FormularioReina({ colmenaId, onCreada }) {
       <p
         role="alert"
         className={
-          errorGeneral ? 'rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'
+          errorGeneral ? 'rounded-lg bg-rojo-claro px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'
         }
       >
         {errorGeneral}

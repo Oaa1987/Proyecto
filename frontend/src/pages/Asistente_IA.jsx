@@ -162,7 +162,7 @@ export default function AsistenteIA() {
               maxLength={1000}
               rows={4}
               placeholder="Por ejemplo: ¿cuándo conviene tratar contra la varroa?"
-              className="block w-full rounded-lg border border-borde-control bg-white p-3 pr-16 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-miel"
+              className="block w-full rounded-lg border border-borde-control bg-white p-3 pr-16 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra"
             />
             <button
               type="submit"
@@ -183,7 +183,7 @@ export default function AsistenteIA() {
         {/* role="alert" hace que el lector de pantalla lea el error en cuanto aparece */}
         <p
           role="alert"
-          className={error ? 'rounded-lg bg-[#f8e1df] px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'}
+          className={error ? 'rounded-lg bg-rojo-claro px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'}
         >
           {error}
         </p>
@@ -230,7 +230,7 @@ export default function AsistenteIA() {
       {anteriores.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-4 text-xl">Consultas anteriores</h2>
-          <p className="mb-1 text-gris text-ls">Se muestran las últimas 10 consultas.</p>
+          <p className="mb-1 text-sm text-gris">Se muestran las últimas 10 consultas.</p>
           <ul className="grid gap-3">
             {anteriores.map((consulta) => (
               <li key={consulta.id}>
