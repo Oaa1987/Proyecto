@@ -1,36 +1,112 @@
-import { useEffect, useState } from 'react'
-import { Archive, Hexagon, Users } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Trash2 } from 'lucide-react'
 import api from '../api/client'
 import { mensajeDeError } from '../api/errores'
-import TarjetaResumen from '../components/TarjetaResumen'
+import Campo from '../components/Campo'
+import Modal from '../components/Modal'
 
 // created_at llega como fecha y hora en UTC: se pasa a la hora local antes de mostrar el día
 const formatearAlta = (fecha) =>
   new Date(fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
 
-// Administración, fase 1: cuentas con cuántos apiarios y colmenas tienen, y los totales.
-// La protección real está en el servidor (Gate "administrar"): a un apicultor la API le da 403
-export default function Admin() {
-  const [datos, setDatos] = useState(null) // null = aún no ha llegado
+// El 403 de Laravel llega en inglés: aquí se explica en español según lo que se intentaba
+function mensajeAdmin(err, si403) {
+  return err.response?.status === 403 ? si403 : mensajeDeError(err)
+}
+
+// Ficha para borrar la cuenta de un apicultor: avisa de lo que se pierde y pide la contraseña del admin
+function BorrarCuenta({ cuenta, onBorrada, onCancelar }) {
+  const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [cargando, setCargando] = useState(false)
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setError('')
+    setCargando(true)
+    try {
+      await api.delete(`/admin/usuarios/${cuenta.id}`, { data: { password } })
+      onBorrada(cuenta)
+    } catch (err) {
+      setError(mensajeAdmin(err, 'Desde aquí solo se pueden borrar cuentas de apicultores.'))
+      setCargando(false)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <p className="text-gris">
+        Se borrarán la cuenta de <strong className="text-pizarra">{cuenta.name}</strong> ({cuenta.email}) y
+        todos sus apiarios, colmenas e historial, y se cerrarán sus sesiones. No se puede deshacer.
+      </p>
+      <Campo
+        id="password-admin"
+        etiqueta="Tu contraseña, para confirmar"
+        type="password"
+        required
+        autoComplete="current-password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
+      <p
+        role="alert"
+        className={error ? 'rounded-lg bg-rojo-claro px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'}
+      >
+        {error}
+      </p>
+      {/* Mismo orden que en el resto de borrados: Cancelar primero */}
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <button
+          type="button"
+          onClick={onCancelar}
+          className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-[52px]"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          disabled={cargando}
+          className="min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+        >
+          {cargando ? 'Borrando…' : 'Borrar la cuenta'}
+        </button>
+      </div>
+    </form>
+  )
+}
+
+// Administración: lista de cuentas y borrar las de apicultores.
+// La protección real está en el servidor (Gate "administrar" y AdminDestroyUserRequest)
+export default function Admin() {
+  const [cuentas, setCuentas] = useState(null) // null = aún no ha llegado
+  const [error, setError] = useState('')
+  const [aviso, setAviso] = useState('')
+  const [aBorrar, setABorrar] = useState(null) // la cuenta de la ficha de borrado abierta
+  // El botón que abrió la ficha desaparece con la fila: el foco pasa al aviso para no perderse
+  const avisoRef = useRef(null)
 
   useEffect(() => {
     document.title = 'Administración · Nectara'
     api
       .get('/admin/usuarios')
-      .then(({ data }) => setDatos(data))
-      // El 403 del Gate trae el mensaje de Laravel en inglés: aquí se explica en español
-      .catch((err) =>
-        setError(
-          err.response?.status === 403 ? 'Esta página es solo para administradores.' : mensajeDeError(err),
-        ),
-      )
+      .then(({ data }) => setCuentas(data))
+      .catch((err) => setError(mensajeAdmin(err, 'Esta página es solo para administradores.')))
   }, [])
+
+  useEffect(() => {
+    if (aviso) avisoRef.current?.focus()
+  }, [aviso])
+
+  function borrada(cuenta) {
+    setABorrar(null)
+    setCuentas((lista) => lista.filter((c) => c.id !== cuenta.id))
+    setAviso(`Se ha borrado la cuenta de ${cuenta.name}.`)
+  }
 
   return (
     <>
       <h1 className="text-[28px]">Administración</h1>
-      <p className="mt-2 text-gris">Cuentas de Nectara y cuántos apiarios y colmenas tiene cada una.</p>
+      <p className="mt-2 text-gris">Cuentas de Nectara. Desde aquí puedes borrar la de un apicultor.</p>
 
       {error && (
         <p role="alert" className="mt-4 rounded-lg bg-rojo-claro px-3 py-2 text-sm font-semibold text-rojo">
@@ -38,21 +114,26 @@ export default function Admin() {
         </p>
       )}
 
-      {!datos && !error && (
+      {aviso && (
+        <p
+          ref={avisoRef}
+          tabIndex={-1}
+          role="status"
+          className="mt-4 max-w-xl rounded-lg bg-white px-3 py-2 font-semibold shadow-sm"
+        >
+          {aviso}
+        </p>
+      )}
+
+      {!cuentas && !error && (
         <p role="status" className="mt-6 text-gris">
           Cargando las cuentas…
         </p>
       )}
 
-      {datos && (
+      {cuentas && (
         <>
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            <TarjetaResumen icono={Users} valor={datos.totales.usuarios} texto="Cuentas" />
-            <TarjetaResumen icono={Hexagon} valor={datos.totales.apiarios} texto="Apiarios" />
-            <TarjetaResumen icono={Archive} valor={datos.totales.colmenas} texto="Colmenas" />
-          </div>
-
-          <h2 className="mt-8 mb-3 text-xl">Cuentas</h2>
+          <h2 className="mt-6 mb-3 text-xl">Cuentas ({cuentas.length})</h2>
           {/* Igual que la tabla de tratamientos: en el móvil se desplaza de lado, también con el teclado */}
           <div
             className="overflow-x-auto rounded-xl bg-white shadow-sm"
@@ -72,16 +153,13 @@ export default function Admin() {
                   <th scope="col" className="p-3">
                     Alta
                   </th>
-                  <th scope="col" className="p-3 text-right">
-                    Apiarios
-                  </th>
-                  <th scope="col" className="p-3 text-right">
-                    Colmenas
+                  <th scope="col" className="p-3">
+                    <span className="sr-only">Acciones</span>
                   </th>
                 </tr>
               </thead>
               <tbody>
-                {datos.usuarios.map((cuenta) => (
+                {cuentas.map((cuenta) => (
                   <tr key={cuenta.id} className="border-b border-borde last:border-0">
                     <td className="p-3 font-bold">
                       {cuenta.name}
@@ -93,15 +171,35 @@ export default function Admin() {
                     </td>
                     <td className="p-3">{cuenta.email}</td>
                     <td className="p-3 whitespace-nowrap">{formatearAlta(cuenta.created_at)}</td>
-                    {/* tabular-nums: las cifras ocupan lo mismo y las columnas quedan alineadas */}
-                    <td className="p-3 text-right tabular-nums">{cuenta.apiarios_count}</td>
-                    <td className="p-3 text-right tabular-nums">{cuenta.colmenas_count}</td>
+                    <td className="px-3 py-1 text-right">
+                      {/* Los administradores no se borran desde aquí (tampoco lo deja la API) */}
+                      {cuenta.rol === 'apicultor' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAviso('')
+                            setABorrar(cuenta)
+                          }}
+                          aria-label={`Borrar la cuenta de ${cuenta.name}`}
+                          title="Borrar la cuenta"
+                          className="inline-flex size-11 items-center justify-center rounded-lg text-gris hover:bg-pizarra/5 hover:text-rojo"
+                        >
+                          <Trash2 size={20} aria-hidden="true" />
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         </>
+      )}
+
+      {aBorrar && (
+        <Modal titulo="Borrar una cuenta" onCerrar={() => setABorrar(null)}>
+          <BorrarCuenta cuenta={aBorrar} onBorrada={borrada} onCancelar={() => setABorrar(null)} />
+        </Modal>
       )}
     </>
   )
