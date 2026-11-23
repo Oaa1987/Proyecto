@@ -96,6 +96,7 @@
 .hoja-libreta {
   --linea: 1.75rem;
   --margen: 2.75rem;
+  --agujero: 1.25rem; /* distancia del centro de los agujeros al borde izquierdo */
   padding: var(--linea) 1rem var(--linea) calc(var(--margen) + 0.75rem);
   line-height: var(--linea);
   border-radius: 0.75rem;
@@ -103,7 +104,7 @@
   background:
     /* agujeros de la anilla: un círculo color crema con borde, centrado en un renglón de cada dos */
     radial-gradient(
-        circle at 1.25rem calc(var(--linea) / 2),
+        circle at var(--agujero) calc(var(--linea) / 2),
         var(--color-crema) 0.4rem,
         var(--color-borde) 0.4rem 0.5rem,
         transparent 0.55rem
@@ -136,9 +137,24 @@
   background: transparent;
   box-shadow: none;
 }
-/* La papelera ocupa un renglón de alto (28 px, por encima de los 24 px mínimos de WCAG) */
+/* La papelera ocupa un renglón de alto (28 px, por encima de los 24 px mínimos de WCAG).
+   min-height y no height: si el usuario agranda el texto, crece en vez de cortarse */
 .hoja-libreta li button {
-  height: var(--linea);
+  height: auto;
+  min-height: var(--linea);
+}
+/* En el móvil el margen se estrecha para dejar más ancho a las tareas */
+@media (width < 40rem) {
+  .hoja-libreta {
+    --margen: 2rem;
+    --agujero: 0.9rem;
+  }
+}
+/* En alto contraste (Windows) el navegador quita gradientes y sombras: un borde marca dónde está la hoja */
+@media (forced-colors: active) {
+  .hoja-libreta {
+    border: 1px solid CanvasText;
+  }
 }
 
 /* Respeta a quien pide menos movimiento en su sistema */
