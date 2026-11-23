@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import EstructuraApp from './components/EstructuraApp'
 import RutaPrivada from './components/RutaPrivada'
@@ -11,7 +12,8 @@ import Login from './pages/Login'
 import NoEncontrada from './pages/NoEncontrada'
 import NuevoApiario from './pages/NuevoApiario'
 import Panel from './pages/Panel'
-import AsistenteIA from './pages/Asistente_IA'
+// MaIA se carga aparte, solo al abrirla: arrastra react-markdown y remark-gfm, que nadie más usa
+const AsistenteIA = lazy(() => import('./pages/Asistente_IA'))
 import Perfil from './pages/Perfil'
 import Privacidad from './pages/Privacidad'
 import Registro from './pages/Registro'
@@ -45,7 +47,14 @@ function App() {
             <Route path="/apiarios/:id" element={<FichaApiario />} />
             <Route path="/apiarios/:id/tratamientos" element={<RegistroTratamientos />} />
             <Route path="/colmenas/:id" element={<FichaColmena />} />
-            <Route path="/asistente-ia" element={<AsistenteIA />} />
+            <Route
+              path="/asistente-ia"
+              element={
+                <Suspense fallback={<p className="text-gris">Cargando...</p>}>
+                  <AsistenteIA />
+                </Suspense>
+              }
+            />
             <Route path="/perfil" element={<Perfil />} />
           </Route>
 

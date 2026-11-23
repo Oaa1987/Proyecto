@@ -12,6 +12,8 @@ export default function PantallaAcceso({ children }) {
       <img
         src={portada}
         alt="Nectara"
+        // Es lo más grande de la pantalla (LCP): que el navegador la pida antes que el resto
+        fetchPriority="high"
         // La imagen es cuadrada. En vertical, la proporción fija encuadra siempre el logo sin cortar la
         // colmena; en el móvil en horizontal no cabe y se oculta; desde 1024 px se ve entera
         className="aspect-[8/5] w-full object-cover object-[center_6%] max-lg:landscape:hidden lg:aspect-auto lg:h-full lg:w-1/2 lg:object-contain lg:object-bottom"

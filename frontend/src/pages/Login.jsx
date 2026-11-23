@@ -56,7 +56,9 @@ export default function Login() {
           id="email"
           etiqueta="Email"
           type="email"
-          autoComplete="email"
+          // username y no email: es el valor que reconocen los gestores de contraseñas para emparejar email y clave
+          autoComplete="username"
+          spellCheck={false}
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}

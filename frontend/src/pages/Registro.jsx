@@ -102,7 +102,9 @@ export default function Registro() {
           name="email"
           etiqueta="Email"
           type="email"
-          autoComplete="email"
+          // username y no email: así el gestor de contraseñas guarda la clave nueva junto a este email
+          autoComplete="username"
+          spellCheck={false}
           required
           maxLength={255}
           value={datos.email}
