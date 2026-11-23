@@ -1,6 +1,6 @@
 # Manual de usuario de Nectara
 
-Nectara es un cuaderno de campo digital para apicultores. Sirve para llevar al día tus apiarios y colmenas, con sus reinas, revisiones, tratamientos y alimentaciones. Incluye **MaIA**, un asistente que contesta preguntas sobre apicultura y sobre tus propias colmenas.
+Nectara es un cuaderno de campo digital para apicultores. Sirve para llevar al día tus apiarios y colmenas, con sus reinas, revisiones, tratamientos y alimentaciones. Incluye **MaIA**, un asistente que te prepara una lista de tareas y contesta preguntas sobre apicultura y sobre tus propias colmenas.
 
 Dirección: **https://nectara.laravel.cloud**
 
@@ -60,9 +60,9 @@ El menú tiene cuatro apartados:
 
 | Apartado | Para qué |
 |---|---|
-| **Panel** | Resumen de tu explotación y colmenas que necesitan revisión |
+| **Panel** | Resumen de tu explotación y tus tareas pendientes |
 | **Apiarios** | Tus apiarios y, dentro de cada uno, sus colmenas |
-| **Asistente** | MaIA, el asistente de IA |
+| **Asistente** | MaIA, el asistente de IA: tareas y preguntas |
 | **Perfil** | Tus datos, tu contraseña y el borrado de la cuenta |
 
 En el ordenador y la tableta, el menú está a la izquierda. En el móvil está abajo, al alcance del pulgar.
@@ -80,19 +80,13 @@ Es lo primero que ves al entrar.
 - **Colmenas activas:** las activas sobre el total (por ejemplo, 3/5).
 - **Tratamientos en curso:** los que todavía no han terminado.
 
-**Tareas pendientes** lista las colmenas que llevan **más de 15 días sin revisar**. No aparecen las muertas ni las vendidas. La columna **Última revisión** te indica la urgencia por el color:
+**Tareas pendientes** muestra las **5 tareas más urgentes** que te ha preparado MaIA ([apartado 8](#tareas)):
 
-| Color | Significado |
-|---|---|
-| Amarillo | Entre 15 y 30 días sin revisar |
-| Rojo | Más de 30 días, o la colmena no se ha revisado nunca («Sin revisión») |
+- Marca la casilla cuando hayas hecho una tarea. Se queda tachada en el panel, por si te has equivocado y quieres desmarcarla.
+- Pulsa la colmena de una tarea para ir a su ficha.
+- **Ver todas** te lleva a la página de MaIA, donde están todas las tareas y donde puedes pedir más o borrarlas.
 
-Al pasar el ratón por la fecha (o llegar a ella con el tabulador) aparece cuántos días lleva sin revisar.
-
-Puedes:
-- Ordenar la lista por **Colmena** o por **Apiario** pulsando el título de la columna. La flecha indica el orden.
-- Pulsar una colmena para ir a su ficha.
-- Elegir cuántas colmenas ver por página en **Mostrar … por página**, abajo.
+Si no tienes ninguna, el panel te lo dice. Para tenerlas cada semana sin pedirlas, enciende las [tareas automáticas de los lunes](#tareas-automáticas-de-los-lunes).
 
 ## 5. Apiarios
 
@@ -204,8 +198,6 @@ Después de cada inspección, pulsa **⋯** y elige **Nueva revisión**:
 | **Estado general** | Bueno, Regular o Malo |
 | **Observaciones** | Texto libre |
 
-Al guardar una revisión, la colmena sale de las **Tareas pendientes** del panel.
-
 ### 6.4. Tratamientos
 
 Pulsa **⋯** y elige **Nuevo tratamiento**:
@@ -265,11 +257,47 @@ La hoja impresa lleva el apiario, el titular y el periodo, sin menús ni botones
 
 ## 8. MaIA, el asistente
 
-MaIA contesta preguntas de apicultura y preguntas sobre **tus** apiarios y colmenas.
+MaIA hace dos cosas, cada una en su pestaña:
 
-![MaIA](img/manual/asistente.png)
+- **Tareas** (la que se abre primero): MaIA mira tus colmenas y te prepara una lista de cosas que hacer.
+- **Preguntar:** MaIA contesta preguntas de apicultura y preguntas sobre **tus** apiarios y colmenas.
+
+Para cambiar de pestaña, púlsala. Con el teclado, las flechas **←** y **→** pasan de una a otra. Lo que hayas escrito en una pestaña se conserva al cambiar a la otra.
+
+### Tareas
+
+![Tareas de MaIA](img/manual/tareas.png)
+
+**Pedir tareas**
+
+1. Si quieres, escribe en **¿Qué necesitas?** lo que te interesa, por ejemplo «¿qué tengo que hacer esta semana?» o «prepara la invernada». Si lo dejas vacío, MaIA busca lo pendiente para los próximos días.
+2. Pulsa **Pedir tareas a MaIA**. Puede tardar unos segundos.
+3. MaIA añade **hasta 8 tareas** y un aviso dice cuántas. Si no encuentra nada pendiente, también te lo dice.
+
+Cada tarea tiene un título y, si MaIA los da, una explicación, una fecha y la colmena a la que se refiere. Pulsa la colmena para ir a su ficha. Si la fecha ya ha pasado y la tarea sigue pendiente, sale en rojo como **Atrasada**.
+
+**Marcar y borrar**
+
+- **Marcar como hecha:** pulsa la casilla o el título. La tarea pasa a **Hechas**, tachada. Para devolverla a pendientes, vuelve a pulsar la casilla.
+- **Borrar:** pulsa la **papelera** de la derecha. La tarea desaparece y durante unos segundos sale el botón **Deshacer** por si te has equivocado.
+
+En **Hechas** se ven las 10 últimas que has marcado.
+
+Las tareas se guardan: siguen ahí cuando vuelves, aunque cierres la sesión. Si pides tareas otra vez, las nuevas se **añaden** a las que ya tenías. MaIA conoce tus pendientes y procura no repetirlas; si aun así alguna sobra, bórrala. Puedes tener como mucho **50 tareas pendientes**: al llegar ahí, marca o borra algunas antes de pedir más.
+
+### Tareas automáticas de los lunes
+
+Si marcas **Crear tareas automáticamente cada lunes a las 7:00** (debajo del botón **Pedir tareas a MaIA**), MaIA revisa tus colmenas cada lunes por la mañana y te deja preparadas las tareas de la semana, sin que tengas que pedírselas. Las verás en el panel al entrar.
+
+- Está **apagado** de entrada. Se apaga igual que se enciende, desmarcándolo.
+- Para prepararlas, MaIA recibe cada lunes los datos de tus colmenas, igual que cuando le preguntas (ver [Qué datos ve MaIA](#qué-datos-ve-maia)).
+- Respeta el tope de 50 tareas pendientes: si ya lo has alcanzado, ese lunes no añade ninguna.
+
+> Las tareas las propone una inteligencia artificial a partir de tus datos. Son **orientativas**: revísalas antes de hacerlas.
 
 ### Preguntar
+
+![MaIA](img/manual/asistente.png)
 
 - **Escribiendo:** escribe la pregunta y pulsa el botón de la flecha o **Enter**. Para cambiar de línea sin enviar, **Mayúsculas + Enter**.
 - **Con la voz** (Chrome y Edge): pulsa el **micrófono**, permite el acceso la primera vez y habla. Cuando dejas de hablar un momento, o si vuelves a pulsar el micrófono, la pregunta se envía sola.
@@ -284,7 +312,7 @@ La respuesta puede tardar unos segundos. Si una tabla es más ancha que la panta
 
 ### Qué datos ve MaIA
 
-Para contestar, MaIA recibe los datos de tus apiarios y colmenas (nombres, colmenas, revisiones, tratamientos…), pero **nunca tu nombre, tu email ni la ubicación de tus apiarios**.
+Para proponer tareas y para contestar, MaIA recibe los datos de tus apiarios y colmenas (nombres, colmenas, revisiones, tratamientos…), pero **nunca tu nombre, tu email ni la ubicación de tus apiarios**.
 
 Las respuestas las genera una inteligencia artificial y son **orientativas**: pueden contener errores. Para decisiones sanitarias, consulta con tu veterinario o tu asociación.
 
@@ -324,7 +352,7 @@ Comprueba tu conexión a internet y vuelve a intentarlo.
 Tu navegador no admite el dictado por voz. Usa Chrome o Edge, o escribe la pregunta.
 
 **MaIA tarda mucho o da un error.**
-El servicio de IA a veces tiene mucha demanda. Espera un poco y vuelve a preguntar.
+El servicio de IA a veces tiene mucha demanda. Espera un poco y vuelve a preguntar o a pedir las tareas. Para no gastar el servicio, cada cuenta puede hacer como mucho 10 peticiones a MaIA por minuto, contando preguntas y tareas.
 
 **¿Cómo corrijo una revisión, un tratamiento o una alimentación mal apuntados?**
 De momento no se pueden editar ni borrar una vez guardados. Lo que sí se puede editar es el apiario, la colmena y la fecha de fin de un tratamiento en curso.
