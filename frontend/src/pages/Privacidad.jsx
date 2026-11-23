@@ -4,7 +4,7 @@ import PaginaLegal from '../components/PaginaLegal'
 // Política de privacidad: información de los artículos 13 del RGPD y 11 de la LOPDGDD
 export default function Privacidad() {
   return (
-    <PaginaLegal titulo="Política de privacidad" actualizada="17/11/2026">
+    <PaginaLegal titulo="Política de privacidad" actualizada="22/11/2026">
       <p>
         Esta política explica qué datos personales trata Nectara, para qué y cómo puedes ejercer tus derechos,
         según el Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica 3/2018 de Protección de Datos Personales y
@@ -59,8 +59,14 @@ export default function Privacidad() {
               <td>Ejecución del contrato: las condiciones que aceptas al registrarte (6.1.b)</td>
             </tr>
             <tr>
-              <td>Responder a tus preguntas con el asistente de IA y analizar tus propios datos</td>
-              <td>Ejecución del contrato, solo cuando tú usas el asistente (6.1.b)</td>
+              <td>
+                Responder a tus preguntas con el asistente de IA, proponerte tareas y analizar tus propios
+                datos
+              </td>
+              <td>
+                Ejecución del contrato, solo cuando tú usas el asistente o enciendes sus tareas automáticas
+                (6.1.b)
+              </td>
             </tr>
             <tr>
               <td>
@@ -95,6 +101,12 @@ export default function Privacidad() {
         intermediario que la reenvía al modelo de IA que genera la respuesta. Con los modelos gratuitos, el
         proveedor del modelo puede guardar las preguntas y usarlas para mejorar sus servicios: no escribas en
         el asistente datos personales.
+      </p>
+      <p>
+        Si enciendes <strong>Crear tareas automáticamente cada lunes</strong>, Nectara envía esos mismos datos
+        (nunca tu nombre, tu email ni la ubicación de tus apiarios) cada lunes a las 7:00, sin que hagas nada,
+        para que el asistente te prepare las tareas de la semana. Está apagado de entrada y puedes apagarlo
+        cuando quieras en la página del asistente.
       </p>
 
       <h2>5. Quién recibe tus datos</h2>

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import api from '../api/client'
 import { useAuth } from '../context/useAuth'
 import TarjetaResumen from '../components/TarjetaResumen'
-import RevisionesPendientes from '../components/RevisionesPendientes'
+import TareasPanel from '../components/TareasPanel'
 
 // El primer return que se cumple corta la función: nunca salen dos saludos juntos
 function saludo() {
@@ -97,8 +97,7 @@ export default function Panel() {
             />
           </div>
 
-          {/* Solo sale si hay alguna: sin colmenas pendientes, el panel no muestra una lista vacía */}
-          {resumen.sin_revisar.length > 0 && <RevisionesPendientes colmenas={resumen.sin_revisar} />}
+          <TareasPanel />
         </>
       )}
     </>

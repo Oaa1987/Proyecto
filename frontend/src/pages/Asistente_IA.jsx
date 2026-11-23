@@ -4,6 +4,7 @@ import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import api from '../api/client'
 import { mensajeDeError } from '../api/errores'
+import TareasMaIA from '../components/TareasMaIA'
 
 // Dictado por voz del propio navegador (Web Speech API). Chrome y Edge lo tienen; Firefox no,
 // y en ese caso no se muestra el botón del micrófono
@@ -15,9 +16,74 @@ const MAX_ANTERIORES = 10
 // Estilos para el Markdown de las respuestas: los [&_x] dan estilo a las etiquetas que genera
 const claseMarkdown =
   'space-y-3 [&_h3]:text-lg [&_h3]:font-bold [&_ol]:list-decimal [&_ol]:pl-5 [&_table]:block [&_table]:overflow-x-auto [&_table]:text-sm [&_td]:border [&_td]:border-borde-control [&_td]:p-2 [&_th]:border [&_th]:border-borde-control [&_th]:p-2 [&_th]:text-left [&_ul]:list-disc [&_ul]:pl-5'
+// Pestañas de la página: las tareas primero, porque es lo que se usa a diario
+const pestanas = [
+  { id: 'tareas', texto: 'Tareas' },
+  { id: 'preguntar', texto: 'Preguntar' },
+]
+
+// Página de MaIA con dos pestañas: las tareas que propone a partir de tus colmenas y las preguntas de apicultura
+export default function AsistenteIA() {
+  const [activa, setActiva] = useState('tareas')
+
+  useEffect(() => {
+    document.title = 'Asistente IA · Nectara'
+  }, [])
+
+  // Patrón ARIA de pestañas: solo la activa entra con el tabulador y las flechas cambian de pestaña.
+  // shortcut: hecho a mano y no con focusgroup, que solo tiene Chrome; con más pestañas, valorar su polyfill
+  function teclaEnPestanas(e) {
+    const actual = pestanas.findIndex((p) => p.id === activa)
+    const destino = { ArrowRight: actual + 1, ArrowLeft: actual - 1, Home: 0, End: pestanas.length - 1 }[e.key]
+    if (destino === undefined) return
+    e.preventDefault()
+    const nueva = pestanas[(destino + pestanas.length) % pestanas.length]
+    setActiva(nueva.id)
+    document.getElementById(`pestana-${nueva.id}`).focus()
+  }
+
+  return (
+    <>
+      <h1 className="mb-2 text-[28px]">MaIA, tu asistente de IA</h1>
+      {/* Reglamento europeo de IA (art. 50): hay que avisar de que se habla con una IA */}
+      <p className="mb-4 text-gris">
+        Pide a MaIA tus tareas o pregúntale sobre apicultura. Lo que propone lo genera una inteligencia
+        artificial y es orientativo. Para hacerlo, MaIA recibe los datos de tus apiarios y colmenas, pero nunca
+        tu nombre, tu email ni la ubicación de tus apiarios.
+      </p>
+
+      <div role="tablist" aria-label="MaIA" onKeyDown={teclaEnPestanas} className="mb-6 flex border-b border-borde">
+        {pestanas.map((pestana) => (
+          <button
+            key={pestana.id}
+            id={`pestana-${pestana.id}`}
+            type="button"
+            role="tab"
+            aria-selected={activa === pestana.id}
+            tabIndex={activa === pestana.id ? 0 : -1}
+            onClick={() => setActiva(pestana.id)}
+            // La pestaña activa se marca con una raya debajo (no solo con color) que no ocupa sitio
+            className="relative min-h-12 px-5 font-bold text-gris hover:text-pizarra aria-selected:text-pizarra after:absolute after:inset-x-0 after:-bottom-px after:border-b-4 after:border-transparent aria-selected:after:border-miel"
+          >
+            {pestana.texto}
+          </button>
+        ))}
+      </div>
+
+      {/* Las dos se quedan montadas y solo se ocultan: al cambiar de pestaña no se pierde lo escrito */}
+      <div role="tabpanel" aria-labelledby="pestana-tareas" hidden={activa !== 'tareas'}>
+        <TareasMaIA />
+      </div>
+      <div role="tabpanel" aria-labelledby="pestana-preguntar" hidden={activa !== 'preguntar'}>
+        <Preguntar />
+      </div>
+    </>
+  )
+}
+
 // Preguntas de apicultura al asistente (RF-30). La pregunta va a nuestra API, que es quien llama
 // a la IA: la clave del servicio nunca llega al navegador
-export default function AsistenteIA() {
+function Preguntar() {
   const [pregunta, setPregunta] = useState('')
   const [respuesta, setRespuesta] = useState('')
   const [cargando, setCargando] = useState(false)
@@ -27,7 +93,6 @@ export default function AsistenteIA() {
   const reconocimiento = useRef(null)
 
   useEffect(() => {
-    document.title = 'Asistente IA · Nectara'
     // RF-32: las consultas anteriores. Si fallan, la página sigue sirviendo para preguntar
     api
       .get('/asistente')
@@ -138,14 +203,6 @@ export default function AsistenteIA() {
 
   return (
     <>
-      <h1 className="mb-2 text-[28px]">MaIA, tu asistente de IA</h1>
-      {/* Reglamento europeo de IA (art. 50): hay que avisar de que se habla con una IA */}
-      <p className="mb-4 text-gris">
-        Pregunta sobre apicultura o sobre tus colmenas. Las respuestas las genera una inteligencia artificial
-        y son orientativas. Para responder, MaIA recibe los datos de tus apiarios y colmenas, pero nunca tu
-        nombre, tu email ni la ubicación de tus apiarios.
-      </p>
-
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div>
           <label htmlFor="pregunta" className="block text-sm font-bold text-gris">

@@ -28,6 +28,15 @@ class User extends Authenticatable
     ];
 
     /**
+     * Valores por defecto, los mismos que en la migración, para el usuario recién creado en memoria.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'tareas_automaticas' => false,
+    ];
+
+    /**
      * The attributes that should be hidden for serialization.
      *
      * @var list<string>
@@ -47,6 +56,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'tareas_automaticas' => 'boolean',
         ];
     }
 
@@ -64,6 +74,14 @@ class User extends Authenticatable
     public function consultasIa(): HasMany
     {
         return $this->hasMany(ConsultaIA::class);
+    }
+
+    /**
+     * Tareas del usuario: las que le propone MaIA a partir de sus colmenas.
+     */
+    public function tareas(): HasMany
+    {
+        return $this->hasMany(Tarea::class);
     }
 
     /**
