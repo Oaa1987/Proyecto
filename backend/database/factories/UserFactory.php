@@ -34,6 +34,16 @@ class UserFactory extends Factory
     }
 
     /**
+     * Cuenta de administrador (rol no está en $fillable: solo se pone así o desde la consola).
+     */
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'rol' => 'admin',
+        ]);
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static

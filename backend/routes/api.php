@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AlimentacionController;
 use App\Http\Controllers\Api\ApiarioController;
 use App\Http\Controllers\Api\AsistenteController;
@@ -55,4 +56,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/tareas/{tarea}', [TareaController::class, 'destroy']);
 
     Route::apiResource('apiarios', ApiarioController::class)->middlewareFor('destroy', 'throttle:6,1,borrar-apiario');
+
+    // Zona de administración: el Gate "administrar" (AppServiceProvider) da 403 a quien no es admin
+    Route::middleware('can:administrar')->prefix('admin')->group(function () {
+        Route::get('/usuarios', [AdminController::class, 'usuarios']);
+    });
 });
