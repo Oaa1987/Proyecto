@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import EstructuraApp from './components/EstructuraApp'
 import RutaPrivada from './components/RutaPrivada'
 import { AuthProvider } from './context/AuthProvider'
+import Admin from './pages/Admin'
 import Apiarios from './pages/Apiarios'
 import AvisoLegal from './pages/AvisoLegal'
 import Cookies from './pages/Cookies'
@@ -56,6 +57,7 @@ function App() {
               }
             />
             <Route path="/perfil" element={<Perfil />} />
+            <Route path="/admin" element={<Admin />} />
           </Route>
 
           {/* Cualquier otra dirección: página 404 (antes se redirigía al panel sin avisar) */}

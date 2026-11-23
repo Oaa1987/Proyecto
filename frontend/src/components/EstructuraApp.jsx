@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { CircleUser, Hexagon, House, LogOut, Sparkles } from 'lucide-react'
+import { CircleUser, Hexagon, House, LogOut, ShieldCheck, Sparkles } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
 import icono from '../assets/nectara-icono.webp'
 import fondoApiarios from '../assets/fondo-apiarios.svg'
@@ -19,6 +19,8 @@ const secciones = [
   { ruta: '/asistente-ia', texto: 'Asistente', Icono: Sparkles },
   { ruta: '/perfil', texto: 'Perfil', Icono: CircleUser },
 ]
+// Solo la ve el administrador. Ocultarla es comodidad: quien protege los datos es la API (403)
+const seccionAdmin = { ruta: '/admin', texto: 'Admin', Icono: ShieldCheck }
 
 // Paisaje de fondo de cada página, al pie del contenido. Para otra página, otra línea
 const fondos = {
@@ -91,8 +93,9 @@ export default function EstructuraApp() {
           aria-label="Principal"
           className="shrink-0 border-t border-borde bg-white md:flex md:w-24 md:flex-col md:border-t-0 md:border-r lg:w-56 print:hidden"
         >
-          <ul className="grid grid-cols-4 md:flex md:flex-col md:gap-2 md:p-3">
-            {secciones.map(({ ruta, texto, Icono }) => (
+          {/* grid-flow-col + auto-cols-fr: tantas columnas iguales como secciones (4, o 5 con Admin) */}
+          <ul className="grid grid-flow-col auto-cols-fr md:flex md:flex-col md:gap-2 md:p-3">
+            {(user.rol === 'admin' ? [...secciones, seccionAdmin] : secciones).map(({ ruta, texto, Icono }) => (
               <li key={ruta}>
                 {/* end solo en "Panel" (/): si no, se marcaría en todas las rutas, que empiezan por /.
                     Las demás siguen marcadas en sus subpáginas (/apiarios/3 marca "Apiarios") */}
