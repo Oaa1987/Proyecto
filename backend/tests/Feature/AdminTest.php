@@ -12,49 +12,83 @@ class AdminTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_el_admin_ve_las_cuentas_con_sus_apiarios_colmenas_y_los_totales(): void
+    public function test_el_admin_ve_las_cuentas_solo_con_sus_datos_generales(): void
     {
         $admin = User::factory()->admin()->create();
-        $apiario = Apiario::factory()->create();
-        Colmena::factory()->count(2)->for($apiario)->create();
-        Colmena::factory()->create(); // otra cuenta, con su propio apiario
+        $apicultor = User::factory()->create();
 
         $respuesta = $this->actingAs($admin, 'sanctum')
             ->getJson('/api/admin/usuarios')
             ->assertOk()
-            ->assertJsonPath('totales', ['usuarios' => 3, 'apiarios' => 2, 'colmenas' => 3])
-            ->assertJsonCount(3, 'usuarios');
+            ->assertJsonCount(2);
 
-        $cuenta = collect($respuesta->json('usuarios'))->firstWhere('id', $apiario->user_id);
-        $this->assertSame($apiario->user->email, $cuenta['email']);
-        $this->assertSame(1, $cuenta['apiarios_count']);
-        $this->assertSame(2, $cuenta['colmenas_count']);
-    }
-
-    public function test_la_lista_no_lleva_contrasenas_ni_otros_datos_de_la_cuenta(): void
-    {
-        $admin = User::factory()->admin()->create();
-
-        $cuenta = $this->actingAs($admin, 'sanctum')
-            ->getJson('/api/admin/usuarios')
-            ->assertOk()
-            ->json('usuarios.0');
-
-        $this->assertEqualsCanonicalizing(
-            ['id', 'name', 'email', 'rol', 'created_at', 'apiarios_count', 'colmenas_count'],
-            array_keys($cuenta),
-        );
+        $cuenta = collect($respuesta->json())->firstWhere('id', $apicultor->id);
+        $this->assertSame($apicultor->email, $cuenta['email']);
+        // Nada de contraseñas ni de otros campos de la cuenta
+        $this->assertEqualsCanonicalizing(['id', 'name', 'email', 'rol', 'created_at'], array_keys($cuenta));
     }
 
     public function test_un_apicultor_no_puede_entrar_en_la_administracion(): void
     {
+        $otro = User::factory()->create();
+
         $this->actingAs(User::factory()->create(), 'sanctum')
             ->getJson('/api/admin/usuarios')
             ->assertForbidden();
+
+        $this->deleteJson("/api/admin/usuarios/{$otro->id}", ['password' => 'password'])->assertForbidden();
+        $this->assertModelExists($otro);
     }
 
     public function test_sin_sesion_no_se_puede_entrar_en_la_administracion(): void
     {
         $this->getJson('/api/admin/usuarios')->assertUnauthorized();
+        $this->deleteJson('/api/admin/usuarios/1')->assertUnauthorized();
+    }
+
+    public function test_el_admin_borra_un_apicultor_con_todos_sus_datos_y_sus_sesiones(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $colmena = Colmena::factory()->create();
+        $apicultor = $colmena->apiario->user;
+        $apicultor->createToken('nectara');
+
+        $this->actingAs($admin, 'sanctum')
+            ->deleteJson("/api/admin/usuarios/{$apicultor->id}", ['password' => 'password'])
+            ->assertNoContent();
+
+        $this->assertModelMissing($apicultor);
+        $this->assertModelMissing($colmena->apiario);
+        $this->assertModelMissing($colmena);
+        $this->assertDatabaseMissing('personal_access_tokens', ['tokenable_id' => $apicultor->id]);
+    }
+
+    public function test_sin_la_contrasena_correcta_no_se_borra(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $apicultor = User::factory()->create();
+
+        $this->actingAs($admin, 'sanctum')
+            ->deleteJson("/api/admin/usuarios/{$apicultor->id}", ['password' => 'otra-cosa'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('password');
+
+        $this->assertModelExists($apicultor);
+    }
+
+    public function test_el_admin_no_puede_borrarse_a_si_mismo_ni_a_otro_admin(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $otroAdmin = User::factory()->admin()->create();
+        Apiario::factory()->for($otroAdmin)->create();
+
+        $this->actingAs($admin, 'sanctum')
+            ->deleteJson("/api/admin/usuarios/{$admin->id}", ['password' => 'password'])
+            ->assertForbidden();
+        $this->deleteJson("/api/admin/usuarios/{$otroAdmin->id}", ['password' => 'password'])
+            ->assertForbidden();
+
+        $this->assertModelExists($admin);
+        $this->assertModelExists($otroAdmin);
     }
 }

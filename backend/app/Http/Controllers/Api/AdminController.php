@@ -3,33 +3,37 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Apiario;
-use App\Models\Colmena;
+use App\Http\Requests\AdminDestroyUserRequest;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 
 class AdminController extends Controller
 {
     /**
-     * Lista de cuentas con cuántos apiarios y colmenas tiene cada una, y los totales.
-     * Solo datos generales: nada de lo que hay dentro de los apiarios. El permiso lo pone la ruta (can:administrar).
+     * Lista de cuentas: solo datos generales, nada de lo que hay dentro de los apiarios.
+     * El permiso lo pone la ruta (can:administrar).
      */
     public function usuarios(): JsonResponse
     {
         // shortcut: sin paginar, vale mientras haya pocos cientos de cuentas; con más, paginate()
-        $usuarios = User::query()
-            ->select(['id', 'name', 'email', 'rol', 'created_at'])
-            ->withCount(['apiarios', 'colmenas'])
-            ->latest()
-            ->get();
+        return response()->json(
+            User::query()->select(['id', 'name', 'email', 'rol', 'created_at'])->latest()->get(),
+        );
+    }
 
-        return response()->json([
-            'totales' => [
-                'usuarios' => $usuarios->count(),
-                'apiarios' => Apiario::count(),
-                'colmenas' => Colmena::count(),
-            ],
-            'usuarios' => $usuarios,
-        ]);
+    /**
+     * Borra la cuenta de un apicultor con todos sus datos (las claves ajenas van en cascada),
+     * igual que cuando la borra él mismo desde Perfil. Quién se puede borrar lo decide el Form Request.
+     */
+    public function destroy(AdminDestroyUserRequest $request, User $user): Response
+    {
+        DB::transaction(function () use ($user) {
+            $user->tokens()->delete(); // cierra sus sesiones abiertas
+            $user->delete();
+        });
+
+        return response()->noContent();
     }
 }
