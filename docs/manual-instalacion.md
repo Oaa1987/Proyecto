@@ -253,7 +253,14 @@ php artisan db:seed --force
 
 En el lienzo del entorno, abrir la caja **App**, activar **Scheduler**, **Save** y **Deploy**.
 
-Cloud ejecuta entonces cada minuto `php artisan schedule:run`, y Laravel lanza las tareas de `backend/routes/console.php`. Ahora mismo hay una: cada día borra los tokens de sesión caducados (`sanctum:prune-expired`).
+Cloud ejecuta entonces cada minuto `php artisan schedule:run`, y Laravel lanza las tareas de `backend/routes/console.php`. Ahora mismo hay dos:
+
+| Comando | Cuándo | Qué hace |
+|---|---|---|
+| `sanctum:prune-expired --hours=24` | Cada día | Borra los tokens de sesión caducados |
+| `tareas:semanales` | Los lunes a las 7:00 (hora de Madrid) | MaIA prepara las tareas de la semana a quien tiene activadas las tareas automáticas |
+
+Sin el scheduler activado, las tareas automáticas de los lunes no se generan.
 
 ### 7.6. Dominio
 
