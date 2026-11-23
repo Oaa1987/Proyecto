@@ -240,7 +240,7 @@ export default function TareasMaIA() {
       </div>
 
       {tareas === null ? null : (
-        <>
+        <div className="hoja-libreta">
           <section>
             <h2 className="mb-3 text-xl">Pendientes ({tareas.pendientes.length})</h2>
             {tareas.pendientes.length === 0 ? (
@@ -257,7 +257,7 @@ export default function TareasMaIA() {
               <ListaTareas tareas={tareas.hechas} onMarcar={marcar} onBorrar={borrar} />
             </section>
           )}
-        </>
+        </div>
       )}
     </div>
   )

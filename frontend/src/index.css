@@ -90,6 +90,57 @@
   }
 }
 
+/* Hoja de libreta donde se apuntan las tareas de MaIA: renglones, margen rojo y agujeros.
+   Fuera de @layer a propósito: así manda sobre las clases de Tailwind de las tarjetas que lleva dentro.
+   Todo mide un renglón (--linea) para que el texto caiga sobre las rayas */
+.hoja-libreta {
+  --linea: 1.75rem;
+  --margen: 2.75rem;
+  padding: var(--linea) 1rem var(--linea) calc(var(--margen) + 0.75rem);
+  line-height: var(--linea);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  background:
+    /* agujeros de la anilla: un círculo color crema con borde, centrado en un renglón de cada dos */
+    radial-gradient(
+        circle at 1.25rem calc(var(--linea) / 2),
+        var(--color-crema) 0.4rem,
+        var(--color-borde) 0.4rem 0.5rem,
+        transparent 0.55rem
+      )
+      0 0 / 100% calc(var(--linea) * 2) repeat-y,
+    /* línea roja del margen */
+    linear-gradient(to right, transparent var(--margen), #e3a39c var(--margen) calc(var(--margen) + 2px), transparent 0),
+    /* renglones azules, uno al final de cada línea */
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--linea) - 1px), #cddbea 0 var(--linea)),
+    #fffdf7;
+}
+.hoja-libreta * {
+  line-height: var(--linea);
+}
+.hoja-libreta h2,
+.hoja-libreta p,
+.hoja-libreta ul {
+  margin: 0;
+}
+.hoja-libreta ul {
+  gap: 0;
+}
+.hoja-libreta section + section {
+  margin-top: var(--linea);
+}
+/* Las tareas se escriben en la hoja, no en tarjetas */
+.hoja-libreta li {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+/* La papelera ocupa un renglón de alto (28 px, por encima de los 24 px mínimos de WCAG) */
+.hoja-libreta li button {
+  height: var(--linea);
+}
+
 /* Respeta a quien pide menos movimiento en su sistema */
 @media (prefers-reduced-motion: reduce) {
   *,
