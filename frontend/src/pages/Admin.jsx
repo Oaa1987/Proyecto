@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Trash2 } from 'lucide-react'
 import api from '../api/client'
 import { mensajeDeError } from '../api/errores'
@@ -80,7 +81,8 @@ function BorrarCuenta({ cuenta, onBorrada, onCancelar }) {
 export default function Admin() {
   const [cuentas, setCuentas] = useState(null) // null = aún no ha llegado
   const [error, setError] = useState('')
-  const [aviso, setAviso] = useState('')
+  // Si se llega redirigido desde una página de apicultor, EstructuraApp manda aquí el porqué
+  const [aviso, setAviso] = useState(useLocation().state?.aviso ?? '')
   const [aBorrar, setABorrar] = useState(null) // la cuenta de la ficha de borrado abierta
   // El botón que abrió la ficha desaparece con la fila: el foco pasa al aviso para no perderse
   const avisoRef = useRef(null)

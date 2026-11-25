@@ -46,7 +46,12 @@ export default function EstructuraApp() {
   // La cuenta admin es para administrar, no para llevar colmenas: fuera de su zona y su perfil
   // (panel, apiarios, colmenas, MaIA...) va a /admin. Las páginas legales no pasan por aquí
   if (esAdmin && !seccionesAdmin.some(({ ruta }) => ruta === pathname)) {
-    return <Navigate to="/admin" replace />
+    // Al entrar en / (tras el login o con el logo) no hay nada que explicar; en otra página, sí
+    const aviso =
+      pathname === '/'
+        ? undefined
+        : 'La cuenta de administrador es para administrar: no puede gestionar apiarios, colmenas ni usar MaIA.'
+    return <Navigate to="/admin" replace state={{ aviso }} />
   }
   // La ficha de un apiario (/apiarios/3) lleva un prado que ocupa toda la zona: sus colmenas se posan en él.
   // La de una colmena (/colmenas/5), el mismo cielo sin el campo: abajo va el cuadro de panal
