@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { CircleUser, Hexagon, House, LogOut, ShieldCheck, Sparkles } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
 import icono from '../assets/nectara-icono.webp'
@@ -19,8 +19,12 @@ const secciones = [
   { ruta: '/asistente-ia', texto: 'Asistente', Icono: Sparkles },
   { ruta: '/perfil', texto: 'Perfil', Icono: CircleUser },
 ]
-// Solo la ve el administrador. Ocultarla es comodidad: quien protege los datos es la API (403)
-const seccionAdmin = { ruta: '/admin', texto: 'Admin', Icono: ShieldCheck }
+// El administrador solo ve su zona y su perfil. Ocultar o enseñar enlaces es comodidad:
+// quien protege los datos es la API (403 a quien no es admin)
+const seccionesAdmin = [
+  { ruta: '/admin', texto: 'Admin', Icono: ShieldCheck },
+  { ruta: '/perfil', texto: 'Perfil', Icono: CircleUser },
+]
 
 // Paisaje de fondo de cada página, al pie del contenido. Para otra página, otra línea
 const fondos = {
@@ -37,6 +41,12 @@ const sinFondoEnMovil = ['/asistente-ia']
 export default function EstructuraApp() {
   const { user, logout } = useAuth()
   const { pathname } = useLocation()
+  const esAdmin = user.rol === 'admin'
+
+  // El panel no está en el menú del admin: al entrar (o al pulsar el logo) va a su zona
+  if (esAdmin && pathname === '/') {
+    return <Navigate to="/admin" replace />
+  }
   // La ficha de un apiario (/apiarios/3) lleva un prado que ocupa toda la zona: sus colmenas se posan en él.
   // La de una colmena (/colmenas/5), el mismo cielo sin el campo: abajo va el cuadro de panal
   const esFichaApiario = /^\/apiarios\/\d+$/.test(pathname)
@@ -63,8 +73,8 @@ export default function EstructuraApp() {
 
       <header className="z-20 flex h-14 shrink-0 items-center justify-between gap-3 bg-pizarra px-4 text-crema print:hidden">
         <Link
-          to="/"
-          aria-label="nectara: ir al panel"
+          to={esAdmin ? '/admin' : '/'}
+          aria-label={esAdmin ? 'nectara: ir a la administración' : 'nectara: ir al panel'}
           className="flex min-h-11 shrink-0 items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-miel"
         >
           <img src={icono} alt="" width="29" height="32" />
@@ -93,9 +103,9 @@ export default function EstructuraApp() {
           aria-label="Principal"
           className="shrink-0 border-t border-borde bg-white md:flex md:w-24 md:flex-col md:border-t-0 md:border-r lg:w-56 print:hidden"
         >
-          {/* grid-flow-col + auto-cols-fr: tantas columnas iguales como secciones (4, o 5 con Admin) */}
+          {/* grid-flow-col + auto-cols-fr: tantas columnas iguales como secciones (4, o 2 del admin) */}
           <ul className="grid grid-flow-col auto-cols-fr md:flex md:flex-col md:gap-2 md:p-3">
-            {(user.rol === 'admin' ? [...secciones, seccionAdmin] : secciones).map(({ ruta, texto, Icono }) => (
+            {(esAdmin ? seccionesAdmin : secciones).map(({ ruta, texto, Icono }) => (
               <li key={ruta}>
                 {/* end solo en "Panel" (/): si no, se marcaría en todas las rutas, que empiezan por /.
                     Las demás siguen marcadas en sus subpáginas (/apiarios/3 marca "Apiarios") */}
