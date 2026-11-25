@@ -26,7 +26,8 @@ class GenerarTareasSemanales extends Command
         $fallos = 0;
 
         // shortcut: una llamada a la IA tras otra (unos 30 s cada una); con muchos usuarios, pasarlo a una cola con un job por usuario
-        User::where('tareas_automaticas', true)->lazyById()->each(function (User $user) use ($asistente, &$creadas, &$fallos): void {
+        // Solo apicultores: si a alguien con el interruptor encendido se le hace admin, MaIA deja de recibir sus datos
+        User::where('tareas_automaticas', true)->where('rol', 'apicultor')->lazyById()->each(function (User $user) use ($asistente, &$creadas, &$fallos): void {
             try {
                 $creadas += $asistente->generarTareas($user, '¿Qué tareas tengo que hacer esta semana en mis colmenas?')->count();
             } catch (Throwable $e) {

@@ -6,6 +6,7 @@ use App\Models\Apiario;
 use App\Models\Colmena;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
 class AdminTest extends TestCase
@@ -52,6 +53,8 @@ class AdminTest extends TestCase
         $colmena = Colmena::factory()->create();
         $apicultor = $colmena->apiario->user;
         $apicultor->createToken('nectara');
+        // Queda en el log quién borró qué cuenta (solo ids)
+        Log::shouldReceive('notice')->once()->with("Admin {$admin->id} borró la cuenta {$apicultor->id}");
 
         $this->actingAs($admin, 'sanctum')
             ->deleteJson("/api/admin/usuarios/{$apicultor->id}", ['password' => 'password'])

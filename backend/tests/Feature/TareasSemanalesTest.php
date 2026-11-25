@@ -36,6 +36,17 @@ class TareasSemanalesTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_no_crea_tareas_a_un_admin_aunque_tenga_el_interruptor_encendido(): void
+    {
+        $admin = User::factory()->admin()->create(['tareas_automaticas' => true]);
+        Http::fake();
+
+        $this->artisan('tareas:semanales')->assertSuccessful();
+
+        $this->assertSame(0, $admin->tareas()->count());
+        Http::assertNothingSent();
+    }
+
     public function test_si_falla_con_un_usuario_sigue_con_los_demas(): void
     {
         $primero = User::factory()->create(['tareas_automaticas' => true]);

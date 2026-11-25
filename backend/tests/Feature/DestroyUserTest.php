@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Colmena;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -23,6 +24,30 @@ class DestroyUserTest extends TestCase
         $this->assertDatabaseMissing('users', ['id' => $usuario->id]);
         $this->assertDatabaseMissing('colmenas', ['id' => $colmena->id]);
         $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    public function test_el_ultimo_admin_no_puede_eliminar_su_cuenta(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin, 'sanctum')
+            ->deleteJson('/api/user', ['password' => 'password'])
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Eres el único administrador: nombra a otro antes de eliminar tu cuenta.');
+
+        $this->assertModelExists($admin);
+    }
+
+    public function test_un_admin_puede_eliminar_su_cuenta_si_queda_otro(): void
+    {
+        $admin = User::factory()->admin()->create();
+        User::factory()->admin()->create();
+
+        $this->actingAs($admin, 'sanctum')
+            ->deleteJson('/api/user', ['password' => 'password'])
+            ->assertNoContent();
+
+        $this->assertModelMissing($admin);
     }
 
     public function test_con_la_contrasena_incorrecta_no_se_borra_nada(): void

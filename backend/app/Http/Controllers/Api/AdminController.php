@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class AdminController extends Controller
 {
@@ -33,6 +34,9 @@ class AdminController extends Controller
             $user->tokens()->delete(); // cierra sus sesiones abiertas
             $user->delete();
         });
+
+        // Auditoría: queda quién borró qué cuenta y cuándo. Solo ids, sin email ni nombre (minimización de datos)
+        Log::notice("Admin {$request->user()->id} borró la cuenta {$user->id}");
 
         return response()->noContent();
     }

@@ -2,17 +2,24 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class DestroyUserRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Cualquiera puede borrar su cuenta, salvo el último administrador: Nectara se quedaría sin nadie
+     * que la administre. Response::deny() manda el porqué en el 403, en español.
      */
-    public function authorize(): bool
+    public function authorize(): Response
     {
-        return true;
+        $esUltimoAdmin = $this->user()->rol === 'admin' && User::where('rol', 'admin')->count() === 1;
+
+        return $esUltimoAdmin
+            ? Response::deny('Eres el único administrador: nombra a otro antes de eliminar tu cuenta.')
+            : Response::allow();
     }
 
     /**
