@@ -43,8 +43,9 @@ export default function EstructuraApp() {
   const { pathname } = useLocation()
   const esAdmin = user.rol === 'admin'
 
-  // El panel no está en el menú del admin: al entrar (o al pulsar el logo) va a su zona
-  if (esAdmin && pathname === '/') {
+  // La cuenta admin es para administrar, no para llevar colmenas: fuera de su zona y su perfil
+  // (panel, apiarios, colmenas, MaIA...) va a /admin. Las páginas legales no pasan por aquí
+  if (esAdmin && !seccionesAdmin.some(({ ruta }) => ruta === pathname)) {
     return <Navigate to="/admin" replace />
   }
   // La ficha de un apiario (/apiarios/3) lleva un prado que ocupa toda la zona: sus colmenas se posan en él.
