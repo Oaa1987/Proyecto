@@ -157,6 +157,34 @@ Copy-Item -Recurse -Force dist\* ..\backend\public\
 
 Esos archivos copiados están en el `.gitignore` del backend: no se suben al repositorio.
 
+### 4.1. Nombrar un administrador
+
+Una cuenta de administrador entra en la zona **Admin**: ve el nombre, el email y la fecha de alta de todas las cuentas y puede borrar las de los apicultores. A cambio, **no puede gestionar apiarios ni usar MaIA**: la aplicación la lleva siempre a **Admin** y la API le responde con un error 403. Por eso conviene que sea una cuenta aparte, con un email distinto del de tu cuenta de apicultor.
+
+No hay ninguna pantalla para nombrar administradores, a propósito: el rol no se puede cambiar desde la aplicación. Se hace desde la consola de Laravel:
+
+1. Regístrate en la aplicación con la cuenta que va a ser administradora.
+2. En `backend/`, abre la consola:
+
+   ```powershell
+   php artisan tinker
+   ```
+
+3. Cuando aparezca `>`, escribe esta línea con el email de esa cuenta y pulsa Intro:
+
+   ```php
+   App\Models\User::where('email', 'admin@ejemplo.com')->update(['rol' => 'admin']);
+   ```
+
+   Si responde `= 1`, se ha cambiado una cuenta; si responde `= 0`, ese email no existe. Sal con `exit`.
+4. En la aplicación, **cierra sesión y vuelve a entrar**: el rol se guarda en el navegador al iniciar sesión. Ya aparece **Admin** en el menú.
+
+Para quitar el rol, repite el paso 3 con `'apicultor'` en vez de `'admin'`.
+
+> En PowerShell, usa la consola de `tinker` como arriba y no `php artisan tinker --execute '…'`: PowerShell quita las comillas dobles de dentro del comando y falla.
+
+El último administrador no puede borrar su propia cuenta desde Perfil: antes hay que nombrar a otro.
+
 ## 5. Variables de entorno
 
 ### Backend (`backend/.env`)
@@ -169,7 +197,7 @@ Esos archivos copiados están en el `.gitignore` del backend: no se suben al rep
 | `APP_ENV` | `local` | `production` | En `production` se envía la cabecera HSTS |
 | `APP_DEBUG` | `true` | `false` | Con `true`, los errores muestran el código: **nunca en producción** |
 | `APP_URL` | `http://localhost` | `https://nectara.laravel.cloud` | Dirección pública |
-| `LOG_LEVEL` | `debug` | `error` | Qué se guarda en el log |
+| `LOG_LEVEL` | `debug` | `notice` | Qué se guarda en el log. `notice` y no `error`: así queda anotado qué administrador borró cada cuenta |
 | `DB_*` | los de XAMPP | los pone Cloud | Conexión a la base de datos |
 | `OPENROUTER_API_KEY` | opcional | obligatoria | Clave del servicio de IA |
 | `OPENROUTER_MODEL` | `openrouter/free` | `nvidia/nemotron-3-ultra-550b-a55b:free` | Modelo de IA que usa MaIA |
@@ -275,9 +303,21 @@ Cloud da una dirección `*.laravel.cloud` gratuita. En **Settings → Network** 
 | Abrir `/api/user` sin sesión | `{"message":"Unauthenticated."}` (401) |
 | Abrir `/api/no-existe` | Error 404 en JSON, **sin** código ni rutas de archivos (eso indicaría `APP_DEBUG=true`) |
 | Abrir `/.well-known/security.txt` | Texto plano con `Contact:` (a quién avisar de un fallo de seguridad) |
+| Preguntar algo a MaIA | Respuesta de la IA, no «El asistente no está disponible» |
 
 El `security.txt` está en `frontend/public/.well-known/` y caduca en la fecha de su línea `Expires:`. **Hay que renovarla cada año**, como mucho a un año vista: si caduca, quien encuentre un fallo entenderá que el contacto ya no vale.
-| Preguntar algo a MaIA | Respuesta de la IA, no «El asistente no está disponible» |
+
+### 7.8. Nombrar un administrador
+
+Igual que en local ([apartado 4.1](#41-nombrar-un-administrador)): primero se registra la cuenta en https://nectara.laravel.cloud y después, en **Commands**, se ejecuta:
+
+```bash
+php artisan tinker --execute 'App\Models\User::where("email", "admin@ejemplo.com")->update(["rol" => "admin"]);'
+```
+
+Aquí sí funciona en una sola línea, porque Cloud ejecuta los comandos en Linux. Después, esa cuenta tiene que cerrar sesión y volver a entrar.
+
+Cada vez que un administrador borra una cuenta, el log guarda una línea como `Admin 2 borró la cuenta 7` (solo los números de cuenta, sin nombres ni emails). Se ve en **Logs**, siempre que `LOG_LEVEL` sea `notice` o más bajo ([apartado 5](#5-variables-de-entorno)).
 
 ## 8. Problemas habituales
 
