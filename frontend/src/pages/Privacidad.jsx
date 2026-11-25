@@ -4,7 +4,7 @@ import PaginaLegal from '../components/PaginaLegal'
 // Política de privacidad: información de los artículos 13 del RGPD y 11 de la LOPDGDD
 export default function Privacidad() {
   return (
-    <PaginaLegal titulo="Política de privacidad" actualizada="22/11/2026">
+    <PaginaLegal titulo="Política de privacidad" actualizada="23/11/2026">
       <p>
         Esta política explica qué datos personales trata Nectara, para qué y cómo puedes ejercer tus derechos,
         según el Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica 3/2018 de Protección de Datos Personales y
@@ -85,6 +85,13 @@ export default function Privacidad() {
               </td>
               <td>Interés legítimo en la seguridad del servicio (6.1.f)</td>
             </tr>
+            <tr>
+              <td>
+                Administrar el servicio: el administrador de Nectara ve el nombre, el email y la fecha de alta
+                de las cuentas, y puede eliminar las que incumplan las condiciones de uso
+              </td>
+              <td>Interés legítimo en el buen funcionamiento y la seguridad del servicio (6.1.f)</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -149,6 +156,11 @@ export default function Privacidad() {
         y consultas. Pueden permanecer en las copias de seguridad hasta que estas se renueven en su ciclo
         habitual, sin que se usen para nada más.
       </p>
+      <p>
+        Lo mismo ocurre si el administrador elimina tu cuenta por incumplir las condiciones de uso. De ese
+        borrado solo queda anotado en el registro interno qué cuenta se eliminó y cuándo, sin tu nombre ni tu
+        email.
+      </p>
 
       <h2>7. Tus derechos</h2>
       <p>Puedes ejercer en cualquier momento estos derechos sobre tus datos:</p>
@@ -187,6 +199,10 @@ export default function Privacidad() {
         <li>Toda la comunicación con Nectara va cifrada por HTTPS.</li>
         <li>Las contraseñas se guardan cifradas con bcrypt.</li>
         <li>Cada usuario solo puede ver y modificar sus propios datos.</li>
+        <li>
+          El administrador solo ve el nombre, el email y la fecha de alta de cada cuenta, nunca sus apiarios,
+          colmenas ni consultas al asistente, y confirma con su contraseña antes de eliminar una cuenta.
+        </li>
         <li>El inicio de sesión limita los intentos para frenar ataques.</li>
       </ul>
 
