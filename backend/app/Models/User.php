@@ -33,6 +33,7 @@ class User extends Authenticatable
      * @var array<string, mixed>
      */
     protected $attributes = [
+        'rol' => 'apicultor',
         'tareas_automaticas' => false,
     ];
 

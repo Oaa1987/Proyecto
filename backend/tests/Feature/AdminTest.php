@@ -76,6 +76,32 @@ class AdminTest extends TestCase
         $this->assertModelExists($apicultor);
     }
 
+    public function test_la_cuenta_admin_no_puede_gestionar_apiarios_ni_usar_maia(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $mensaje = 'La cuenta de administrador es para administrar: no puede gestionar apiarios, colmenas ni usar MaIA.';
+        $this->actingAs($admin, 'sanctum');
+
+        $this->getJson('/api/resumen')->assertForbidden()->assertJsonPath('message', $mensaje);
+        $this->getJson('/api/apiarios')->assertForbidden()->assertJsonPath('message', $mensaje);
+        $this->postJson('/api/apiarios', ['nombre' => 'El del admin'])->assertForbidden();
+        $this->postJson('/api/asistente', ['pregunta' => '¿Qué hago?'])->assertForbidden();
+        $this->getJson('/api/tareas')->assertForbidden();
+        $this->assertDatabaseCount('apiarios', 0);
+
+        // Su propia cuenta sí la puede ver
+        $this->getJson('/api/user')->assertOk();
+    }
+
+    public function test_el_apicultor_sigue_entrando_en_sus_rutas(): void
+    {
+        $this->actingAs(User::factory()->create(), 'sanctum');
+
+        $this->getJson('/api/resumen')->assertOk();
+        $this->getJson('/api/apiarios')->assertOk();
+        $this->getJson('/api/tareas')->assertOk();
+    }
+
     public function test_el_admin_no_puede_borrarse_a_si_mismo_ni_a_otro_admin(): void
     {
         $admin = User::factory()->admin()->create();

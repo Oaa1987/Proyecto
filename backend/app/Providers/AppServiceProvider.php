@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,5 +25,11 @@ class AppServiceProvider extends ServiceProvider
         // Permiso para la zona de administración: solo las cuentas con rol "admin".
         // Es un Gate y no una Policy porque no protege un modelo concreto, sino toda una zona
         Gate::define('administrar', fn (User $user): bool => $user->rol === 'admin');
+
+        // Al revés: la gestión de apiarios y MaIA es solo para apicultores. Response::deny() lleva el
+        // mensaje que recibe el 403, en español, en vez del "This action is unauthorized." de Laravel
+        Gate::define('apicultor', fn (User $user): Response => $user->rol === 'apicultor'
+            ? Response::allow()
+            : Response::deny('La cuenta de administrador es para administrar: no puede gestionar apiarios, colmenas ni usar MaIA.'));
     }
 }
