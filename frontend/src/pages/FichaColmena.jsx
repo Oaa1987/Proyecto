@@ -105,14 +105,11 @@ function Volver({ apiario }) {
 
 // Cada tipo de dato va en su cuadro de panal, como los que se sacan de la colmena al revisarla.
 // La barra de arriba sobresale un poco por los lados: son las orejetas por donde se sujeta el cuadro
-// menu: el menú "⋯" de corregir y borrar, al lado del título (no lo hay si el panal está vacío)
+// menu: el título convertido en botón que despliega corregir y borrar (no lo hay si el panal está vacío)
 function CuadroPanal({ titulo, menu, children }) {
   return (
     <section>
-      <div className="mb-2 flex items-center gap-3">
-        <h3 className="text-lg font-bold">{titulo}</h3>
-        {menu}
-      </div>
+      <h3 className="mb-2 text-lg font-bold">{menu || titulo}</h3>
       <div className="h-3 rounded-sm bg-[#a8783f] md:h-5" />
       <div
         className="mx-4 min-h-24 border-x-10 border-b-10 border-[#c99a5b] p-3 md:mx-6 md:p-5"
@@ -666,9 +663,11 @@ export default function FichaColmena() {
               dato,
               texto: `${formatearFecha(fecha(dato))} · ${resumen(dato)}`,
             }))
+            const titular = `${titulo} (${datos.length})`
             const menu = datos.length > 0 && (
               <MenuAcciones
-                etiqueta={`Corregir o borrar ${titulo.toLowerCase()}`}
+                texto={titular}
+                claseBoton="-mx-2 flex min-h-11 items-center gap-2 rounded-lg px-2 font-bold text-pizarra hover:bg-pizarra/5 aria-expanded:bg-pizarra/5"
                 acciones={[
                   { texto: 'Corregir', onClick: () => abrirRegistro('corregir', tipo, opciones) },
                   { texto: 'Borrar', peligro: true, onClick: () => abrirRegistro('borrar', tipo, opciones) },
@@ -676,7 +675,7 @@ export default function FichaColmena() {
               />
             )
             return (
-              <CuadroPanal key={tipo} titulo={`${titulo} (${datos.length})`} menu={menu}>
+              <CuadroPanal key={tipo} titulo={titular} menu={menu}>
                 {datos.length === 0 ? (
                   <p className="w-fit rounded-lg bg-white/90 px-3 py-2 text-gris">
                     {hayFiltroDeFechas ? 'No hay nada en estas fechas.' : vacio}
