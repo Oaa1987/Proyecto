@@ -36,19 +36,23 @@ const tiposRegistro = {
   alimentacion: { ruta: 'alimentaciones', nombre: 'alimentación' },
 }
 
-// Corregir o borrar un registro del historial. El texto oculto dice cuál, para el lector de pantalla:
-// si no, todas las tarjetas tendrían botones "Corregir" iguales
-function AccionesRegistro({ descripcion, onCorregir, onBorrar }) {
-  const boton = 'min-h-11 rounded-lg px-3 font-bold hover:bg-pizarra/5'
+// Tras elegir "Corregir" o "Borrar" en el menú de un panal: lista de sus registros para escoger cuál.
+// opciones: [{ dato, texto }] en el mismo orden que el panal (de lo más reciente a lo más antiguo)
+function ElegirRegistro({ opciones, onElegir }) {
   return (
-    <div className="mt-3 flex gap-2">
-      <button type="button" onClick={onCorregir} className={`${boton} text-pizarra`}>
-        Corregir<span className="sr-only"> {descripcion}</span>
-      </button>
-      <button type="button" onClick={onBorrar} className={`${boton} text-rojo`}>
-        Borrar<span className="sr-only"> {descripcion}</span>
-      </button>
-    </div>
+    <ul className="flex flex-col gap-2">
+      {opciones.map(({ dato, texto }) => (
+        <li key={dato.id}>
+          <button
+            type="button"
+            onClick={() => onElegir(dato)}
+            className="flex min-h-12 w-full items-center rounded-lg border border-borde bg-white px-4 text-left font-semibold text-pizarra hover:bg-pizarra/5"
+          >
+            {texto}
+          </button>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -59,7 +63,9 @@ function ConfirmarBorrado({ aviso, textoBoton, error, borrando, onConfirmar, onC
       <p className="text-gris">{aviso}</p>
       <p
         role="alert"
-        className={error ? 'mt-3 rounded-lg bg-rojo-claro px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'}
+        className={
+          error ? 'mt-3 rounded-lg bg-rojo-claro px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'
+        }
       >
         {error}
       </p>
@@ -99,10 +105,14 @@ function Volver({ apiario }) {
 
 // Cada tipo de dato va en su cuadro de panal, como los que se sacan de la colmena al revisarla.
 // La barra de arriba sobresale un poco por los lados: son las orejetas por donde se sujeta el cuadro
-function CuadroPanal({ titulo, children }) {
+// menu: el menú "⋯" de corregir y borrar, al lado del título (no lo hay si el panal está vacío)
+function CuadroPanal({ titulo, menu, children }) {
   return (
     <section>
-      <h3 className="mb-2 text-lg font-bold">{titulo}</h3>
+      <div className="mb-2 flex items-center gap-3">
+        <h3 className="text-lg font-bold">{titulo}</h3>
+        {menu}
+      </div>
       <div className="h-3 rounded-sm bg-[#a8783f] md:h-5" />
       <div
         className="mx-4 min-h-24 border-x-10 border-b-10 border-[#c99a5b] p-3 md:mx-6 md:p-5"
@@ -115,7 +125,7 @@ function CuadroPanal({ titulo, children }) {
 }
 
 // Una revisión del historial. Solo muestra los datos que se anotaron
-function TarjetaRevision({ revision, children }) {
+function TarjetaRevision({ revision }) {
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm">
       <p className="font-bold">{formatearFecha(revision.fecha)}</p>
@@ -132,7 +142,6 @@ function TarjetaRevision({ revision, children }) {
       </ul>
 
       {revision.observaciones && <p className="mt-2 whitespace-pre-line">{revision.observaciones}</p>}
-      {children}
     </li>
   )
 }
@@ -204,7 +213,7 @@ function FinalizarTratamiento({ tratamiento, onFinalizado }) {
 
 // Un tratamiento está "en curso" (RF-21) si no tiene fin o si su fin previsto aún no ha llegado.
 // Las fechas "2026-11-05" se comparan bien como texto
-function TarjetaTratamiento({ tratamiento, onFinalizado, children }) {
+function TarjetaTratamiento({ tratamiento, onFinalizado }) {
   const { fecha_inicio, fecha_fin } = tratamiento
   const enCurso = !fecha_fin || fecha_fin > hoy()
 
@@ -228,13 +237,12 @@ function TarjetaTratamiento({ tratamiento, onFinalizado, children }) {
       {tratamiento.observaciones && <p className="mt-2 whitespace-pre-line">{tratamiento.observaciones}</p>}
 
       {enCurso && <FinalizarTratamiento tratamiento={tratamiento} onFinalizado={onFinalizado} />}
-      {children}
     </li>
   )
 }
 
 // Una alimentación del historial; la cantidad llega como "2.50" y se muestra como "2,5"
-function TarjetaAlimentacion({ alimentacion, children }) {
+function TarjetaAlimentacion({ alimentacion }) {
   const { fecha, tipo, cantidad, unidad, observaciones } = alimentacion
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm">
@@ -244,13 +252,12 @@ function TarjetaAlimentacion({ alimentacion, children }) {
         {Number(cantidad).toLocaleString('es-ES')} {unidadesAlimentacion[unidad]}
       </p>
       {observaciones && <p className="mt-2 whitespace-pre-line">{observaciones}</p>}
-      {children}
     </li>
   )
 }
 
 // Una reina en el historial (RF-17 y RF-18)
-function TarjetaReina({ reina, children }) {
+function TarjetaReina({ reina }) {
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm">
       <p className="font-bold">
@@ -263,7 +270,6 @@ function TarjetaReina({ reina, children }) {
       {reina.fecha_retirada && (
         <p className="text-sm text-gris">Sustituida el {formatearFecha(reina.fecha_retirada)}</p>
       )}
-      {children}
     </li>
   )
 }
@@ -275,7 +281,8 @@ export default function FichaColmena() {
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
   // Qué ficha emergente está abierta: 'editar', 'revision', 'tratamiento', 'alimentacion', 'reina', 'eliminar',
-  // 'corregir', 'borrar' o null. Las dos últimas actúan sobre registro: { tipo, dato } del historial
+  // 'elegir', 'corregir', 'borrar' o null. Las tres últimas actúan sobre registro: { accion, tipo, opciones, dato }
+  // (opciones: los registros entre los que elegir; dato: el elegido)
   const [modal, setModal] = useState(null)
   const [registro, setRegistro] = useState(null)
   const navigate = useNavigate()
@@ -344,11 +351,21 @@ export default function FichaColmena() {
     sustituir('tratamientos', tratamiento)
   }
 
-  // Abre la ficha de corregir o borrar un registro del historial
-  function abrirRegistro(accion, tipo, dato) {
-    setRegistro({ tipo, dato })
+  // Desde el menú de un panal: si solo hay un registro, se abre directamente; si hay varios, primero se elige
+  function abrirRegistro(accion, tipo, opciones) {
     setErrorBorrar('')
-    setModal(accion)
+    if (opciones.length === 1) {
+      setRegistro({ accion, tipo, dato: opciones[0].dato })
+      setModal(accion)
+    } else {
+      setRegistro({ accion, tipo, opciones })
+      setModal('elegir')
+    }
+  }
+
+  function elegirRegistro(dato) {
+    setRegistro({ ...registro, dato })
+    setModal(registro.accion)
   }
 
   function guardarCorreccion(dato) {
@@ -412,11 +429,8 @@ export default function FichaColmena() {
       datos: colmena.reinas,
       // created_at lleva hora ("2026-11-05T10:00:00Z"): sin recortarla, con "Hasta" ese mismo día la reina quedaría fuera
       fecha: (dato) => dato.created_at.slice(0, 10),
-      tarjeta: (dato, acciones) => (
-        <TarjetaReina key={dato.id} reina={dato}>
-          {acciones}
-        </TarjetaReina>
-      ),
+      resumen: (dato) => (dato.anio_nacimiento ? `nacida en ${dato.anio_nacimiento}` : 'año desconocido'),
+      tarjeta: (dato) => <TarjetaReina key={dato.id} reina={dato} />,
     },
     {
       tipo: 'revision',
@@ -424,11 +438,8 @@ export default function FichaColmena() {
       vacio: 'No hay revisiones registradas.',
       datos: colmena.revisiones,
       fecha: (dato) => dato.fecha,
-      tarjeta: (dato, acciones) => (
-        <TarjetaRevision key={dato.id} revision={dato}>
-          {acciones}
-        </TarjetaRevision>
-      ),
+      resumen: (dato) => `estado ${estadosGenerales[dato.estado_general].toLowerCase()}`,
+      tarjeta: (dato) => <TarjetaRevision key={dato.id} revision={dato} />,
     },
     {
       tipo: 'tratamiento',
@@ -436,10 +447,9 @@ export default function FichaColmena() {
       vacio: 'No hay tratamientos registrados.',
       datos: colmena.tratamientos,
       fecha: (dato) => dato.fecha_inicio,
-      tarjeta: (dato, acciones) => (
-        <TarjetaTratamiento key={dato.id} tratamiento={dato} onFinalizado={actualizarTratamiento}>
-          {acciones}
-        </TarjetaTratamiento>
+      resumen: (dato) => dato.producto,
+      tarjeta: (dato) => (
+        <TarjetaTratamiento key={dato.id} tratamiento={dato} onFinalizado={actualizarTratamiento} />
       ),
     },
     {
@@ -448,11 +458,8 @@ export default function FichaColmena() {
       vacio: 'No hay alimentaciones registradas.',
       datos: colmena.alimentaciones,
       fecha: (dato) => dato.fecha,
-      tarjeta: (dato, acciones) => (
-        <TarjetaAlimentacion key={dato.id} alimentacion={dato}>
-          {acciones}
-        </TarjetaAlimentacion>
-      ),
+      resumen: (dato) => tiposAlimentacion[dato.tipo],
+      tarjeta: (dato) => <TarjetaAlimentacion key={dato.id} alimentacion={dato} />,
     },
   ]
     .filter((panal) => filtroTipo === 'todo' || panal.tipo === filtroTipo)
@@ -579,10 +586,21 @@ export default function FichaColmena() {
         </Modal>
       )}
 
+      {modal === 'elegir' && (
+        <Modal
+          titulo={`¿Qué ${tiposRegistro[registro.tipo].nombre} quieres ${registro.accion}?`}
+          onCerrar={cerrarModal}
+        >
+          <ElegirRegistro opciones={registro.opciones} onElegir={elegirRegistro} />
+        </Modal>
+      )}
+
       {/* Corregir un registro del historial: el mismo formulario del alta, con sus datos y un PUT */}
       {modal === 'corregir' && (
         <Modal titulo={`Corregir ${tiposRegistro[registro.tipo].nombre}`} onCerrar={cerrarModal}>
-          {registro.tipo === 'revision' && <FormularioRevision inicial={registro.dato} onCreada={guardarCorreccion} />}
+          {registro.tipo === 'revision' && (
+            <FormularioRevision inicial={registro.dato} onCreada={guardarCorreccion} />
+          )}
           {registro.tipo === 'tratamiento' && (
             <FormularioTratamiento
               inicial={registro.dato}
@@ -594,7 +612,9 @@ export default function FichaColmena() {
           {registro.tipo === 'alimentacion' && (
             <FormularioAlimentacion inicial={registro.dato} onCreada={guardarCorreccion} />
           )}
-          {registro.tipo === 'reina' && <FormularioReina inicial={registro.dato} onCreada={guardarCorreccion} />}
+          {registro.tipo === 'reina' && (
+            <FormularioReina inicial={registro.dato} onCreada={guardarCorreccion} />
+          )}
         </Modal>
       )}
 
@@ -640,29 +660,36 @@ export default function FichaColmena() {
         </div>
 
         <div className="flex flex-col gap-8">
-          {panales.map(({ tipo, titulo, vacio, datos, fecha, tarjeta }) => (
-            <CuadroPanal key={tipo} titulo={`${titulo} (${datos.length})`}>
-              {datos.length === 0 ? (
-                <p className="w-fit rounded-lg bg-white/90 px-3 py-2 text-gris">
-                  {hayFiltroDeFechas ? 'No hay nada en estas fechas.' : vacio}
-                </p>
-              ) : (
-                // tarjeta(dato) pinta la tarjeta de su tipo; es una función y no un componente para no crearlo en cada render
-                <ul className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
-                  {datos.map((dato) =>
-                    tarjeta(
-                      dato,
-                      <AccionesRegistro
-                        descripcion={`${tiposRegistro[tipo].nombre} del ${formatearFecha(fecha(dato))}`}
-                        onCorregir={() => abrirRegistro('corregir', tipo, dato)}
-                        onBorrar={() => abrirRegistro('borrar', tipo, dato)}
-                      />,
-                    ),
-                  )}
-                </ul>
-              )}
-            </CuadroPanal>
-          ))}
+          {panales.map(({ tipo, titulo, vacio, datos, fecha, resumen, tarjeta }) => {
+            // Se elige entre lo que se ve en el panal (respeta los filtros de fechas)
+            const opciones = datos.map((dato) => ({
+              dato,
+              texto: `${formatearFecha(fecha(dato))} · ${resumen(dato)}`,
+            }))
+            const menu = datos.length > 0 && (
+              <MenuAcciones
+                etiqueta={`Corregir o borrar ${titulo.toLowerCase()}`}
+                acciones={[
+                  { texto: 'Corregir', onClick: () => abrirRegistro('corregir', tipo, opciones) },
+                  { texto: 'Borrar', peligro: true, onClick: () => abrirRegistro('borrar', tipo, opciones) },
+                ]}
+              />
+            )
+            return (
+              <CuadroPanal key={tipo} titulo={`${titulo} (${datos.length})`} menu={menu}>
+                {datos.length === 0 ? (
+                  <p className="w-fit rounded-lg bg-white/90 px-3 py-2 text-gris">
+                    {hayFiltroDeFechas ? 'No hay nada en estas fechas.' : vacio}
+                  </p>
+                ) : (
+                  // tarjeta(dato) pinta la tarjeta de su tipo; es una función y no un componente para no crearlo en cada render
+                  <ul className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
+                    {datos.map((dato) => tarjeta(dato))}
+                  </ul>
+                )}
+              </CuadroPanal>
+            )
+          })}
         </div>
       </section>
     </>
