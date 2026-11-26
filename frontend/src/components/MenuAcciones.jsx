@@ -110,7 +110,8 @@ export default function MenuAcciones({ etiqueta, texto, claseBoton, acciones }) 
         <ul
           id={idLista}
           style={{ left: izquierda }}
-          className="absolute top-full z-10 mt-2 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-borde bg-white py-1 shadow-lg"
+          // font-texto text-base: dentro de un título heredaría su letra (Fredoka, más grande)
+          className="absolute top-full z-10 mt-2 w-64 font-texto text-base max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-borde bg-white py-1 shadow-lg"
         >
           {acciones.map((accion) => (
             <li key={accion.texto} className={accion.peligro ? 'mt-1 border-t border-borde pt-1' : undefined}>
