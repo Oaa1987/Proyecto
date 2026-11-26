@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import api from '../api/client'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
-import { hoy } from '../datos/revisiones'
+import { datosIniciales, hoy } from '../datos/revisiones'
 import { colorDelAnio, coloresMarca, origenesReina } from '../datos/reinas'
 import Campo from './Campo'
 import Desplegable from './Desplegable'
@@ -11,8 +11,9 @@ function formularioVacio() {
 }
 
 // Registrar o sustituir la reina de una colmena (RF-17)
-export default function FormularioReina({ colmenaId, onCreada }) {
-  const [datos, setDatos] = useState(formularioVacio)
+// Con inicial, corrige los datos de una reina ya guardada (no sustituye a nadie)
+export default function FormularioReina({ colmenaId, inicial, onCreada }) {
+  const [datos, setDatos] = useState(() => datosIniciales(formularioVacio(), inicial))
   const [errores, setErrores] = useState({})
   const [errorGeneral, setErrorGeneral] = useState('')
   const [cargando, setCargando] = useState(false)
@@ -36,9 +37,11 @@ export default function FormularioReina({ colmenaId, onCreada }) {
     setCargando(true)
 
     try {
-      const { data } = await api.post(`/colmenas/${colmenaId}/reinas`, datos)
+      const { data } = inicial
+        ? await api.put(`/reinas/${inicial.id}`, datos)
+        : await api.post(`/colmenas/${colmenaId}/reinas`, datos)
       onCreada(data)
-      setDatos(formularioVacio())
+      if (!inicial) setDatos(formularioVacio())
     } catch (err) {
       if (err.response?.status === 422) {
         setErrores(erroresPorCampo(err))
@@ -56,8 +59,10 @@ export default function FormularioReina({ colmenaId, onCreada }) {
       onSubmit={handleSubmit}
       className="mb-6 flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm"
     >
-      <h3 className="text-lg font-bold">Nueva reina</h3>
-      <p className="text-sm text-gris">Si la colmena ya tiene reina, la actual pasará al historial.</p>
+      <h3 className="text-lg font-bold">{inicial ? 'Corregir reina' : 'Nueva reina'}</h3>
+      {!inicial && (
+        <p className="text-sm text-gris">Si la colmena ya tiene reina, la actual pasará al historial.</p>
+      )}
 
       <Campo
         id="anio_nacimiento"

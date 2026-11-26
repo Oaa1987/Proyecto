@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import api from '../api/client'
 import { mensajeDeError } from '../api/errores'
-import { nivelesVarroa, temperamentos, estadosGenerales, hoy } from '../datos/revisiones'
+import { nivelesVarroa, temperamentos, estadosGenerales, hoy, datosIniciales } from '../datos/revisiones'
 import Campo from './Campo'
 import Desplegable from './Desplegable'
 
@@ -20,9 +20,9 @@ function formularioVacio() {
   }
 }
 
-// Alta de una revisión desde la ficha de su colmena (FU-08)
-export default function FormularioRevision({ colmenaId, onCreada }) {
-  const [datos, setDatos] = useState(formularioVacio)
+// Alta de una revisión desde la ficha de su colmena (FU-08) o, con inicial, corrección de una ya guardada
+export default function FormularioRevision({ colmenaId, inicial, onCreada }) {
+  const [datos, setDatos] = useState(() => datosIniciales(formularioVacio(), inicial))
   const [errores, setErrores] = useState({})
   const [errorGeneral, setErrorGeneral] = useState('')
   const [cargando, setCargando] = useState(false)
@@ -41,10 +41,12 @@ export default function FormularioRevision({ colmenaId, onCreada }) {
     setCargando(true)
 
     try {
-      // La ficha añade la revisión al historial; el formulario queda vacío para anotar otra
-      const { data } = await api.post(`/colmenas/${colmenaId}/revisiones`, datos)
+      // La ficha añade (o sustituye) la revisión en el historial; al crear, el formulario queda vacío para anotar otra
+      const { data } = inicial
+        ? await api.put(`/revisiones/${inicial.id}`, datos)
+        : await api.post(`/colmenas/${colmenaId}/revisiones`, datos)
       onCreada(data)
-      setDatos(formularioVacio())
+      if (!inicial) setDatos(formularioVacio())
     } catch (err) {
       if (err.response?.status === 422) {
         // Laravel devuelve { campo: [mensajes] }: mostramos el primero de cada campo
@@ -67,7 +69,7 @@ export default function FormularioRevision({ colmenaId, onCreada }) {
       onSubmit={handleSubmit}
       className="mb-6 flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm"
     >
-      <h3 className="text-lg font-bold">Nueva revisión</h3>
+      <h3 className="text-lg font-bold">{inicial ? 'Corregir revisión' : 'Nueva revisión'}</h3>
 
       <Campo
         id="fecha"

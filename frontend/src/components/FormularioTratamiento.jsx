@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
-import { hoy } from '../datos/revisiones'
+import { datosIniciales, hoy } from '../datos/revisiones'
 import { motivosTratamiento } from '../datos/tratamientos'
 import Campo from './Campo'
 import Desplegable from './Desplegable'
@@ -18,8 +18,9 @@ function formularioVacio() {
 }
 
 // Alta de un tratamiento: en una colmena(FU-09) o en varias del apiario(RF-21).
-export default function FormularioTratamiento({ enviar, onCreado, onCancelar, children }) {
-  const [datos, setDatos] = useState(formularioVacio)
+// Con inicial, corrige un tratamiento ya guardado (enviar hará el PUT)
+export default function FormularioTratamiento({ enviar, inicial, onCreado, onCancelar, children }) {
+  const [datos, setDatos] = useState(() => datosIniciales(formularioVacio(), inicial))
   const [errores, setErrores] = useState({})
   const [errorGeneral, setErrorGeneral] = useState('')
   const [cargando, setCargando] = useState(false)
@@ -37,7 +38,7 @@ export default function FormularioTratamiento({ enviar, onCreado, onCancelar, ch
     try {
       const { data } = await enviar(datos)
       onCreado(data)
-      setDatos(formularioVacio())
+      if (!inicial) setDatos(formularioVacio())
     } catch (err) {
       if (err.response?.status === 422) {
         const porCampo = erroresPorCampo(err)
@@ -58,7 +59,7 @@ export default function FormularioTratamiento({ enviar, onCreado, onCancelar, ch
       className="mb-6 flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm"
     >
       {/* h2: en la ficha del apiario va justo después del h1; sin saltar niveles */}
-      <h2 className="text-lg font-bold">Nuevo tratamiento</h2>
+      <h2 className="text-lg font-bold">{inicial ? 'Corregir tratamiento' : 'Nuevo tratamiento'}</h2>
       {children}
 
       <Campo

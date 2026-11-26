@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import api from '../api/client'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
-import { hoy } from '../datos/revisiones'
+import { datosIniciales, hoy } from '../datos/revisiones'
 import { tiposAlimentacion, unidadesAlimentacion } from '../datos/alimentaciones'
 import Campo from './Campo'
 import Desplegable from './Desplegable'
@@ -17,8 +17,9 @@ function formularioVacio() {
 }
 
 // Alta de una alimentación desde la ficha de su colmena (FU-09, RF-23)
-export default function FormularioAlimentacion({ colmenaId, onCreada }) {
-  const [datos, setDatos] = useState(formularioVacio)
+// Con inicial, corrige una alimentación ya guardada
+export default function FormularioAlimentacion({ colmenaId, inicial, onCreada }) {
+  const [datos, setDatos] = useState(() => datosIniciales(formularioVacio(), inicial))
   const [errores, setErrores] = useState({})
   const [errorGeneral, setErrorGeneral] = useState('')
   const [cargando, setCargando] = useState(false)
@@ -34,9 +35,11 @@ export default function FormularioAlimentacion({ colmenaId, onCreada }) {
     setCargando(true)
 
     try {
-      const { data } = await api.post(`/colmenas/${colmenaId}/alimentaciones`, datos)
+      const { data } = inicial
+        ? await api.put(`/alimentaciones/${inicial.id}`, datos)
+        : await api.post(`/colmenas/${colmenaId}/alimentaciones`, datos)
       onCreada(data)
-      setDatos(formularioVacio())
+      if (!inicial) setDatos(formularioVacio())
     } catch (err) {
       if (err.response?.status === 422) {
         setErrores(erroresPorCampo(err))
@@ -54,7 +57,7 @@ export default function FormularioAlimentacion({ colmenaId, onCreada }) {
       onSubmit={handleSubmit}
       className="mb-6 flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm"
     >
-      <h3 className="text-lg font-bold">Nueva alimentación</h3>
+      <h3 className="text-lg font-bold">{inicial ? 'Corregir alimentación' : 'Nueva alimentación'}</h3>
 
       <Campo
         id="fecha-alimentacion"

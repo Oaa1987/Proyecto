@@ -19,6 +19,13 @@ export const estadosGenerales = {
   malo: 'Malo',
 }
 
+// Datos iniciales de un formulario: los del registro que se corrige o, al crear, los del formulario vacío.
+// Solo se copian los campos del formulario; un null pasa a '' porque un input controlado no admite null
+export function datosIniciales(vacio, registro) {
+  if (!registro) return vacio
+  return Object.fromEntries(Object.keys(vacio).map((campo) => [campo, registro[campo] ?? '']))
+}
+
 // Fecha de hoy en formato "2026-11-02" (el que usa <input type="date">).
 // No usamos toISOString() porque da la fecha en UTC: de madrugada podría salir el día anterior
 export function hoy() {
