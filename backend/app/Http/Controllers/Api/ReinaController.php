@@ -4,9 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreReinaRequest;
+use App\Http\Requests\UpdateReinaRequest;
 use App\Models\Colmena;
+use App\Models\Reina;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class ReinaController extends Controller
 {
@@ -24,5 +28,28 @@ class ReinaController extends Controller
 
         // refresh() relee la fila para incluir activa = true y el origen por defecto
         return response()->json($reina->refresh(), 201);
+    }
+
+    /**
+     * Corrige los datos de una reina (un error al teclear el año, el color...).
+     */
+    public function update(UpdateReinaRequest $request, Reina $reina): JsonResponse
+    {
+        $reina->update($request->validated());
+
+        return response()->json($reina);
+    }
+
+    /**
+     * Borra un registro de reina. Sin contraseña, como la colmena: es un dato pequeño. Si es de otro, 404.
+     */
+    public function destroy(Reina $reina): Response
+    {
+        Gate::authorize('update', $reina->colmena);
+
+        // Si era la activa, la colmena se queda sin reina activa: la anterior se retiró por algo y no se reactiva
+        $reina->delete();
+
+        return response()->noContent();
     }
 }

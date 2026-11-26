@@ -7,11 +7,14 @@ use App\Http\Requests\FinalizarTratamientoRequest;
 use App\Http\Requests\IndexTratamientosApiarioRequest;
 use App\Http\Requests\StoreTratamientoRequest;
 use App\Http\Requests\StoreTratamientosApiarioRequest;
+use App\Http\Requests\UpdateTratamientoRequest;
 use App\Models\Apiario;
 use App\Models\Colmena;
 use App\Models\Tratamiento;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class TratamientoController extends Controller
 {
@@ -75,5 +78,27 @@ class TratamientoController extends Controller
         $tratamiento->update($request->validated());
 
         return response()->json($tratamiento);
+    }
+
+    /**
+     * Corrige un tratamiento (un error al teclear la fecha, la dosis...).
+     */
+    public function update(UpdateTratamientoRequest $request, Tratamiento $tratamiento): JsonResponse
+    {
+        $tratamiento->update($request->validated());
+
+        return response()->json($tratamiento);
+    }
+
+    /**
+     * Borra un tratamiento. Sin contraseña, como la colmena: es un dato pequeño. Si es de otro, 404.
+     */
+    public function destroy(Tratamiento $tratamiento): Response
+    {
+        Gate::authorize('update', $tratamiento->colmena);
+
+        $tratamiento->delete();
+
+        return response()->noContent();
     }
 }

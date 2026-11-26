@@ -43,13 +43,29 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/colmenas/{colmena}', [ColmenaController::class, 'show']);
         Route::put('/colmenas/{colmena}', [ColmenaController::class, 'update']);
         Route::delete('/colmenas/{colmena}', [ColmenaController::class, 'destroy']);
+
+        // Historial de la colmena: se crea desde la colmena y se corrige o borra por su id.
+        // Corregir y borrar se permite también en colmenas muertas o vendidas (Update*Request)
+        // Revisiones
         Route::post('/colmenas/{colmena}/revisiones', [RevisionController::class, 'store']);
+        Route::put('/revisiones/{revision}', [RevisionController::class, 'update']);
+        Route::delete('/revisiones/{revision}', [RevisionController::class, 'destroy']);
+        // Tratamientos
         Route::post('/apiarios/{apiario}/tratamientos', [TratamientoController::class, 'storeVarias']);
         Route::get('/apiarios/{apiario}/tratamientos', [TratamientoController::class, 'index']);
         Route::post('/colmenas/{colmena}/tratamientos', [TratamientoController::class, 'store']);
-        Route::post('/colmenas/{colmena}/alimentaciones', [AlimentacionController::class, 'store']);
-        Route::post('/colmenas/{colmena}/reinas', [ReinaController::class, 'store']);
         Route::patch('/tratamientos/{tratamiento}/finalizar', [TratamientoController::class, 'finalizar']);
+        Route::put('/tratamientos/{tratamiento}', [TratamientoController::class, 'update']);
+        Route::delete('/tratamientos/{tratamiento}', [TratamientoController::class, 'destroy']);
+        // Alimentaciones
+        Route::post('/colmenas/{colmena}/alimentaciones', [AlimentacionController::class, 'store']);
+        Route::put('/alimentaciones/{alimentacion}', [AlimentacionController::class, 'update']);
+        Route::delete('/alimentaciones/{alimentacion}', [AlimentacionController::class, 'destroy']);
+        // Reinas
+        Route::post('/colmenas/{colmena}/reinas', [ReinaController::class, 'store']);
+        Route::put('/reinas/{reina}', [ReinaController::class, 'update']);
+        Route::delete('/reinas/{reina}', [ReinaController::class, 'destroy']);
+
         // Cada llamada a la IA cuesta dinero: entre preguntas y tareas, máximo 10 por minuto y usuario
         Route::post('/asistente', AsistenteController::class)->middleware('throttle:10,1,ia');
         Route::get('/asistente', [AsistenteController::class, 'historial']);

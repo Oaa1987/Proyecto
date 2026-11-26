@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Colmena;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
@@ -16,7 +17,15 @@ class StoreTratamientoRequest extends FormRequest
      */
     public function authorize(): Response
     {
-        return Gate::inspect('cuidar', $this->route('colmena'));
+        return Gate::inspect('cuidar', $this->colmena());
+    }
+
+    /**
+     * La colmena del tratamiento. Al crear viene en la ruta; UpdateTratamientoRequest la saca del tratamiento.
+     */
+    protected function colmena(): Colmena
+    {
+        return $this->route('colmena');
     }
 
     /**
@@ -32,8 +41,10 @@ class StoreTratamientoRequest extends FormRequest
                 // Único entre los tratamientos EN CURSO de esta colmena (sin fin o con fin futuro).
                 // El where interior agrupa el OR entre paréntesis para no salirse de la colmena
                 Rule::unique('tratamientos')->where(fn (Builder $consulta) => $consulta
-                    ->where('colmena_id', $this->route('colmena')->id)
-                    ->where(fn (Builder $enCurso) => $enCurso->whereNull('fecha_fin')->orWhere('fecha_fin', '>', today()))),
+                    ->where('colmena_id', $this->colmena()->id)
+                    ->where(fn (Builder $enCurso) => $enCurso->whereNull('fecha_fin')->orWhere('fecha_fin', '>', today())))
+                    // Al corregir un tratamiento, no choca consigo mismo (al crear no hay ninguno que ignorar)
+                    ->ignore($this->route('tratamiento')),
             ],
             'materia_activa' => ['nullable', 'string', 'max:100'],
             // Los mismos valores que el enum de la migración
