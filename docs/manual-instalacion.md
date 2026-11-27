@@ -177,7 +177,7 @@ No hay ninguna pantalla para nombrar administradores, a propósito: el rol no se
    ```
 
    Si responde `= 1`, se ha cambiado una cuenta; si responde `= 0`, ese email no existe. Sal con `exit`.
-4. En la aplicación, **cierra sesión y vuelve a entrar**: el rol se guarda en el navegador al iniciar sesión. Ya aparece **Admin** en el menú.
+4. En la aplicación, **recarga la página** (F5): al abrirse, la app pide al servidor los datos de la cuenta y ya aparece **Admin** en el menú.
 
 Para quitar el rol, repite el paso 3 con `'apicultor'` en vez de `'admin'`.
 
@@ -315,7 +315,7 @@ Igual que en local ([apartado 4.1](#41-nombrar-un-administrador)): primero se re
 php artisan tinker --execute 'App\Models\User::where("email", "admin@ejemplo.com")->update(["rol" => "admin"]);'
 ```
 
-Aquí sí funciona en una sola línea, porque Cloud ejecuta los comandos en Linux. Después, esa cuenta tiene que cerrar sesión y volver a entrar.
+Aquí sí funciona en una sola línea, porque Cloud ejecuta los comandos en Linux. Después, basta con que esa cuenta recargue la página.
 
 Cada vez que un administrador borra una cuenta, el log guarda una línea como `Admin 2 borró la cuenta 7` (solo los números de cuenta, sin nombres ni emails). Se ve en **Logs**, siempre que `LOG_LEVEL` sea `notice` o más bajo ([apartado 5](#5-variables-de-entorno)).
 

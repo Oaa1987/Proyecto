@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import api from '../api/client'
 import { actualizarUsuario, borrarSesion, guardarSesion, leerSesion } from '../api/sesion'
 import { AuthContext } from './authContext'
@@ -6,6 +6,20 @@ import { AuthContext } from './authContext'
 // Guarda quién ha iniciado sesión y lo comparte con toda la aplicación
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => leerSesion().user)
+
+  // Al abrir la app con una sesión guardada, se piden los datos al servidor: si han nombrado admin
+  // a esta cuenta (o ha cambiado su email), el menú lo refleja sin cerrar sesión. Si el token ha
+  // caducado, el 401 lo recoge client.js y lleva al login; sin conexión, se queda lo guardado
+  useEffect(() => {
+    if (!leerSesion().token) return
+    api
+      .get('/user')
+      .then(({ data }) => {
+        actualizarUsuario(data)
+        setUser(data)
+      })
+      .catch(() => {})
+  }, [])
 
   // Tanto el login como el registro devuelven { user, token }
   function iniciarSesion(data, recordar) {
