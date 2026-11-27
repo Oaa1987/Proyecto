@@ -131,14 +131,20 @@ export default function FichaApiario() {
 
   // Mientras carga o si falla, apiario es null: hay que salir antes de leer apiario.nombre
   if (cargando) {
-    return <p className="text-gris">Cargando...</p>
+    return (
+      <p role="status" className="text-gris">
+        Cargando…
+      </p>
+    )
   }
 
   if (error) {
     return (
       <>
         <VolverAApiarios />
-        <p className="text-rojo">{error}</p>
+        <p role="alert" className="font-semibold text-rojo">
+          {error}
+        </p>
       </>
     )
   }

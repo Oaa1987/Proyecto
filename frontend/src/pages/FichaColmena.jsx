@@ -405,14 +405,20 @@ export default function FichaColmena() {
   }
 
   if (cargando) {
-    return <p className="text-gris">Cargando...</p>
+    return (
+      <p role="status" className="text-gris">
+        Cargando…
+      </p>
+    )
   }
 
   if (error) {
     return (
       <>
         <Volver />
-        <p className="text-rojo">{error}</p>
+        <p role="alert" className="font-semibold text-rojo">
+          {error}
+        </p>
       </>
     )
   }

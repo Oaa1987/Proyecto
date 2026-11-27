@@ -30,10 +30,21 @@ export default function Apiarios() {
           Nuevo apiario
         </Link>
       </div>
-      {cargando && <p className="text-gris">Cargando...</p>}
-      {error && <p className="text-rojo">{error}</p>}
+      {/* status y alert: el lector de pantalla anuncia la carga y el fallo (WCAG 4.1.3) */}
+      {cargando && (
+        <p role="status" className="text-gris">
+          Cargando…
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="font-semibold text-rojo">
+          {error}
+        </p>
+      )}
 
-      {!cargando && !error && apiarios.length === 0 && <p className="text-gris">Aún no tienes apiarios.</p>}
+      {!cargando && !error && apiarios.length === 0 && (
+        <p className="text-gris">Aún no tienes apiarios. Pulsa «Nuevo apiario» para crear el primero.</p>
+      )}
 
       <ul className="grid gap-4 sm:grid-cols-2">
         {apiarios.map((apiario) => (
