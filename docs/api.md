@@ -33,6 +33,8 @@ Los dos pueden gestionar su propia cuenta.
 | `borrar-apiario` | 6 por minuto | borrar un apiario (pide la contraseña) |
 | `admin-borrar` | 6 por minuto | el admin borra una cuenta (pide su contraseña) |
 
+**Formato de las respuestas.** Los datos de la gestión apícola salen por API Resources (`app/Http/Resources/`): cada uno elige los campos que se devuelven, sin `user_id` ni `updated_at`. El objeto va sin envoltorio `{ data: ... }` y las fechas van como `AAAA-MM-DD`.
+
 **Códigos de respuesta.**
 
 | Código | Cuándo |

@@ -8,6 +8,7 @@ use App\Http\Requests\IndexTratamientosApiarioRequest;
 use App\Http\Requests\StoreTratamientoRequest;
 use App\Http\Requests\StoreTratamientosApiarioRequest;
 use App\Http\Requests\UpdateTratamientoRequest;
+use App\Http\Resources\TratamientoResource;
 use App\Models\Apiario;
 use App\Models\Colmena;
 use App\Models\Tratamiento;
@@ -35,7 +36,7 @@ class TratamientoController extends Controller
             ->orderBy('fecha_inicio')
             ->get();
 
-        return response()->json($tratamientos);
+        return response()->json(TratamientoResource::collection($tratamientos));
     }
 
     /**
@@ -47,7 +48,7 @@ class TratamientoController extends Controller
         $tratamiento = $colmena->tratamientos()->create($request->validated());
 
         // refresh() relee la fila para incluir el valor por defecto de motivo
-        return response()->json($tratamiento->refresh(), 201);
+        return TratamientoResource::make($tratamiento->refresh())->response()->setStatusCode(201);
     }
 
     /**
@@ -64,30 +65,30 @@ class TratamientoController extends Controller
             ->get()
             ->map(fn (Colmena $colmena) => $colmena->tratamientos()->create($datos)));
 
-        return response()->json($tratamientos, 201);
+        return TratamientoResource::collection($tratamientos)->response()->setStatusCode(201);
     }
 
     /**
      * Finaliza un tratamiento en curso poniéndole fecha de fin (RF-22).
      */
-    public function finalizar(FinalizarTratamientoRequest $request, Tratamiento $tratamiento): JsonResponse
+    public function finalizar(FinalizarTratamientoRequest $request, Tratamiento $tratamiento): TratamientoResource
     {
         // Un fin previsto futuro sigue "en curso" y se puede adelantar; uno de hoy o pasado ya terminó
         abort_if($tratamiento->fecha_fin && ! $tratamiento->fecha_fin->isFuture(), 422, 'Este tratamiento ya está finalizado.');
 
         $tratamiento->update($request->validated());
 
-        return response()->json($tratamiento);
+        return TratamientoResource::make($tratamiento);
     }
 
     /**
      * Corrige un tratamiento (un error al teclear la fecha, la dosis...).
      */
-    public function update(UpdateTratamientoRequest $request, Tratamiento $tratamiento): JsonResponse
+    public function update(UpdateTratamientoRequest $request, Tratamiento $tratamiento): TratamientoResource
     {
         $tratamiento->update($request->validated());
 
-        return response()->json($tratamiento);
+        return TratamientoResource::make($tratamiento);
     }
 
     /**

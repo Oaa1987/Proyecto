@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,6 +23,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Los API Resources devuelven el objeto tal cual, sin envolverlo en {"data": ...}: el frontend ya lo espera así
+        JsonResource::withoutWrapping();
+
         // Permiso para la zona de administración: solo las cuentas con rol "admin".
         // Es un Gate y no una Policy porque no protege un modelo concreto, sino toda una zona
         Gate::define('administrar', fn (User $user): bool => $user->rol === 'admin');

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAlimentacionRequest;
 use App\Http\Requests\UpdateAlimentacionRequest;
+use App\Http\Resources\AlimentacionResource;
 use App\Models\Alimentacion;
 use App\Models\Colmena;
 use Illuminate\Http\JsonResponse;
@@ -17,17 +18,17 @@ class AlimentacionController extends Controller
     {
         $alimentacion = $colmena->alimentaciones()->create($request->validated());
 
-        return response()->json($alimentacion->refresh(), 201);
+        return AlimentacionResource::make($alimentacion->refresh())->response()->setStatusCode(201);
     }
 
     /**
      * Corrige una alimentación (un error al teclear la fecha, la cantidad...).
      */
-    public function update(UpdateAlimentacionRequest $request, Alimentacion $alimentacion): JsonResponse
+    public function update(UpdateAlimentacionRequest $request, Alimentacion $alimentacion): AlimentacionResource
     {
         $alimentacion->update($request->validated());
 
-        return response()->json($alimentacion);
+        return AlimentacionResource::make($alimentacion);
     }
 
     /**

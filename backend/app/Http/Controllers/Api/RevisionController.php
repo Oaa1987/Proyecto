@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreRevisionRequest;
 use App\Http\Requests\UpdateRevisionRequest;
+use App\Http\Resources\RevisionResource;
 use App\Models\Colmena;
 use App\Models\Revision;
 use Illuminate\Http\JsonResponse;
@@ -24,17 +25,17 @@ class RevisionController extends Controller
         $revision = $colmena->revisiones()->create($datos);
 
         // refresh() relee la fila para incluir los valores por defecto (reina_vista, estado_general...)
-        return response()->json($revision->refresh(), 201);
+        return RevisionResource::make($revision->refresh())->response()->setStatusCode(201);
     }
 
     /**
      * Corrige una revisión (un error al teclear la fecha, el nivel de varroa...).
      */
-    public function update(UpdateRevisionRequest $request, Revision $revision): JsonResponse
+    public function update(UpdateRevisionRequest $request, Revision $revision): RevisionResource
     {
         $revision->update($request->validated());
 
-        return response()->json($revision);
+        return RevisionResource::make($revision);
     }
 
     /**

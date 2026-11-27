@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\GenerarTareasRequest;
 use App\Http\Requests\UpdateTareaRequest;
 use App\Http\Requests\UpdateTareasAutomaticasRequest;
+use App\Http\Resources\TareaResource;
 use App\Models\Tarea;
 use App\Services\AsistenteIAService;
 use Illuminate\Http\JsonResponse;
@@ -30,10 +31,10 @@ class TareaController extends Controller
 
         return response()->json([
             // Las que no tienen fecha van al final: "cuando se pueda"
-            'pendientes' => (clone $tareas)->where('hecha', false)
-                ->orderByRaw('fecha is null')->orderBy('fecha')->oldest('id')->get(),
+            'pendientes' => TareaResource::collection((clone $tareas)->where('hecha', false)
+                ->orderByRaw('fecha is null')->orderBy('fecha')->oldest('id')->get()),
             // shortcut: solo las 10 últimas hechas; si hiciera falta un historial completo, paginar
-            'hechas' => (clone $tareas)->where('hecha', true)->latest('updated_at')->limit(10)->get(),
+            'hechas' => TareaResource::collection((clone $tareas)->where('hecha', true)->latest('updated_at')->limit(10)->get()),
             'automaticas' => $request->user()->tareas_automaticas,
         ]);
     }
@@ -65,7 +66,7 @@ class TareaController extends Controller
             ], 503);
         }
 
-        return response()->json($tareas->load(self::CON_COLMENA), 201);
+        return TareaResource::collection($tareas->load(self::CON_COLMENA))->response()->setStatusCode(201);
     }
 
     /**
@@ -84,11 +85,11 @@ class TareaController extends Controller
     /**
      * Marca la tarea como hecha o la devuelve a pendientes.
      */
-    public function update(UpdateTareaRequest $request, Tarea $tarea): JsonResponse
+    public function update(UpdateTareaRequest $request, Tarea $tarea): TareaResource
     {
         $tarea->update($request->validated());
 
-        return response()->json($tarea->load(self::CON_COLMENA));
+        return TareaResource::make($tarea->load(self::CON_COLMENA));
     }
 
     public function destroy(Tarea $tarea): Response
