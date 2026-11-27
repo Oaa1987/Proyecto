@@ -1,16 +1,19 @@
 -- =====================================================================
---  GESTOR DE APIARIOS — Script de base de datos (MySQL 8 / MariaDB 10.4+)
+--  NECTARA — Script de base de datos (MySQL 8 / MariaDB 10.4+)
+--  Refleja las migraciones de backend/database/migrations; en la app
+--  la base se crea con `php artisan migrate`, este script es para la
+--  documentación y para crearla a mano si hiciera falta.
 --  Nombres y tipos compatibles con las convenciones de Laravel/Eloquent:
 --  tablas en plural, PK `id` BIGINT UNSIGNED, FK `<modelo>_id`,
 --  `created_at` / `updated_at`.
 -- =====================================================================
 
-DROP DATABASE IF EXISTS apiarios;
-CREATE DATABASE apiarios CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE apiarios;
+DROP DATABASE IF EXISTS nectara_app;
+CREATE DATABASE nectara_app CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE nectara_app;
 
 -- ---------------------------------------------------------------------
--- USERS (migración por defecto de Laravel + columna `rol`)
+-- USERS (migración por defecto de Laravel + columnas `rol` y `tareas_automaticas`)
 -- ---------------------------------------------------------------------
 CREATE TABLE users (
     id                BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -20,6 +23,7 @@ CREATE TABLE users (
     password          VARCHAR(255) NOT NULL,
     remember_token    VARCHAR(100) NULL,
     rol               ENUM('apicultor','admin') NOT NULL DEFAULT 'apicultor',
+    tareas_automaticas BOOLEAN NOT NULL DEFAULT FALSE,  -- MaIA propone tareas cada semana
     created_at        TIMESTAMP NULL,
     updated_at        TIMESTAMP NULL
 ) ENGINE=InnoDB;
@@ -150,6 +154,27 @@ CREATE TABLE consultas_ia (
         REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- ---------------------------------------------------------------------
+-- TAREAS: lista de tareas del apicultor, propuestas por MaIA o anotadas
+-- ---------------------------------------------------------------------
+CREATE TABLE tareas (
+    id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id    BIGINT UNSIGNED NOT NULL,
+    colmena_id BIGINT UNSIGNED NULL,                -- NULL = tarea general, no de una colmena
+    titulo     VARCHAR(255) NOT NULL,
+    detalle    TEXT NULL,
+    fecha      DATE NULL,
+    hecha      BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    CONSTRAINT fk_tareas_user FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE CASCADE,
+    -- Si se borra la colmena, la tarea se queda como general
+    CONSTRAINT fk_tareas_colmena FOREIGN KEY (colmena_id)
+        REFERENCES colmenas(id) ON DELETE SET NULL,
+    INDEX idx_tareas_pendientes (user_id, hecha)
+) ENGINE=InnoDB;
+
 
 -- =====================================================================
 --  DATOS DE EJEMPLO
@@ -190,3 +215,6 @@ INSERT INTO alimentaciones (colmena_id, fecha, tipo, cantidad, unidad, observaci
 (1, '2026-10-10', 'jarabe_2_1', 2.00, 'l',  'Refuerzo de otoño', NOW(), NOW()),
 (3, '2026-10-12', 'candy',      1.00, 'kg', NULL, NOW(), NOW()),
 (4, '2026-10-15', 'jarabe_2_1', 3.00, 'l',  NULL, NOW(), NOW());
+
+INSERT INTO tareas (user_id, colmena_id, titulo, detalle, fecha, hecha, created_at, updated_at) VALUES
+(1, 2, 'Finalizar el tratamiento de oxálico', 'Revisar la caída de varroa antes de retirarlo', '2026-11-12', FALSE, NOW(), NOW());
