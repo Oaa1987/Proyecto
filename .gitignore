@@ -1,2 +1,6 @@
 # Copias de seguridad de la base de datos: llevan hashes de contraseñas y tokens, nunca al repositorio
 copias-bd/
+
+# Documentos solo locales: evaluación del proyecto y configuración de skills de agentes
+/docs/agents/
+/docs/evaluacion-proyecto.md
