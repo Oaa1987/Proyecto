@@ -17,6 +17,7 @@ Nectara_app/
 
 - [Manual de usuario](docs/manual-usuario.md): cómo se usa Nectara, pantalla a pantalla.
 - [Manual de instalación](docs/manual-instalacion.md): requisitos, instalación en local, variables de entorno, tests y despliegue en Laravel Cloud.
+- [Referencia de la API](docs/api.md): rutas, permisos, límites de peticiones y códigos de respuesta.
 
 ## Arranque rápido
 

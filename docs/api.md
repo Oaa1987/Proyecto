@@ -1,0 +1,133 @@
+# Referencia de la API de Nectara
+
+API REST de Laravel que consume el frontend en React. Todas las rutas empiezan por `/api` y devuelven JSON.
+
+*Generada a partir de `php artisan route:list --path=api` (41 rutas). Si se añade una ruta, hay que añadirla aquí.*
+
+---
+
+## Cómo se usa
+
+**Autenticación.** `POST /api/login` (o `/api/register`) devuelve `{ user, token }`. El resto de peticiones llevan la cabecera:
+
+```
+Authorization: Bearer <token>
+Accept: application/json
+```
+
+El token dura **8 horas**, o **30 días** si el login se hace con `recordar: true`. Los caducados se borran cada día (`sanctum:prune-expired`).
+
+**Roles.** Cada usuario es `apicultor` o `admin` (columna `users.rol`):
+- **Apicultor:** gestión apícola y MaIA. Lo comprueba el Gate `apicultor`.
+- **Admin:** solo la zona de administración. Lo comprueba el Gate `administrar`.
+
+Los dos pueden gestionar su propia cuenta.
+
+**Límites de peticiones.** Cada límite tiene nombre propio, así que agotar uno no bloquea los demás. Si se supera, la API responde 429.
+
+| Nombre | Límite | Rutas |
+|---|---|---|
+| `acceso` | 6 por minuto | registro e inicio de sesión |
+| `cuenta` | 6 por minuto | cambiar los datos, la contraseña o borrar la cuenta (piden la contraseña) |
+| `ia` | 10 por minuto | preguntar a MaIA y generar tareas (cada llamada cuesta dinero) |
+| `borrar-apiario` | 6 por minuto | borrar un apiario (pide la contraseña) |
+| `admin-borrar` | 6 por minuto | el admin borra una cuenta (pide su contraseña) |
+
+**Códigos de respuesta.**
+
+| Código | Cuándo |
+|---|---|
+| 200 / 201 / 204 | Correcto / creado / borrado (sin contenido) |
+| 401 | Sin token, o con un token caducado |
+| 403 | El rol no puede usar la ruta (por ejemplo, un admin en la gestión apícola), o la acción no se permite (por ejemplo, tratar una colmena muerta) |
+| 404 | No existe **o es de otro usuario**: las policies responden igual en los dos casos para no revelar que existe |
+| 422 | Datos no válidos. El cuerpo trae `{ message, errors: { campo: [mensajes] } }` |
+| 429 | Límite de peticiones superado |
+| 503 | MaIA no está disponible (falta la clave de la IA en producción) |
+
+---
+
+## Públicas
+
+| Método | Ruta | Límite | Qué hace |
+|---|---|---|---|
+| POST | `/register` | `acceso` | Crea una cuenta de apicultor y devuelve su token. Rechaza contraseñas filtradas y lleva honeypot contra bots |
+| POST | `/login` | `acceso` | Comprueba email y contraseña y devuelve un token nuevo (`recordar` para 30 días) |
+
+## Cuenta propia (cualquier usuario con sesión)
+
+| Método | Ruta | Límite | Qué hace |
+|---|---|---|---|
+| GET | `/user` | — | Datos del usuario de la sesión (incluido su rol) |
+| POST | `/logout` | — | Revoca el token de esta sesión |
+| PUT | `/user` | `cuenta` | Cambia el nombre o el email. Pide `current_password` |
+| PUT | `/user/password` | `cuenta` | Cambia la contraseña y cierra las sesiones de los demás dispositivos |
+| DELETE | `/user` | `cuenta` | Borra la cuenta y todos sus datos. Pide la contraseña |
+
+## Gestión apícola (solo apicultores)
+
+### Panel
+
+| Método | Ruta | Límite | Qué hace |
+|---|---|---|---|
+| GET | `/resumen` | — | Cifras del panel: apiarios, colmenas, colmenas activas y tratamientos en curso |
+
+### Apiarios
+
+| Método | Ruta | Límite | Qué hace |
+|---|---|---|---|
+| GET | `/apiarios` | — | Lista de apiarios del usuario |
+| POST | `/apiarios` | — | Crea un apiario (el nombre no puede repetirse entre los del usuario) |
+| GET | `/apiarios/{apiario}` | — | Ficha del apiario con sus colmenas |
+| PUT / PATCH | `/apiarios/{apiario}` | — | Edita el apiario |
+| DELETE | `/apiarios/{apiario}` | `borrar-apiario` | Borra el apiario con todas sus colmenas. Pide la contraseña |
+
+### Colmenas
+
+| Método | Ruta | Límite | Qué hace |
+|---|---|---|---|
+| POST | `/apiarios/{apiario}/colmenas` | — | Crea una colmena en el apiario (el código no puede repetirse dentro del apiario) |
+| GET | `/colmenas/{colmena}` | — | Ficha de la colmena con su apiario y todo su historial |
+| PUT | `/colmenas/{colmena}` | — | Edita la colmena (código, tipo, estado, fecha de alta, notas) |
+| DELETE | `/colmenas/{colmena}` | — | Borra la colmena y su historial (sin contraseña) |
+
+### Historial de una colmena
+
+Se crea desde la colmena y se corrige o borra por su id. En una colmena **muerta o vendida** no se pueden añadir tratamientos, alimentaciones ni reinas (403), pero sí corregir y borrar su historial.
+
+| Método | Ruta | Límite | Qué hace |
+|---|---|---|---|
+| POST | `/colmenas/{colmena}/revisiones` | — | Anota una revisión (no puede tener fecha futura) |
+| PUT | `/revisiones/{revision}` | — | Corrige una revisión |
+| DELETE | `/revisiones/{revision}` | — | Borra una revisión |
+| POST | `/colmenas/{colmena}/tratamientos` | — | Anota un tratamiento. No puede haber dos en curso con el mismo producto |
+| PATCH | `/tratamientos/{tratamiento}/finalizar` | — | Pone la fecha de fin a un tratamiento en curso |
+| PUT | `/tratamientos/{tratamiento}` | — | Corrige un tratamiento |
+| DELETE | `/tratamientos/{tratamiento}` | — | Borra un tratamiento |
+| POST | `/apiarios/{apiario}/tratamientos` | — | Anota el mismo tratamiento en varias colmenas del apiario (`colmenas: [ids]`), todos o ninguno |
+| GET | `/apiarios/{apiario}/tratamientos` | — | Registro de tratamientos del apiario entre `desde` y `hasta` (opcionales), para imprimir |
+| POST | `/colmenas/{colmena}/alimentaciones` | — | Anota una alimentación |
+| PUT | `/alimentaciones/{alimentacion}` | — | Corrige una alimentación |
+| DELETE | `/alimentaciones/{alimentacion}` | — | Borra una alimentación |
+| POST | `/colmenas/{colmena}/reinas` | — | Registra una reina nueva; la que estaba activa se retira con la fecha de hoy |
+| PUT | `/reinas/{reina}` | — | Corrige los datos de una reina |
+| DELETE | `/reinas/{reina}` | — | Borra un registro de reina. Si era la activa, la colmena se queda sin reina activa |
+
+### MaIA (asistente de IA)
+
+| Método | Ruta | Límite | Qué hace |
+|---|---|---|---|
+| POST | `/asistente` | `ia` | Pregunta a MaIA (`pregunta`, hasta 1000 caracteres) sobre los datos propios. Guarda la consulta |
+| GET | `/asistente` | — | Las 10 últimas consultas del usuario |
+| GET | `/tareas` | — | Lista de tareas del usuario |
+| POST | `/tareas/generar` | `ia` | MaIA propone tareas a partir de los datos (`peticion` opcional). Como mucho 8 por vez y 50 pendientes |
+| PUT | `/tareas/automaticas` | — | Activa o desactiva las tareas semanales automáticas (`activas: true/false`) |
+| PATCH | `/tareas/{tarea}` | — | Marca una tarea como hecha o pendiente (`hecha`) |
+| DELETE | `/tareas/{tarea}` | — | Borra una tarea |
+
+## Administración (solo admin)
+
+| Método | Ruta | Límite | Qué hace |
+|---|---|---|---|
+| GET | `/admin/usuarios` | — | Lista de cuentas con sus datos generales (sin datos apícolas) |
+| DELETE | `/admin/usuarios/{user}` | `admin-borrar` | Borra una cuenta. Pide la contraseña del admin. El último admin no se puede borrar, y el borrado queda en el log de auditoría (solo ids) |
