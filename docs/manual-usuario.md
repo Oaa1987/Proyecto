@@ -105,14 +105,14 @@ Arriba a la derecha, junto al nombre del apiario, hay dos botones:
 
 | Opción del menú ⋯ | Qué hace |
 |---|---|
-| **Añadir colmena** | Crear una colmena en este apiario ([apartado 6](#6-colmenas)) |
+| **Añadir colmenas** | Crear de 1 a 50 colmenas en este apiario ([apartado 6](#6-colmenas)) |
 | **Tratar varias colmenas** | Registrar el mismo tratamiento en varias colmenas a la vez (ver abajo). Solo aparece si hay colmenas vivas |
 | **Ver registro de tratamientos** | La lista de tratamientos para imprimir ([apartado 7](#7-registro-de-tratamientos-del-apiario)) |
 | **Eliminar apiario** | Borrarlo (ver abajo). Va en rojo y separada del resto |
 
 Los formularios se abren en una **ficha emergente** sobre la pantalla, que queda difuminada detrás. Para cerrarla sin guardar: **Cancelar**, la **✕** de arriba a la derecha, la tecla **Esc** o un clic fuera de la ficha, en la zona difuminada. Al cerrarla así se pierde lo que hayas escrito.
 
-Debajo están las **colmenas** del apiario, dibujadas como colmenas sobre un prado: el código arriba y el tipo y el estado abajo. Las muertas o vendidas salen en gris. Pulsa una para abrir su ficha.
+Debajo están las **colmenas** del apiario, dibujadas como colmenas sobre un prado: el código arriba y el tipo y el estado abajo. El dibujo cambia con el estado: las muertas salen en gris, las vendidas a rayas verdes, las enjambradas mitad madera y mitad gris, y las huérfanas con una corona tachada (no tienen reina). Pulsa una para abrir su ficha.
 
 ### Tratar varias colmenas a la vez
 
@@ -134,13 +134,14 @@ Es lo habitual con la varroa: se trata todo el apiario el mismo día.
 
 ### 6.1. Crear y editar una colmena
 
-En la ficha del apiario, pulsa **⋯** y elige **Añadir colmena**. En la ficha que se abre, rellena:
+En la ficha del apiario, pulsa **⋯** y elige **Añadir colmenas**. En la ficha que se abre, rellena:
 
 | Campo | Notas |
 |---|---|
-| **Código** | Obligatorio, hasta 30 caracteres. Es el nombre con el que la reconoces, por ejemplo `S-01`. No puede repetirse dentro del mismo apiario |
-| **Tipo** | Layens, Langstroth, Dadant, Perfección u Otro |
-| **Estado** | Activa, Huérfana, Enjambrada, Muerta o Vendida |
+| **Código** | Obligatorio, hasta 30 caracteres. Es el nombre con el que la reconoces, por ejemplo `S-01`. No puede repetirse dentro del mismo apiario. Si creas varias, es el de la primera |
+| **Cuántas colmenas** | De 1 a 50. Las siguientes se numeran seguidas a partir del código: con `S-04` y 50 se crean de la `S-04` a la `S-53`. Debajo del campo ves qué códigos saldrán. Para crear varias, el código tiene que terminar en número. Los códigos que ya existen en el apiario se saltan: si ya tienes la `S-10`, se crean las demás. Si existen todas, te avisa y no crea ninguna |
+| **Tipo** | Layens, Langstroth, Dadant, Perfección u Otro. Todas las que crees a la vez llevan el mismo tipo, fecha y notas |
+| **Estado** | Solo al editar: Activa, Huérfana, Enjambrada, Muerta o Vendida. Al crearla, siempre empieza Activa |
 | **Fecha de alta** | Opcional |
 | **Notas** | Opcional |
 

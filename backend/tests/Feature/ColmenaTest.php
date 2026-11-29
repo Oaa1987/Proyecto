@@ -152,4 +152,74 @@ class ColmenaTest extends TestCase
 
         $this->assertDatabaseCount('colmenas', 0);
     }
+
+    public function test_crea_una_colmena_y_la_devuelve_en_una_lista(): void
+    {
+        $apiario = Apiario::factory()->create();
+
+        $this->actingAs($apiario->user, 'sanctum')
+            ->postJson("/api/apiarios/{$apiario->id}/colmenas", ['codigo' => 'Reina Vieja', 'tipo' => 'layens'])
+            ->assertCreated()
+            ->assertJsonCount(1)
+            ->assertJsonPath('0.codigo', 'Reina Vieja')
+            ->assertJsonPath('0.estado', 'activa');
+    }
+
+    public function test_crea_50_colmenas_numeradas_desde_el_codigo_dado(): void
+    {
+        $apiario = Apiario::factory()->create();
+
+        $this->actingAs($apiario->user, 'sanctum')
+            ->postJson("/api/apiarios/{$apiario->id}/colmenas", ['codigo' => 'S-04', 'tipo' => 'dadant', 'cantidad' => 50])
+            ->assertCreated()
+            ->assertJsonCount(50)
+            ->assertJsonPath('0.codigo', 'S-04')
+            ->assertJsonPath('5.codigo', 'S-09')
+            ->assertJsonPath('6.codigo', 'S-10')
+            ->assertJsonPath('49.codigo', 'S-53');
+
+        $this->assertSame(50, $apiario->colmenas()->where('tipo', 'dadant')->count());
+    }
+
+    public function test_la_serie_salta_los_codigos_que_ya_existen(): void
+    {
+        $apiario = Apiario::factory()->create();
+        Colmena::factory()->for($apiario)->create(['codigo' => 'S-04']);
+        Colmena::factory()->for($apiario)->create(['codigo' => 's-07']); // en minúsculas también cuenta
+
+        $this->actingAs($apiario->user, 'sanctum')
+            ->postJson("/api/apiarios/{$apiario->id}/colmenas", ['codigo' => 'S-04', 'tipo' => 'dadant', 'cantidad' => 5])
+            ->assertCreated()
+            ->assertJsonCount(3)
+            ->assertJsonPath('*.codigo', ['S-05', 'S-06', 'S-08']);
+
+        $this->assertSame(5, $apiario->colmenas()->count());
+    }
+
+    public function test_si_ya_existen_todas_las_de_la_serie_no_se_crea_ninguna(): void
+    {
+        $apiario = Apiario::factory()->create();
+        Colmena::factory()->for($apiario)->create(['codigo' => 'S-01']);
+        Colmena::factory()->for($apiario)->create(['codigo' => 'S-02']);
+
+        $this->actingAs($apiario->user, 'sanctum')
+            ->postJson("/api/apiarios/{$apiario->id}/colmenas", ['codigo' => 'S-01', 'tipo' => 'dadant', 'cantidad' => 2])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['codigo' => 'Ya existen todas']);
+
+        $this->assertSame(2, $apiario->colmenas()->count());
+    }
+
+    public function test_no_se_crean_mas_de_50_ni_varias_sin_numero_al_final(): void
+    {
+        $apiario = Apiario::factory()->create();
+        $this->actingAs($apiario->user, 'sanctum');
+
+        $this->postJson("/api/apiarios/{$apiario->id}/colmenas", ['codigo' => 'S-01', 'tipo' => 'dadant', 'cantidad' => 51])
+            ->assertJsonValidationErrors(['cantidad']);
+        $this->postJson("/api/apiarios/{$apiario->id}/colmenas", ['codigo' => 'Sin número', 'tipo' => 'dadant', 'cantidad' => 3])
+            ->assertJsonValidationErrors(['codigo']);
+
+        $this->assertDatabaseCount('colmenas', 0);
+    }
 }

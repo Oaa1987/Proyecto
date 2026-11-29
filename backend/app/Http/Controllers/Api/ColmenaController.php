@@ -10,6 +10,7 @@ use App\Models\Apiario;
 use App\Models\Colmena;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class ColmenaController extends Controller
@@ -33,13 +34,16 @@ class ColmenaController extends Controller
 
     public function store(StoreColmenaRequest $request, Apiario $apiario): JsonResponse
     {
-        $datos = $request->validated();
+        // cantidad no es una columna: solo dice cuántos códigos genera el Request
+        $datos = $request->safe()->except('cantidad');
 
-        // La relación pone el apiario_id; el estado queda en 'activa' por defecto
-        $colmena = $apiario->colmenas()->create($datos);
+        // Todas o ninguna: si una falla a mitad, la transacción deshace las anteriores.
+        // La relación pone el apiario_id; refresh() relee el estado 'activa' que pone la BD por defecto
+        $colmenas = DB::transaction(fn () => collect($request->codigos())
+            ->map(fn (string $codigo) => $apiario->colmenas()->create([...$datos, 'codigo' => $codigo])->refresh()));
 
-        // refresh() relee la fila de la BD para incluir el estado que pone el valor por defecto
-        return ColmenaResource::make($colmena->refresh())->response()->setStatusCode(201);
+        // Siempre una lista, aunque sea de una: el frontend no tiene que distinguir dos formatos
+        return ColmenaResource::collection($colmenas)->response()->setStatusCode(201);
 
     }
 

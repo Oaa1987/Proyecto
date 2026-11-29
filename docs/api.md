@@ -88,7 +88,7 @@ Los dos pueden gestionar su propia cuenta.
 
 | Método | Ruta | Límite | Qué hace |
 |---|---|---|---|
-| POST | `/apiarios/{apiario}/colmenas` | — | Crea una colmena en el apiario (el código no puede repetirse dentro del apiario) |
+| POST | `/apiarios/{apiario}/colmenas` | — | Crea colmenas en el apiario. Con `cantidad` (1-50, por defecto 1) las numera desde `codigo` (`S-04` → `S-04`…`S-53`). Los códigos de la serie que ya existen en el apiario se saltan; si existen todos (o el único, con `cantidad` 1), 422. Devuelve siempre una lista con las creadas |
 | GET | `/colmenas/{colmena}` | — | Ficha de la colmena con su apiario y todo su historial |
 | PUT | `/colmenas/{colmena}` | — | Edita la colmena (código, tipo, estado, fecha de alta, notas) |
 | DELETE | `/colmenas/{colmena}` | — | Borra la colmena y su historial (sin contraseña) |

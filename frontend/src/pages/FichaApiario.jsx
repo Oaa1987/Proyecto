@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { mensajeDeError } from '../api/errores'
-import { ArrowLeft, MapPin } from 'lucide-react'
+import { ArrowLeft, Crown, MapPin } from 'lucide-react'
 import api from '../api/client'
 import { estadosColmena, tiposColmena } from '../datos/colmenas'
 import FormularioColmena from '../components/FormularioColmena'
@@ -25,20 +25,35 @@ function VolverAApiarios() {
 }
 
 // Cada colmena del apiario dibujada como una colmena: tejado, dos alzas, piquera y patas.
-// Toda la tarjeta es un enlace a su ficha. Las muertas o vendidas, en gris
+// Toda la tarjeta es un enlace a su ficha. El color de la madera cuenta su estado:
+// muerta en gris, vendida a rayas verdes, enjambrada mitad madera y mitad gris
+// (se fue media colonia) y huérfana con una corona tachada (sin reina)
+const maderaPorEstado = {
+  muerta: 'bg-[#d6dcdc]',
+  vendida: 'bg-[repeating-linear-gradient(135deg,#cfe3c4_0_10px,#b3d1a2_10px_20px)]',
+  enjambrada: 'bg-[linear-gradient(to_right,var(--color-miel)_50%,#d6dcdc_50%)]',
+}
+const tejadoPorEstado = { muerta: 'bg-gris', vendida: 'bg-verde' }
+
 function TarjetaColmena({ colmena }) {
-  const viva = !['muerta', 'vendida'].includes(colmena.estado)
-  const madera = viva ? 'bg-miel' : 'bg-[#d6dcdc]'
+  const madera = maderaPorEstado[colmena.estado] ?? 'bg-miel'
 
   return (
     <Link to={`/colmenas/${colmena.id}`} className="group block rounded-lg">
       {/* drop-shadow sigue la silueta (tejado, caja y patas); shadow haría un rectángulo */}
       <div className="flex flex-col drop-shadow-sm transition-transform group-hover:-translate-y-1 motion-reduce:transition-none">
         {/* Tejado: sobresale por los lados, como el de verdad */}
-        <div className={`-mx-2 h-4 rounded-t-md ${viva ? 'bg-[#4a5555]' : 'bg-gris'}`} />
+        <div className={`-mx-2 h-4 rounded-t-md ${tejadoPorEstado[colmena.estado] ?? 'bg-[#4a5555]'}`} />
         {/* Alza de arriba, con el código */}
-        <div className={`px-4 pt-3 pb-2 ${madera}`}>
+        <div className={`flex items-center justify-between px-4 pt-3 pb-2 ${madera}`}>
           <p className="text-lg font-bold text-pizarra">{colmena.codigo}</p>
+          {/* Corona tachada: falta la reina. El texto «Huérfana» de abajo ya lo dice para el lector de pantalla */}
+          {colmena.estado === 'huerfana' && (
+            <span aria-hidden="true" className="relative text-pizarra/70">
+              <Crown size={22} strokeWidth={2} />
+              <span className="absolute top-1/2 left-1/2 h-0.5 w-7 -translate-x-1/2 -translate-y-1/2 -rotate-45 rounded-full bg-rojo" />
+            </span>
+          )}
         </div>
         {/* Alza de abajo, separada por la junta entre las dos cajas, con la piquera al pie */}
         <div className={`relative border-t-2 border-black/10 px-4 pt-2 pb-6 ${madera}`}>
@@ -93,10 +108,10 @@ export default function FichaApiario() {
     setModal(null)
   }
 
-  // El formulario la llama con la colmena recién guardada: la añadimos sin volver a pedir el apiario
-  function anadirColmena(colmena) {
+  // El formulario la llama con la lista de colmenas recién creadas: las añadimos sin volver a pedir el apiario
+  function anadirColmenas(nuevas) {
     // Objeto y array nuevos: si solo hiciéramos push, React no vería el cambio y no repintaría
-    setApiario({ ...apiario, colmenas: [...apiario.colmenas, colmena] })
+    setApiario({ ...apiario, colmenas: [...apiario.colmenas, ...nuevas] })
     cerrarModal()
   }
 
@@ -153,7 +168,7 @@ export default function FichaApiario() {
   const todasMarcadas = tratables.length > 0 && seleccionadas.length === tratables.length
 
   const acciones = [
-    { texto: 'Añadir colmena', onClick: () => setModal('colmena') },
+    { texto: 'Añadir colmenas', onClick: () => setModal('colmena') },
     // Sin colmenas vivas no hay nada que tratar
     ...(tratables.length > 0
       ? [
@@ -233,11 +248,11 @@ export default function FichaApiario() {
       )}
 
       {modal === 'colmena' && (
-        <Modal titulo="Nueva colmena" onCerrar={cerrarModal}>
+        <Modal titulo="Añadir colmenas" onCerrar={cerrarModal}>
           <FormularioColmena
-            textoBoton="Añadir colmena"
+            textoBoton="Añadir colmenas"
             enviar={(datos) => api.post(`/apiarios/${apiario.id}/colmenas`, datos)}
-            onGuardado={anadirColmena}
+            onGuardado={anadirColmenas}
             onCancelar={cerrarModal}
           />
         </Modal>
@@ -336,7 +351,7 @@ export default function FichaApiario() {
         </Modal>
       )}
 
-      <h2 className="mt-8 mb-4 text-xl">Colmenas ({apiario.colmenas.length})</h2>
+      <h2 className="mt-8 mb-4 text-xl">Colmenas Totales ({apiario.colmenas.length})</h2>
 
       {apiario.colmenas.length === 0 && <p className="text-gris">Este apiario aún no tiene colmenas.</p>}
 

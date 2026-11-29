@@ -9,6 +9,23 @@ const formularioVacio = {
   tipo: 'langstroth', // el mismo valor por defecto que en la migración
   fecha_alta: '',
   notas: '',
+  cantidad: 1, // solo al crear; al editar el backend lo ignora
+}
+
+// Texto bajo «Cuántas colmenas»: qué códigos saldrán. El backend hace la misma cuenta (StoreColmenaRequest::codigos)
+function codigosQueSeCrean(codigo, cantidad) {
+  const total = Number(cantidad)
+  if (!codigo || total < 2) {
+    return 'De 1 a 50, numeradas a partir del código.'
+  }
+  const partes = codigo.match(/^(.*?)(\d+)$/)
+  if (!partes) {
+    return 'Para crear varias, el código tiene que terminar en número (por ejemplo, S-01).'
+  }
+  const [, prefijo, numero] = partes
+  // padStart conserva los ceros de delante: S-09 → S-10
+  const ultimo = String(Number(numero) + total - 1).padStart(numero.length, '0')
+  return `De la ${codigo} a la ${prefijo}${ultimo}. Las que ya existan se saltan.`
 }
 
 const claseControl =
@@ -56,7 +73,7 @@ export default function FormularioColmena({ inicial, textoBoton, enviar, onGuard
       className="mt-6 flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm"
     >
       {/* Al editar, el título ya es el h1 "Editar colmena" de la página */}
-      {!inicial && <h2 className="text-lg font-bold">Nueva colmena</h2>}
+      {!inicial && <h2 className="text-lg font-bold">Nuevas colmenas</h2>}
 
       <Campo
         id="codigo"
@@ -66,9 +83,25 @@ export default function FormularioColmena({ inicial, textoBoton, enviar, onGuard
         maxLength={30}
         value={datos.codigo}
         onChange={cambiar}
-        ayuda="Ejemplo: C-01"
+        ayuda={inicial ? 'Ejemplo: C-01' : 'El de la primera. Ejemplo: C-01'}
         error={errores.codigo}
       />
+
+      {!inicial && (
+        <Campo
+          id="cantidad"
+          name="cantidad"
+          etiqueta="Cuántas colmenas"
+          type="number"
+          required
+          min={1}
+          max={50}
+          value={datos.cantidad}
+          onChange={cambiar}
+          ayuda={codigosQueSeCrean(datos.codigo, datos.cantidad)}
+          error={errores.cantidad}
+        />
+      )}
 
       {/* Campo solo pinta <input>: el tipo es un desplegable */}
       <div>
