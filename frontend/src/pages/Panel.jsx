@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom'
 import api from '../api/client'
 import { useAuth } from '../context/useAuth'
 import TarjetaResumen from '../components/TarjetaResumen'
-import TareasPanel from '../components/TareasPanel'
 
 // El primer return que se cumple corta la función: nunca salen dos saludos juntos
 function saludo() {
@@ -96,8 +95,6 @@ export default function Panel() {
               texto="Tratamientos en curso"
             />
           </div>
-
-          <TareasPanel />
         </>
       )}
     </>

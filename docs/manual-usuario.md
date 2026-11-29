@@ -60,7 +60,7 @@ El menú tiene cuatro apartados:
 
 | Apartado | Para qué |
 |---|---|
-| **Panel** | Resumen de tu explotación y tus tareas pendientes |
+| **Panel** | Resumen de tu explotación |
 | **Apiarios** | Tus apiarios y, dentro de cada uno, sus colmenas |
 | **Asistente** | MaIA, el asistente de IA: tareas y preguntas |
 | **Perfil** | Tus datos, tu contraseña y el borrado de la cuenta |
@@ -75,18 +75,10 @@ Es lo primero que ves al entrar.
 
 ![Panel](img/manual/panel.png)
 
-**Las tres tarjetas de arriba** resumen tu explotación:
+**Tres tarjetas** resumen tu explotación:
 - **Apiarios:** cuántos tienes.
 - **Colmenas activas:** las activas sobre el total (por ejemplo, 3/5).
 - **Tratamientos en curso:** los que todavía no han terminado.
-
-**Tareas pendientes** muestra las **5 tareas más urgentes** que te ha preparado MaIA ([apartado 8](#tareas)):
-
-- Marca la casilla cuando hayas hecho una tarea. Se queda tachada en el panel, por si te has equivocado y quieres desmarcarla.
-- Pulsa la colmena de una tarea para ir a su ficha.
-- **Ver todas** te lleva a la página de MaIA, donde están todas las tareas y donde puedes pedir más o borrarlas.
-
-Si no tienes ninguna, el panel te lo dice. Para tenerlas cada semana sin pedirlas, enciende las [tareas automáticas de los lunes](#tareas-automáticas-de-los-lunes).
 
 ## 5. Apiarios
 
@@ -287,7 +279,7 @@ Las tareas se guardan: siguen ahí cuando vuelves, aunque cierres la sesión. Si
 
 ### Tareas automáticas de los lunes
 
-Si marcas **Crear tareas automáticamente cada lunes a las 7:00** (debajo del botón **Pedir tareas a MaIA**), MaIA revisa tus colmenas cada lunes por la mañana y te deja preparadas las tareas de la semana, sin que tengas que pedírselas. Las verás en el panel al entrar.
+Si marcas **Crear tareas automáticamente cada lunes a las 7:00** (debajo del botón **Pedir tareas a MaIA**), MaIA revisa tus colmenas cada lunes por la mañana y te deja preparadas las tareas de la semana, sin que tengas que pedírselas. Las verás en la pestaña **Tareas** de MaIA.
 
 - Está **apagado** de entrada. Se apaga igual que se enciende, desmarcándolo.
 - Para prepararlas, MaIA recibe cada lunes los datos de tus colmenas, igual que cuando le preguntas (ver [Qué datos ve MaIA](#qué-datos-ve-maia)).
