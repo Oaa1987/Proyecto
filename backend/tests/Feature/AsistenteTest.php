@@ -130,4 +130,34 @@ class AsistenteTest extends TestCase
             ->assertJsonPath('0.pregunta', 'Pregunta 12')
             ->assertJsonPath('9.pregunta', 'Pregunta 3');
     }
+
+    public function test_la_respuesta_trae_el_id_de_la_consulta_guardada(): void
+    {
+        $this->partialMock(AsistenteIAService::class, function (MockInterface $mock): void {
+            $mock->shouldReceive('preguntar')->andReturn('En otoño.');
+        });
+        $user = User::factory()->create();
+
+        $id = $this->actingAs($user, 'sanctum')
+            ->postJson('/api/asistente', ['pregunta' => 'Hola'])
+            ->assertOk()
+            ->json('id');
+
+        $this->assertSame($user->consultasIa()->value('id'), $id);
+    }
+
+    public function test_el_usuario_borra_su_consulta_pero_no_la_de_otro(): void
+    {
+        $user = User::factory()->create();
+        $mia = $user->consultasIa()->create(['pregunta' => 'Mía', 'respuesta' => 'R']);
+        $ajena = User::factory()->create()->consultasIa()->create(['pregunta' => 'Ajena', 'respuesta' => 'R']);
+
+        $this->actingAs($user, 'sanctum');
+        $this->deleteJson("/api/asistente/{$mia->id}")->assertNoContent();
+        // La de otro usuario responde como si no existiera
+        $this->deleteJson("/api/asistente/{$ajena->id}")->assertNotFound();
+
+        $this->assertDatabaseMissing('consultas_ia', ['id' => $mia->id]);
+        $this->assertDatabaseHas('consultas_ia', ['id' => $ajena->id]);
+    }
 }

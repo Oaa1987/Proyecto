@@ -69,6 +69,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // Cada llamada a la IA cuesta dinero: entre preguntas y tareas, máximo 10 por minuto y usuario
         Route::post('/asistente', AsistenteController::class)->middleware('throttle:10,1,ia');
         Route::get('/asistente', [AsistenteController::class, 'historial']);
+        Route::delete('/asistente/{consultaId}', [AsistenteController::class, 'destroy'])->whereNumber('consultaId');
         Route::get('/tareas', [TareaController::class, 'index']);
         // También llama a la IA: comparte el límite "ia" con las consultas
         Route::post('/tareas/generar', [TareaController::class, 'generar'])->middleware('throttle:10,1,ia');

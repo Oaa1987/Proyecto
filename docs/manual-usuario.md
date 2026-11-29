@@ -320,6 +320,8 @@ Las respuestas las genera una inteligencia artificial y son **orientativas**: pu
 
 Debajo aparecen tus **10 últimas consultas**. Pulsa una para desplegar la respuesta.
 
+Para borrar una, pulsa la **papelera** de su derecha. La consulta desaparece y durante unos segundos sale el botón **Deshacer** por si te has equivocado.
+
 ## 9. Tu perfil
 
 ![Perfil](img/manual/perfil.png)

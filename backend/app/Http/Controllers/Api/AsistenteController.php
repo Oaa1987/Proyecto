@@ -7,6 +7,7 @@ use App\Http\Requests\PreguntarAsistenteRequest;
 use App\Services\AsistenteIAService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -32,12 +33,14 @@ class AsistenteController extends Controller
         }
 
         // Guardamos solo las consultas respondidas; la relación pone el user_id
-        $request->user()->consultasIa()->create([
+        $consulta = $request->user()->consultasIa()->create([
             'pregunta' => $datos['pregunta'],
             'respuesta' => $respuesta,
         ]);
 
+        // El id deja borrarla desde la página sin tener que recargar el historial
         return response()->json([
+            'id' => $consulta->id,
             'respuesta' => $respuesta,
         ]);
     }
@@ -54,5 +57,15 @@ class AsistenteController extends Controller
             ->get(['id', 'pregunta', 'respuesta', 'created_at']);
 
         return response()->json($consultas);
+    }
+
+    /**
+     * Borra una consulta del historial. Se busca solo entre las del usuario: si es de otro, 404.
+     */
+    public function destroy(Request $request, int $consultaId): Response
+    {
+        $request->user()->consultasIa()->findOrFail($consultaId)->delete();
+
+        return response()->noContent();
     }
 }

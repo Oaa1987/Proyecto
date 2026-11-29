@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CornerDownLeft, LoaderCircle, Mic, MicOff } from 'lucide-react'
+import { CornerDownLeft, LoaderCircle, Mic, MicOff, Trash2 } from 'lucide-react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import api from '../api/client'
@@ -13,6 +13,8 @@ const Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognitio
 const PAUSA_MS = 2500
 // Consultas anteriores que se ven como mucho (el backend también manda solo las 10 últimas)
 const MAX_ANTERIORES = 10
+// Segundos que se puede deshacer un borrado antes de que llegue al servidor (como en TareasMaIA)
+const PLAZO_DESHACER_MS = 6000
 // Estilos para el Markdown de las respuestas: los [&_x] dan estilo a las etiquetas que genera
 const claseMarkdown =
   'space-y-3 [&_h3]:text-lg [&_h3]:font-bold [&_ol]:list-decimal [&_ol]:pl-5 [&_table]:block [&_table]:overflow-x-auto [&_table]:text-sm [&_td]:border [&_td]:border-borde-control [&_td]:p-2 [&_th]:border [&_th]:border-borde-control [&_th]:p-2 [&_th]:text-left [&_ul]:list-disc [&_ul]:pl-5'
@@ -90,16 +92,80 @@ function Preguntar() {
   const [error, setError] = useState('')
   const [escuchando, setEscuchando] = useState(false)
   const [historial, setHistorial] = useState([])
+  const [borrada, setBorrada] = useState(null) // la consulta recién borrada, mientras se puede deshacer
   const reconocimiento = useRef(null)
+  const borrado = useRef(null) // { consulta, posicion, temporizador } del borrado que aún no se ha enviado
+  // Al borrar, la consulta desaparece y el foco se perdería: aquí se apunta el id que debe recibirlo
+  const enfocar = useRef(null)
 
   useEffect(() => {
+    const elemento = enfocar.current && document.getElementById(enfocar.current)
+    if (elemento) {
+      elemento.focus()
+      enfocar.current = null
+    }
+  }, [historial, borrada])
+
+  function cargarHistorial() {
     // RF-32: las consultas anteriores. Si fallan, la página sigue sirviendo para preguntar
-    api
+    return api
       .get('/asistente')
       .then(({ data }) => setHistorial(data))
       .catch(() => {})
-    // Al salir de la página, apaga el micrófono si se había quedado escuchando
-    return () => reconocimiento.current?.abort()
+  }
+
+  // Borrar quita la consulta al momento y deja unos segundos para deshacerlo; después se envía al servidor
+  function borrar(consulta, vecinaId) {
+    enviarBorrado() // si había otro esperando, ese ya no se deshace
+    setError('')
+    // El foco pasa a la consulta de al lado; si no queda ninguna, al cuadro de la pregunta
+    enfocar.current = vecinaId ? `consulta-${vecinaId}` : 'pregunta'
+    const posicion = historial.findIndex((c) => c.id === consulta.id)
+    setHistorial((actual) => actual.filter((c) => c.id !== consulta.id))
+    setBorrada(consulta)
+    borrado.current = { consulta, posicion, temporizador: setTimeout(enviarBorrado, PLAZO_DESHACER_MS) }
+  }
+
+  function enviarBorrado() {
+    if (!borrado.current) return
+    const { consulta, temporizador } = borrado.current
+    clearTimeout(temporizador)
+    borrado.current = null
+    setBorrada(null)
+    api.delete(`/asistente/${consulta.id}`).catch((err) => {
+      setError(mensajeDeError(err))
+      cargarHistorial()
+    })
+  }
+
+  function deshacer() {
+    const { consulta, posicion, temporizador } = borrado.current
+    clearTimeout(temporizador)
+    enfocar.current = `consulta-${consulta.id}`
+    borrado.current = null
+    setBorrada(null)
+    // No se llegó a borrar en el servidor: vuelve a su sitio
+    setHistorial((actual) => actual.toSpliced(posicion, 0, consulta))
+  }
+
+  // Mientras el foco está en el aviso no corre el plazo, para que dé tiempo a pulsar "Deshacer"
+  function pausarPlazo() {
+    if (borrado.current) clearTimeout(borrado.current.temporizador)
+  }
+
+  function reanudarPlazo() {
+    if (borrado.current) borrado.current.temporizador = setTimeout(enviarBorrado, PLAZO_DESHACER_MS)
+  }
+
+  useEffect(() => {
+    cargarHistorial()
+    return () => {
+      // Al salir de la página, apaga el micrófono si se había quedado escuchando
+      reconocimiento.current?.abort()
+      // y envía ya el borrado que estuviera esperando
+      enviarBorrado()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al montar y desmontar
   }, [])
 
   function dictar() {
@@ -176,6 +242,7 @@ function Preguntar() {
   // Recibe el texto en vez de leer el estado: al dictar, setPregunta aún no se ha aplicado
   async function enviar(texto) {
     if (cargando || !texto.trim()) return
+    enviarBorrado() // la nueva consulta entra arriba: el borrado pendiente ya no se deshace
     setCargando(true)
     setError('')
     setRespuesta('')
@@ -184,10 +251,11 @@ function Preguntar() {
       // La IA puede tardar más que los 10 s generales de client.js: a esta petición le damos 60 s
       const { data } = await api.post('/asistente', { pregunta: texto }, { timeout: 60000 })
       setRespuesta(data.respuesta)
-      // La nueva va la primera; created_at de ahora para mostrar su fecha como las demás.
+      // La nueva va la primera, con el id que le da el servidor (hace falta para poder borrarla)
+      // y created_at de ahora para mostrar su fecha como las demás.
       // Forma con función: el historial puede haber cambiado desde que se pulsó el micrófono
       setHistorial((anteriores) => [
-        { id: Date.now(), pregunta: texto, respuesta: data.respuesta, created_at: new Date().toISOString() },
+        { id: data.id, pregunta: texto, respuesta: data.respuesta, created_at: new Date().toISOString() },
         ...anteriores,
       ])
     } catch (err) {
@@ -284,16 +352,37 @@ function Preguntar() {
         )}
       </div>
 
+      {/* Aviso del borrado con su botón de deshacer, como en las tareas de MaIA */}
+      <div
+        aria-live="polite"
+        onFocus={pausarPlazo}
+        onBlur={reanudarPlazo}
+        className={borrada ? 'mt-6 flex flex-wrap items-center gap-3 font-semibold' : 'sr-only'}
+      >
+        {borrada && (
+          <>
+            <span>Consulta borrada: {borrada.pregunta}</span>
+            <button
+              type="button"
+              onClick={deshacer}
+              className="min-h-11 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5"
+            >
+              Deshacer
+            </button>
+          </>
+        )}
+      </div>
+
       {anteriores.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-4 text-xl">Consultas anteriores</h2>
           <p className="mb-1 text-sm text-gris">Se muestran las últimas 10 consultas.</p>
           <ul className="grid gap-3">
-            {anteriores.map((consulta) => (
-              <li key={consulta.id}>
+            {anteriores.map((consulta, i) => (
+              <li key={consulta.id} className="flex items-start gap-2 rounded-xl bg-white p-4 shadow-sm">
                 {/* <details>: cerrada solo se ve la pregunta; al pulsarla se despliega la respuesta */}
-                <details className="rounded-xl bg-white p-4 shadow-sm">
-                  <summary className="cursor-pointer font-bold">
+                <details className="min-w-0 flex-1">
+                  <summary id={`consulta-${consulta.id}`} className="cursor-pointer font-bold">
                     {consulta.pregunta}{' '}
                     <span className="text-sm font-normal text-gris">
                       ·{' '}
@@ -307,6 +396,16 @@ function Preguntar() {
                     <Markdown remarkPlugins={[remarkGfm]}>{consulta.respuesta}</Markdown>
                   </div>
                 </details>
+                {/* Fuera del <summary>: pulsar la papelera no abre ni cierra la consulta */}
+                <button
+                  type="button"
+                  onClick={() => borrar(consulta, (anteriores[i + 1] ?? anteriores[i - 1])?.id)}
+                  aria-label={`Borrar la consulta: ${consulta.pregunta}`}
+                  title="Borrar"
+                  className="-my-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-gris hover:bg-pizarra/5 hover:text-rojo"
+                >
+                  <Trash2 size={20} aria-hidden="true" />
+                </button>
               </li>
             ))}
           </ul>
