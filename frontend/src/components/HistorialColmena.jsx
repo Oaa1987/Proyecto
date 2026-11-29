@@ -51,8 +51,8 @@ export default function HistorialColmena({ colmena, onFinalizado, onCorregirOBor
       titulo: 'Reinas',
       vacio: 'No hay reinas registradas.',
       datos: colmena.reinas,
-      // created_at lleva hora ("2026-11-05T10:00:00Z"): sin recortarla, con "Hasta" ese mismo día la reina quedaría fuera
-      fecha: (dato) => dato.created_at.slice(0, 10),
+      // La API ya manda created_at sin hora ("2026-11-05"), así que se compara tal cual con "Desde" y "Hasta"
+      fecha: (dato) => dato.created_at,
       resumen: (dato) => (dato.anio_nacimiento ? `nacida en ${dato.anio_nacimiento}` : 'año desconocido'),
       tarjeta: (dato) => <TarjetaReina key={dato.id} reina={dato} />,
     },

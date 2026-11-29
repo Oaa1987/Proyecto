@@ -13,6 +13,7 @@ use App\Models\Apiario;
 use App\Models\Colmena;
 use App\Models\Tratamiento;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -22,7 +23,7 @@ class TratamientoController extends Controller
     /**
      * Registro de tratamientos de un apiario en un periodo (RF-28), para imprimir o guardar en PDF.
      */
-    public function index(IndexTratamientosApiarioRequest $request, Apiario $apiario): JsonResponse
+    public function index(IndexTratamientosApiarioRequest $request, Apiario $apiario): AnonymousResourceCollection
     {
         $desde = $request->validated('desde');
         $hasta = $request->validated('hasta');
@@ -36,7 +37,7 @@ class TratamientoController extends Controller
             ->orderBy('fecha_inicio')
             ->get();
 
-        return response()->json(TratamientoResource::collection($tratamientos));
+        return TratamientoResource::collection($tratamientos);
     }
 
     /**
