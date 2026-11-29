@@ -181,7 +181,7 @@ CREATE TABLE tareas (
 --  Usuario de prueba: demo@nectara.test / demo1234 (persona inventada)
 -- =====================================================================
 INSERT INTO users (name, email, password, created_at, updated_at) VALUES
-('Apicultora Demo', 'demo@nectara.test',
+('Cuenta Demostración', 'demo@nectara.test',
  '$2y$12$BJlvmVhuK/HOm1NBO4wd8.8AJd0VQnVBRIpRPkDJIYqH/tcC4lU3K', NOW(), NOW());
 
 INSERT INTO apiarios (user_id, nombre, ubicacion, descripcion, created_at, updated_at) VALUES
