@@ -340,6 +340,9 @@ No. Cada usuario solo ve y modifica sus propios apiarios y colmenas.
 **He olvidado la contraseña.**
 De momento Nectara no tiene recuperación de contraseña por email. Escribe a la dirección de contacto que aparece en el **Aviso legal**.
 
+**Nectara me ha llevado a la pantalla de inicio de sesión.**
+La sesión ha terminado: ha caducado, o se han borrado los datos de navegación (caché y cookies) del navegador. Vuelve a iniciar sesión; tus datos siguen guardados.
+
 **Me sale «No se pudo conectar con el servidor».**
 Comprueba tu conexión a internet y vuelve a intentarlo.
 

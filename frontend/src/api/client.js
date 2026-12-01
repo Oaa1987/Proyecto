@@ -17,11 +17,13 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-// Si el token ya no vale (401), cerramos sesión y volvemos al login
+// Si el token ya no vale o ya no está (401), cerramos sesión y volvemos al login.
+// No se mira si queda token: si el usuario borra los datos del sitio con la página abierta,
+// el token desaparece pero React sigue mostrando la sesión. El login fallido da 422, no 401
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401 && leerSesion().token) {
+    if (error.response?.status === 401 && window.location.pathname !== '/login') {
       borrarSesion()
       window.location.href = '/login'
     }
