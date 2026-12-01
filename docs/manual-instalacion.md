@@ -200,7 +200,7 @@ El último administrador no puede borrar su propia cuenta desde Perfil: antes ha
 | `LOG_LEVEL` | `debug` | `notice` | Qué se guarda en el log. `notice` y no `error`: así queda anotado qué administrador borró cada cuenta |
 | `DB_*` | los de XAMPP | los pone Cloud | Conexión a la base de datos |
 | `OPENROUTER_API_KEY` | opcional | obligatoria | Clave del servicio de IA |
-| `OPENROUTER_MODEL` | `openrouter/free` | `nvidia/nemotron-3-ultra-550b-a55b:free` | Modelo de IA que usa MaIA |
+| `OPENROUTER_MODEL` | `openrouter/free` | `baidu/ernie-5.5-flash-preview:free` | Modelo de IA que usa MaIA. Conviene uno rápido: pedir tareas debe acabar en menos de 95 s (con nemotron-3-ultra tardaba más y fallaba) |
 
 **Sobre la clave de IA:**
 - Se consigue gratis en https://openrouter.ai, en **Keys**. Conviene ponerle un límite de gasto.
@@ -208,7 +208,7 @@ El último administrador no puede borrar su propia cuenta desde Perfil: antes ha
 - Sin clave, el resto de la aplicación funciona igual, pero MaIA no llama a la IA:
   - **En local**, contesta con un mensaje de «modo prueba» que repite la pregunta. Así se puede probar la pantalla sin clave.
   - **En producción** (`APP_ENV=production`), responde «El asistente no está disponible ahora mismo» y anota `Falta OPENROUTER_API_KEY` en el log. No guarda la consulta.
-- Los modelos gratuitos a veces tienen cola: el backend espera hasta 55 segundos la respuesta.
+- Los modelos gratuitos a veces tienen cola: el backend espera hasta 95 segundos la respuesta (Cloudflare, delante de Laravel Cloud, corta hacia los 100 s).
 
 ### Frontend (`frontend/.env`)
 

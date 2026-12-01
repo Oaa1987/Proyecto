@@ -347,7 +347,7 @@ Comprueba tu conexión a internet y vuelve a intentarlo.
 Tu navegador no admite el dictado por voz. Usa Chrome o Edge, o escribe la pregunta.
 
 **MaIA tarda mucho o da un error.**
-El servicio de IA a veces tiene mucha demanda. Espera un poco y vuelve a preguntar o a pedir las tareas. Para no gastar el servicio, cada cuenta puede hacer como mucho 10 peticiones a MaIA por minuto, contando preguntas y tareas.
+Pedir tareas suele tardar menos de un minuto. Si sale «El servidor está tardando demasiado en responder», el servicio de IA tiene mucha demanda. Espera un poco y vuelve a preguntar o a pedir las tareas. Para no gastar el servicio, cada cuenta puede hacer como mucho 10 peticiones a MaIA por minuto, contando preguntas y tareas.
 
 **¿Cómo corrijo una revisión, un tratamiento o una alimentación mal apuntados?**
 De momento no se pueden editar ni borrar una vez guardados. Lo que sí se puede editar es el apiario, la colmena y la fecha de fin de un tratamiento en curso.

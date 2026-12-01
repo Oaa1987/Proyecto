@@ -192,9 +192,10 @@ class AsistenteIAService
                 'HTTP-Referer' => config('app.url'),
                 'X-Title' => 'Nectara',
             ])
-            // Los modelos gratuitos a veces están en cola: 55 s, justo por debajo de los 60 s que espera el navegador.
+            // Los modelos gratuitos a veces están en cola: 95 s, por debajo de los ~100 s en que corta Cloudflare
+            // (delante de Laravel Cloud) y de los 100 s que espera el navegador.
             // En el comando de los lunes nadie espera la respuesta: ahí se le dan 3 minutos
-            ->timeout(app()->runningInConsole() ? 180 : 55)
+            ->timeout(app()->runningInConsole() ? 180 : 95)
             ->post(config('services.openrouter.url'), [
                 'model' => config('services.openrouter.model'),
                 'messages' => [

@@ -15,6 +15,10 @@ export function mensajeDeError(err) {
   if (status === 403) {
     return data?.message || 'Tu cuenta está bloqueada.'
   }
+  // El servidor está, pero no contesta a tiempo: se acaba el timeout de axios o el de Cloud corta con 504
+  if (err.code === 'ECONNABORTED' || status === 504) {
+    return 'El servidor está tardando demasiado en responder. Inténtalo de nuevo en unos minutos.'
+  }
   return 'No se pudo conectar con el servidor.'
 }
 
