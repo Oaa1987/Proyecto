@@ -84,12 +84,14 @@ export default function TareasMaIA() {
     setError('')
     // La casilla salta a la otra lista: el foco va con ella
     enfocar.current = `tarea-${tarea.id}`
-    setTareas(({ pendientes, hechas }) => {
+    // ...actual conserva automaticas: sin él, el interruptor perdería su valor
+    setTareas((actual) => {
+      const { pendientes, hechas } = actual
       const sin = (lista) => lista.filter((t) => t.id !== tarea.id)
       const cambiada = { ...tarea, hecha }
       return hecha
-        ? { pendientes: sin(pendientes), hechas: [cambiada, ...sin(hechas)] }
-        : { pendientes: [...sin(pendientes), cambiada], hechas: sin(hechas) }
+        ? { ...actual, pendientes: sin(pendientes), hechas: [cambiada, ...sin(hechas)] }
+        : { ...actual, pendientes: [...sin(pendientes), cambiada], hechas: sin(hechas) }
     })
 
     try {
@@ -119,9 +121,10 @@ export default function TareasMaIA() {
     setAviso('')
     // El foco pasa a la tarea de al lado; si no queda ninguna, al cuadro de la petición
     enfocar.current = vecinaId ? `tarea-${vecinaId}` : 'peticion'
-    setTareas(({ pendientes, hechas }) => ({
-      pendientes: pendientes.filter((t) => t.id !== tarea.id),
-      hechas: hechas.filter((t) => t.id !== tarea.id),
+    setTareas((actual) => ({
+      ...actual,
+      pendientes: actual.pendientes.filter((t) => t.id !== tarea.id),
+      hechas: actual.hechas.filter((t) => t.id !== tarea.id),
     }))
     setBorrada(tarea)
     borrado.current = { tarea, temporizador: setTimeout(enviarBorrado, PLAZO_DESHACER_MS) }

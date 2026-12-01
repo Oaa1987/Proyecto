@@ -21,8 +21,8 @@ export default function ListaTareas({ tareas, onMarcar, onBorrar }) {
               type="checkbox"
               checked={tarea.hecha}
               onChange={(e) => onMarcar(tarea, e.target.checked)}
-              // 24 px: el mínimo de WCAG para tocarla bien, también con guantes
-              className="mt-0.5 size-6 shrink-0"
+              // 48 px: el doble del mínimo de WCAG (24 px), fácil de tocar también con guantes
+              className="mt-0.5 size-12 shrink-0"
             />
             <div className="min-w-0 flex-1">
               <label
@@ -57,9 +57,10 @@ export default function ListaTareas({ tareas, onMarcar, onBorrar }) {
                 onClick={() => onBorrar(tarea, (tareas[i + 1] ?? tareas[i - 1])?.id)}
                 aria-label={`Borrar la tarea: ${tarea.titulo}`}
                 title="Borrar"
-                className="flex size-11 shrink-0 items-center justify-center rounded-lg text-gris hover:bg-pizarra/5 hover:text-rojo"
+                className="flex size-12 shrink-0 items-center justify-center rounded-lg text-gris hover:bg-pizarra/5 hover:text-rojo"
               >
-                <Trash2 size={20} aria-hidden="true" />
+                {/* Mismo tamaño que la casilla de marcar: 48 px */}
+                <Trash2 size={40} aria-hidden="true" />
               </button>
             )}
           </li>

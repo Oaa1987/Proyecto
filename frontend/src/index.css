@@ -125,23 +125,19 @@
   margin: 0;
 }
 .hoja-libreta ul {
-  gap: 0;
+  gap: var(--linea); /* un renglón en blanco entre tareas: el texto sigue cayendo sobre las rayas */
 }
 .hoja-libreta section + section {
   margin-top: var(--linea);
 }
 /* Las tareas se escriben en la hoja, no en tarjetas */
 .hoja-libreta li {
+  /* Dos renglones como mínimo: la casilla y la papelera miden 48 px y la tarea debe acabar en una raya */
+  min-height: calc(var(--linea) * 2);
   padding: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-}
-/* La papelera ocupa un renglón de alto (28 px, por encima de los 24 px mínimos de WCAG).
-   min-height y no height: si el usuario agranda el texto, crece en vez de cortarse */
-.hoja-libreta li button {
-  height: auto;
-  min-height: var(--linea);
 }
 /* En el móvil el margen se estrecha para dejar más ancho a las tareas */
 @media (width < 40rem) {

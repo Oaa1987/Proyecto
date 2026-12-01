@@ -160,6 +160,27 @@ class TareaTest extends TestCase
             ->assertDontSee('De otro');
     }
 
+    public function test_las_pendientes_salen_por_apiario_y_colmena(): void
+    {
+        $user = User::factory()->create();
+        $souto = Apiario::factory()->for($user)->create(['nombre' => 'Souto']);
+        $breixo = Apiario::factory()->for($user)->create(['nombre' => 'Breixo']);
+        $s02 = Colmena::factory()->for($souto)->create(['codigo' => 'S-02']);
+        $s01 = Colmena::factory()->for($souto)->create(['codigo' => 'S-01']);
+        $b01 = Colmena::factory()->for($breixo)->create(['codigo' => 'B-01']);
+
+        // Creadas desordenadas, y la más urgente es la que no tiene colmena
+        Tarea::factory()->for($user)->create(['titulo' => 'Sin colmena', 'colmena_id' => null, 'fecha' => '2026-11-20']);
+        Tarea::factory()->for($user)->create(['titulo' => 'S-02', 'colmena_id' => $s02->id, 'fecha' => '2026-11-21']);
+        Tarea::factory()->for($user)->create(['titulo' => 'S-01 tarde', 'colmena_id' => $s01->id, 'fecha' => '2026-12-20']);
+        Tarea::factory()->for($user)->create(['titulo' => 'S-01 pronto', 'colmena_id' => $s01->id, 'fecha' => '2026-12-01']);
+        Tarea::factory()->for($user)->create(['titulo' => 'B-01', 'colmena_id' => $b01->id, 'fecha' => null]);
+
+        $titulos = $this->actingAs($user, 'sanctum')->getJson('/api/tareas')->assertOk()->json('pendientes.*.titulo');
+
+        $this->assertSame(['B-01', 'S-01 pronto', 'S-01 tarde', 'S-02', 'Sin colmena'], $titulos);
+    }
+
     public function test_marca_una_tarea_como_hecha_y_la_devuelve_a_pendientes(): void
     {
         $tarea = Tarea::factory()->create();

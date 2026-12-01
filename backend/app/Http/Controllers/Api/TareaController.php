@@ -7,6 +7,8 @@ use App\Http\Requests\GenerarTareasRequest;
 use App\Http\Requests\UpdateTareaRequest;
 use App\Http\Requests\UpdateTareasAutomaticasRequest;
 use App\Http\Resources\TareaResource;
+use App\Models\Apiario;
+use App\Models\Colmena;
 use App\Models\Tarea;
 use App\Services\AsistenteIAService;
 use Illuminate\Http\JsonResponse;
@@ -22,7 +24,7 @@ class TareaController extends Controller
     private const CON_COLMENA = ['colmena:id,apiario_id,codigo', 'colmena.apiario:id,nombre'];
 
     /**
-     * Tareas del usuario: todas las pendientes (las más urgentes primero), las 10 últimas hechas
+     * Tareas del usuario: todas las pendientes (por apiario y colmena), las 10 últimas hechas
      * y si tiene encendidas las tareas automáticas de los lunes.
      */
     public function index(Request $request): JsonResponse
@@ -30,8 +32,14 @@ class TareaController extends Controller
         $tareas = $request->user()->tareas()->with(self::CON_COLMENA);
 
         return response()->json([
-            // Las que no tienen fecha van al final: "cuando se pueda"
+            // Por apiario y colmena (subconsultas: sin join, el select sigue siendo solo de tareas).
+            // Las tareas sin colmena van al final; dentro de una colmena, por fecha y las sin fecha al final
             'pendientes' => TareaResource::collection((clone $tareas)->where('hecha', false)
+                ->orderByRaw('colmena_id is null')
+                ->orderBy(Apiario::select('nombre')
+                    ->join('colmenas', 'colmenas.apiario_id', 'apiarios.id')
+                    ->whereColumn('colmenas.id', 'tareas.colmena_id'))
+                ->orderBy(Colmena::select('codigo')->whereColumn('colmenas.id', 'tareas.colmena_id'))
                 ->orderByRaw('fecha is null')->orderBy('fecha')->oldest('id')->get()),
             // shortcut: solo las 10 últimas hechas; si hiciera falta un historial completo, paginar
             'hechas' => TareaResource::collection((clone $tareas)->where('hecha', true)->latest('updated_at')->limit(10)->get()),

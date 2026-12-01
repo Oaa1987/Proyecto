@@ -283,6 +283,8 @@ Para cambiar de pestaña, púlsala. Con el teclado, las flechas **←** y **→*
 
 Cada tarea tiene un título y, si MaIA los da, una explicación, una fecha y la colmena a la que se refiere. Pulsa la colmena para ir a su ficha. Si la fecha ya ha pasado y la tarea sigue pendiente, sale en rojo como **Atrasada**.
 
+Las pendientes salen **ordenadas por apiario y colmena** (por nombre y código); las que no son de ninguna colmena, al final. Dentro de una misma colmena, primero la de fecha más cercana.
+
 **Marcar y borrar**
 
 - **Marcar como hecha:** pulsa la casilla o el título. La tarea pasa a **Hechas**, tachada. Para devolverla a pendientes, vuelve a pulsar la casilla.
