@@ -3,13 +3,16 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreAlimentacionesApiarioRequest;
 use App\Http\Requests\StoreAlimentacionRequest;
 use App\Http\Requests\UpdateAlimentacionRequest;
 use App\Http\Resources\AlimentacionResource;
 use App\Models\Alimentacion;
+use App\Models\Apiario;
 use App\Models\Colmena;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class AlimentacionController extends Controller
@@ -19,6 +22,23 @@ class AlimentacionController extends Controller
         $alimentacion = $colmena->alimentaciones()->create($request->validated());
 
         return AlimentacionResource::make($alimentacion->refresh())->response()->setStatusCode(201);
+    }
+
+    /**
+     * Registra la misma alimentación en varias colmenas del apiario a la vez.
+     */
+    public function storeVarias(StoreAlimentacionesApiarioRequest $request, Apiario $apiario): JsonResponse
+    {
+        // Los datos de la alimentación, sin la lista de colmenas (no es una columna de la tabla)
+        $datos = $request->safe()->except('colmenas');
+
+        // O se crean todas o ninguna: si falla una a mitad, se deshacen las anteriores
+        $alimentaciones = DB::transaction(fn () => $apiario->colmenas()
+            ->whereIn('id', $request->validated('colmenas'))
+            ->get()
+            ->map(fn (Colmena $colmena) => $colmena->alimentaciones()->create($datos)->refresh()));
+
+        return AlimentacionResource::collection($alimentaciones)->response()->setStatusCode(201);
     }
 
     /**

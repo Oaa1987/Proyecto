@@ -7,6 +7,7 @@ import { estadosColmena, tiposColmena } from '../datos/colmenas'
 import FormularioColmena from '../components/FormularioColmena'
 import FormularioApiario from '../components/FormularioApiario'
 import FormularioTratamiento from '../components/FormularioTratamiento'
+import FormularioAlimentacion from '../components/FormularioAlimentacion'
 import Campo from '../components/Campo'
 import Modal from '../components/Modal'
 import MenuAcciones from '../components/MenuAcciones'
@@ -75,20 +76,109 @@ function TarjetaColmena({ colmena }) {
   )
 }
 
+// Casillas para elegir colmenas en "Tratar varias" y "Alimentar varias".
+// fieldset + legend: el lector de pantalla lee la leyenda al entrar en las casillas
+function SelectorColmenas({ leyenda, colmenas, seleccionadas, setSeleccionadas }) {
+  const todasMarcadas = seleccionadas.length === colmenas.length
+
+  // Marca o desmarca una colmena. Array nuevo con filter o [...]: React necesita un objeto nuevo para repintar
+  function marcar(colmenaId) {
+    setSeleccionadas(
+      seleccionadas.includes(colmenaId)
+        ? seleccionadas.filter((id) => id !== colmenaId)
+        : [...seleccionadas, colmenaId],
+    )
+  }
+
+  return (
+    <fieldset className="flex flex-wrap gap-2">
+      <legend className="mb-2 text-sm font-bold text-gris">{leyenda}</legend>
+      <label className="flex min-h-11 items-center gap-2 rounded-lg border border-borde-control bg-white px-3 font-bold">
+        <input
+          type="checkbox"
+          checked={todasMarcadas}
+          onChange={() => setSeleccionadas(todasMarcadas ? [] : colmenas.map((colmena) => colmena.id))}
+          className="size-5 accent-miel"
+        />
+        Todas
+      </label>
+      {colmenas.map((colmena) => (
+        <label
+          key={colmena.id}
+          className="flex min-h-11 items-center gap-2 rounded-lg border border-borde-control bg-white px-3"
+        >
+          <input
+            type="checkbox"
+            checked={seleccionadas.includes(colmena.id)}
+            onChange={() => marcar(colmena.id)}
+            className="size-5 accent-miel"
+          />
+          {colmena.codigo}
+        </label>
+      ))}
+    </fieldset>
+  )
+}
+
+// Estados agrupados como se cuentan en el desglose. Vivas = activas y huérfanas
+const gruposEstado = [
+  { texto: 'Vivas', estados: ['activa', 'huerfana'] },
+  { texto: 'Muertas', estados: ['muerta'] },
+  { texto: 'Vendidas', estados: ['vendida'] },
+  { texto: 'Enjambradas', estados: ['enjambrada'] },
+]
+
+// Desglose de las colmenas por tipo y, dentro de cada tipo, por estado.
+// <details> nativo: se abre y cierra con ratón, teclado y lector de pantalla sin JavaScript
+function DesgloseColmenas({ colmenas }) {
+  const tipos = Object.keys(tiposColmena)
+    .map((tipo) => ({ tipo, deEsteTipo: colmenas.filter((colmena) => colmena.tipo === tipo) }))
+    .filter(({ deEsteTipo }) => deEsteTipo.length > 0)
+
+  return (
+    <details className="mt-8 mb-4">
+      {/* El propio título es la pestaña que despliega. Sin flex: conserva el triángulo ▶ nativo */}
+      <summary className="min-h-11 cursor-pointer py-2">
+        <h2 className="inline text-xl">Colmenas Totales ({colmenas.length})</h2>
+      </summary>
+      <ul className="mt-2 flex flex-col gap-3 rounded-lg bg-white p-4 shadow-sm">
+        {tipos.map(({ tipo, deEsteTipo }) => (
+          <li key={tipo} className="flex flex-wrap gap-x-4 gap-y-1">
+            <span className="font-bold">
+              {tiposColmena[tipo]} {deEsteTipo.length}
+            </span>
+            {gruposEstado.map(({ texto, estados }) => {
+              const cuantas = deEsteTipo.filter((colmena) => estados.includes(colmena.estado)).length
+              // Solo los estados que tienen alguna colmena: sin ceros que no aportan
+              return (
+                cuantas > 0 && (
+                  <span key={texto} className="text-gris">
+                    {texto} {cuantas}
+                  </span>
+                )
+              )
+            })}
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
 // Ficha de un apiario con sus colmenas (RF-10)
 export default function FichaApiario() {
   const { id } = useParams()
   const [apiario, setApiario] = useState(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
-  // Qué ficha emergente está abierta: 'editar', 'colmena', 'tratar', 'eliminar' o null
+  // Qué ficha emergente está abierta: 'editar', 'colmena', 'tratar', 'alimentar', 'eliminar' o null
   const [modal, setModal] = useState(null)
   const [password, setPassword] = useState('')
   const navigate = useNavigate()
   const [errorBorrar, setErrorBorrar] = useState('')
   const [borrando, setBorrando] = useState(false)
   const [seleccionadas, setSeleccionadas] = useState([]) // ids de las colmenas marcadas
-  const [avisoTratamiento, setAvisoTratamiento] = useState('')
+  const [aviso, setAviso] = useState('') // "Tratamiento registrado en 3 colmenas."
 
   useEffect(() => {
     api
@@ -115,20 +205,18 @@ export default function FichaApiario() {
     cerrarModal()
   }
 
-  // Marca o desmarca una colmena. Array nuevo con filter o [...]: React necesita un objeto nuevo para repintar
-  function marcar(colmenaId) {
-    setSeleccionadas(
-      seleccionadas.includes(colmenaId)
-        ? seleccionadas.filter((id) => id !== colmenaId)
-        : [...seleccionadas, colmenaId],
-    )
+  // Tras tratar o alimentar varias: cierra la ficha y dice en cuántas colmenas se guardó
+  // que = "Tratamiento registrado" / "Alimentación registrada" (cada uno con su género)
+  function registradoEnVarias(que, creados) {
+    cerrarModal()
+    setAviso(`${que} en ${creados.length} ${creados.length === 1 ? 'colmena' : 'colmenas'}.`)
   }
 
-  function tratamientoRegistrado(creados) {
-    cerrarModal()
-    setAvisoTratamiento(
-      `Tratamiento registrado en ${creados.length} ${creados.length === 1 ? 'colmena' : 'colmenas'}.`,
-    )
+  // Abre "Tratar varias" o "Alimentar varias" sin colmenas marcadas
+  function abrirVarias(cual) {
+    setSeleccionadas([])
+    setAviso('')
+    setModal(cual)
   }
 
   async function borrarApiario(e) {
@@ -163,25 +251,17 @@ export default function FichaApiario() {
       </>
     )
   }
-  // Una colmena muerta o vendida no se trata
-  const tratables = apiario.colmenas.filter((colmena) => !['muerta', 'vendida'].includes(colmena.estado))
-  const todasMarcadas = tratables.length > 0 && seleccionadas.length === tratables.length
+  // Una colmena muerta o vendida no se trata ni se alimenta
+  const cuidables = apiario.colmenas.filter((colmena) => !['muerta', 'vendida'].includes(colmena.estado))
 
+  // Sin colmenas vivas no hay nada que tratar ni alimentar
+  const hayVivas = cuidables.length > 0
+
+  // Orden elegido por el usuario: Añadir primero y el resto alfabético; "Eliminar apiario" aparte al final, en rojo
   const acciones = [
     { texto: 'Añadir colmenas', onClick: () => setModal('colmena') },
-    // Sin colmenas vivas no hay nada que tratar
-    ...(tratables.length > 0
-      ? [
-          {
-            texto: 'Tratar varias colmenas',
-            onClick: () => {
-              setSeleccionadas([])
-              setAvisoTratamiento('')
-              setModal('tratar')
-            },
-          },
-        ]
-      : []),
+    ...(hayVivas ? [{ texto: 'Alimentar varias colmenas', onClick: () => abrirVarias('alimentar') }] : []),
+    ...(hayVivas ? [{ texto: 'Tratar varias colmenas', onClick: () => abrirVarias('tratar') }] : []),
     { texto: 'Ver registro de tratamientos', to: `/apiarios/${apiario.id}/tratamientos` },
     {
       texto: 'Eliminar apiario',
@@ -222,9 +302,9 @@ export default function FichaApiario() {
         </div>
       </div>
 
-      {avisoTratamiento && (
+      {aviso && (
         <p role="status" className="mt-4 rounded-lg bg-white px-3 py-2 font-semibold shadow-sm">
-          {avisoTratamiento}
+          {aviso}
         </p>
       )}
 
@@ -264,39 +344,35 @@ export default function FichaApiario() {
             enviar={(datos) =>
               api.post(`/apiarios/${apiario.id}/tratamientos`, { ...datos, colmenas: seleccionadas })
             }
-            onCreado={tratamientoRegistrado}
+            onCreado={(creados) => registradoEnVarias('Tratamiento registrado', creados)}
             onCancelar={cerrarModal}
           >
-            {/* fieldset + legend: el lector de pantalla lee "Colmenas a tratar" al entrar en las casillas */}
-            <fieldset className="flex flex-wrap gap-2">
-              <legend className="mb-2 text-sm font-bold text-gris">Colmenas a tratar</legend>
-              <label className="flex min-h-11 items-center gap-2 rounded-lg border border-borde-control bg-white px-3 font-bold">
-                <input
-                  type="checkbox"
-                  checked={todasMarcadas}
-                  onChange={() =>
-                    setSeleccionadas(todasMarcadas ? [] : tratables.map((colmena) => colmena.id))
-                  }
-                  className="size-5 accent-miel"
-                />
-                Todas
-              </label>
-              {tratables.map((colmena) => (
-                <label
-                  key={colmena.id}
-                  className="flex min-h-11 items-center gap-2 rounded-lg border border-borde-control bg-white px-3"
-                >
-                  <input
-                    type="checkbox"
-                    checked={seleccionadas.includes(colmena.id)}
-                    onChange={() => marcar(colmena.id)}
-                    className="size-5 accent-miel"
-                  />
-                  {colmena.codigo}
-                </label>
-              ))}
-            </fieldset>
+            <SelectorColmenas
+              leyenda="Colmenas a tratar"
+              colmenas={cuidables}
+              seleccionadas={seleccionadas}
+              setSeleccionadas={setSeleccionadas}
+            />
           </FormularioTratamiento>
+        </Modal>
+      )}
+
+      {modal === 'alimentar' && (
+        <Modal titulo="Alimentar varias colmenas" onCerrar={cerrarModal}>
+          <FormularioAlimentacion
+            enviar={(datos) =>
+              api.post(`/apiarios/${apiario.id}/alimentaciones`, { ...datos, colmenas: seleccionadas })
+            }
+            onCreada={(creadas) => registradoEnVarias('Alimentación registrada', creadas)}
+            onCancelar={cerrarModal}
+          >
+            <SelectorColmenas
+              leyenda="Colmenas a alimentar"
+              colmenas={cuidables}
+              seleccionadas={seleccionadas}
+              setSeleccionadas={setSeleccionadas}
+            />
+          </FormularioAlimentacion>
         </Modal>
       )}
 
@@ -335,14 +411,14 @@ export default function FichaApiario() {
               <button
                 type="button"
                 onClick={cerrarModal}
-                className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5"
+                className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-[52px]"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={borrando}
-                className="min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60"
+                className="min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
               >
                 {borrando ? 'Eliminando…' : 'Eliminar apiario'}
               </button>
@@ -351,9 +427,15 @@ export default function FichaApiario() {
         </Modal>
       )}
 
-      <h2 className="mt-8 mb-4 text-xl">Colmenas Totales ({apiario.colmenas.length})</h2>
-
-      {apiario.colmenas.length === 0 && <p className="text-gris">Este apiario aún no tiene colmenas.</p>}
+      {/* Sin colmenas no hay nada que desglosar: título fijo y el aviso */}
+      {apiario.colmenas.length === 0 ? (
+        <>
+          <h2 className="mt-8 mb-4 text-xl">Colmenas Totales (0)</h2>
+          <p className="text-gris">Este apiario aún no tiene colmenas.</p>
+        </>
+      ) : (
+        <DesgloseColmenas colmenas={apiario.colmenas} />
+      )}
 
       <hr className="my-6 border-gris/30" />
 

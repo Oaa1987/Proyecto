@@ -17,8 +17,9 @@ function formularioVacio() {
 }
 
 // Alta de una alimentación desde la ficha de su colmena (FU-09, RF-23)
-// Con inicial, corrige una alimentación ya guardada
-export default function FormularioAlimentacion({ colmenaId, inicial, onCreada }) {
+// Con inicial, corrige una alimentación ya guardada.
+// Con enviar y children, la ficha del apiario alimenta varias colmenas (children = las casillas)
+export default function FormularioAlimentacion({ colmenaId, inicial, onCreada, onCancelar, enviar, children }) {
   const [datos, setDatos] = useState(() => datosIniciales(formularioVacio(), inicial))
   const [errores, setErrores] = useState({})
   const [errorGeneral, setErrorGeneral] = useState('')
@@ -37,7 +38,9 @@ export default function FormularioAlimentacion({ colmenaId, inicial, onCreada })
     try {
       const { data } = inicial
         ? await api.put(`/alimentaciones/${inicial.id}`, datos)
-        : await api.post(`/colmenas/${colmenaId}/alimentaciones`, datos)
+        : enviar
+          ? await enviar(datos)
+          : await api.post(`/colmenas/${colmenaId}/alimentaciones`, datos)
       onCreada(data)
       if (!inicial) setDatos(formularioVacio())
     } catch (err) {
@@ -58,6 +61,7 @@ export default function FormularioAlimentacion({ colmenaId, inicial, onCreada })
       className="mb-6 flex max-w-xl flex-col gap-4 rounded-xl bg-white p-4 shadow-sm"
     >
       <h3 className="text-lg font-bold">{inicial ? 'Corregir alimentación' : 'Nueva alimentación'}</h3>
+      {children}
 
       <Campo
         id="fecha-alimentacion"
@@ -134,13 +138,26 @@ export default function FormularioAlimentacion({ colmenaId, inicial, onCreada })
         {errorGeneral}
       </p>
 
-      <button
-        type="submit"
-        disabled={cargando}
-        className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
-      >
-        {cargando ? 'Guardando…' : 'Guardar alimentación'}
-      </button>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <button
+          type="submit"
+          disabled={cargando}
+          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+        >
+          {cargando ? 'Guardando…' : 'Guardar alimentación'}
+        </button>
+
+        {/* Solo dentro de una ficha emergente: en la ficha de la colmena el formulario va en la página */}
+        {onCancelar && (
+          <button
+            type="button"
+            onClick={onCancelar}
+            className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-[52px]"
+          >
+            Cancelar
+          </button>
+        )}
+      </div>
     </form>
   )
 }

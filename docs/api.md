@@ -109,6 +109,7 @@ Se crea desde la colmena y se corrige o borra por su id. En una colmena **muerta
 | POST | `/apiarios/{apiario}/tratamientos` | — | Anota el mismo tratamiento en varias colmenas del apiario (`colmenas: [ids]`), todos o ninguno |
 | GET | `/apiarios/{apiario}/tratamientos` | — | Registro de tratamientos del apiario entre `desde` y `hasta` (opcionales), para imprimir |
 | POST | `/colmenas/{colmena}/alimentaciones` | — | Anota una alimentación |
+| POST | `/apiarios/{apiario}/alimentaciones` | — | Anota la misma alimentación en varias colmenas del apiario (`colmenas: [ids]`, ni muertas ni vendidas), todas o ninguna |
 | PUT | `/alimentaciones/{alimentacion}` | — | Corrige una alimentación |
 | DELETE | `/alimentaciones/{alimentacion}` | — | Borra una alimentación |
 | POST | `/colmenas/{colmena}/reinas` | — | Registra una reina nueva; la que estaba activa se retira con la fecha de hoy |

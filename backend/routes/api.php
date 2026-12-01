@@ -58,6 +58,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/tratamientos/{tratamiento}', [TratamientoController::class, 'update']);
         Route::delete('/tratamientos/{tratamiento}', [TratamientoController::class, 'destroy']);
         // Alimentaciones
+        Route::post('/apiarios/{apiario}/alimentaciones', [AlimentacionController::class, 'storeVarias']);
         Route::post('/colmenas/{colmena}/alimentaciones', [AlimentacionController::class, 'store']);
         Route::put('/alimentaciones/{alimentacion}', [AlimentacionController::class, 'update']);
         Route::delete('/alimentaciones/{alimentacion}', [AlimentacionController::class, 'destroy']);
