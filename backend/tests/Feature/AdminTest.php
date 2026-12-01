@@ -26,7 +26,7 @@ class AdminTest extends TestCase
         $cuenta = collect($respuesta->json())->firstWhere('id', $apicultor->id);
         $this->assertSame($apicultor->email, $cuenta['email']);
         // Nada de contraseñas ni de otros campos de la cuenta
-        $this->assertEqualsCanonicalizing(['id', 'name', 'email', 'rol', 'created_at'], array_keys($cuenta));
+        $this->assertEqualsCanonicalizing(['id', 'name', 'email', 'rol', 'plan', 'usos_ia', 'usos_ia_restantes', 'created_at'], array_keys($cuenta));
     }
 
     public function test_un_apicultor_no_puede_entrar_en_la_administracion(): void
@@ -119,5 +119,40 @@ class AdminTest extends TestCase
 
         $this->assertModelExists($admin);
         $this->assertModelExists($otroAdmin);
+    }
+
+    public function test_el_admin_pasa_una_cuenta_a_premium_y_la_devuelve_a_gratis(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $apicultor = User::factory()->create();
+
+        $this->actingAs($admin, 'sanctum')
+            ->patchJson("/api/admin/usuarios/{$apicultor->id}/plan", ['plan' => 'premium'])
+            ->assertOk()
+            ->assertJsonPath('plan', 'premium')
+            ->assertJsonPath('usos_ia_restantes', null);
+        $this->assertSame('premium', $apicultor->fresh()->plan);
+
+        $this->patchJson("/api/admin/usuarios/{$apicultor->id}/plan", ['plan' => 'gratis'])->assertOk();
+        $this->assertSame('gratis', $apicultor->fresh()->plan);
+
+        $this->patchJson("/api/admin/usuarios/{$apicultor->id}/plan", ['plan' => 'oro'])->assertUnprocessable();
+    }
+
+    public function test_el_plan_solo_lo_cambia_el_admin_y_solo_a_apicultores(): void
+    {
+        $apicultor = User::factory()->create();
+        $otroAdmin = User::factory()->admin()->create();
+
+        // Un apicultor no puede hacerse premium: ni por la ruta de admin ni colándolo al editar su perfil
+        $this->actingAs($apicultor, 'sanctum')
+            ->patchJson("/api/admin/usuarios/{$apicultor->id}/plan", ['plan' => 'premium'])
+            ->assertForbidden();
+        $this->putJson('/api/user', ['name' => 'Otro', 'email' => $apicultor->email, 'current_password' => 'password', 'plan' => 'premium']);
+        $this->assertSame('gratis', $apicultor->fresh()->plan);
+
+        $this->actingAs(User::factory()->admin()->create(), 'sanctum')
+            ->patchJson("/api/admin/usuarios/{$otroAdmin->id}/plan", ['plan' => 'premium'])
+            ->assertForbidden();
     }
 }

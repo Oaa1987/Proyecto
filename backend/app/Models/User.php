@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
@@ -34,8 +35,22 @@ class User extends Authenticatable
      */
     protected $attributes = [
         'rol' => 'apicultor',
+        'plan' => 'gratis',
+        'usos_ia' => 0,
         'tareas_automaticas' => false,
     ];
+
+    /**
+     * Usos de MaIA (preguntas y tareas) que tiene una cuenta gratis para probarla.
+     */
+    public const USOS_IA_GRATIS = 10;
+
+    /**
+     * Se añade al JSON del usuario: el contador que ve en la página de MaIA.
+     *
+     * @var list<string>
+     */
+    protected $appends = ['usos_ia_restantes'];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -58,7 +73,50 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'tareas_automaticas' => 'boolean',
+            'usos_ia' => 'integer',
         ];
+    }
+
+    public function esPremium(): bool
+    {
+        return $this->plan === 'premium';
+    }
+
+    /**
+     * Usos de MaIA que le quedan; null si es premium (sin límite).
+     */
+    protected function usosIaRestantes(): Attribute
+    {
+        return Attribute::get(fn (): ?int => $this->esPremium() ? null : max(0, self::USOS_IA_GRATIS - $this->usos_ia));
+    }
+
+    /**
+     * Gasta un uso de MaIA antes de llamarla. Devuelve false si a la cuenta gratis no le quedan.
+     * Comprobar y sumar van en una sola consulta: dos peticiones a la vez no pueden pasarse del límite.
+     */
+    public function gastarUsoIa(): bool
+    {
+        if ($this->esPremium()) {
+            return true;
+        }
+
+        $gastado = static::whereKey($this->id)->where('usos_ia', '<', self::USOS_IA_GRATIS)->increment('usos_ia') === 1;
+
+        if ($gastado) {
+            $this->usos_ia++; // el modelo en memoria, igual que la base de datos
+        }
+
+        return $gastado;
+    }
+
+    /**
+     * Devuelve el uso si MaIA ha fallado: no se cobra lo que no ha respondido.
+     */
+    public function devolverUsoIa(): void
+    {
+        if (! $this->esPremium() && static::whereKey($this->id)->where('usos_ia', '>', 0)->decrement('usos_ia') === 1) {
+            $this->usos_ia--;
+        }
     }
 
     /**

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ListChecks, LoaderCircle } from 'lucide-react'
 import api from '../api/client'
 import { mensajeDeError } from '../api/errores'
+import { useAuth } from '../context/useAuth'
 import ListaTareas from './ListaTareas'
 
 // Segundos que se puede deshacer un borrado antes de que llegue al servidor
@@ -10,6 +11,7 @@ const PLAZO_DESHACER_MS = 6000
 // Tareas que propone MaIA a partir de las colmenas del apicultor. Se guardan, y cada una
 // se marca como hecha con su casilla o se borra si no interesa
 export default function TareasMaIA() {
+  const { refrescarUsuario } = useAuth()
   const [tareas, setTareas] = useState(null) // null mientras llegan: { pendientes, hechas }
   const [peticion, setPeticion] = useState('')
   const [generando, setGenerando] = useState(false)
@@ -75,6 +77,7 @@ export default function TareasMaIA() {
       setError(mensajeDeError(err))
     } finally {
       setGenerando(false)
+      refrescarUsuario() // el contador de usos de MaIA
     }
   }
 

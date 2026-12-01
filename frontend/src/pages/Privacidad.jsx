@@ -28,8 +28,8 @@ export default function Privacidad() {
       <h2>2. Qué datos tratamos</h2>
       <ul>
         <li>
-          <strong>Datos de la cuenta:</strong> nombre, email y contraseña. La contraseña se guarda cifrada y
-          nadie, tampoco el titular, puede leerla.
+          <strong>Datos de la cuenta:</strong> nombre, email y contraseña, el tipo de cuenta (gratuita o premium)
+          y cuántos usos de MaIA llevas. La contraseña se guarda cifrada y nadie, tampoco el titular, puede leerla.
         </li>
         <li>
           <strong>Datos de tu actividad apícola:</strong> apiarios (nombre y, si quieres, una ubicación
@@ -200,8 +200,9 @@ export default function Privacidad() {
         <li>Las contraseñas se guardan cifradas con bcrypt.</li>
         <li>Cada usuario solo puede ver y modificar sus propios datos.</li>
         <li>
-          El administrador solo ve el nombre, el email y la fecha de alta de cada cuenta, nunca sus apiarios,
-          colmenas ni consultas al asistente, y confirma con su contraseña antes de eliminar una cuenta.
+          El administrador solo ve el nombre, el email, la fecha de alta, el tipo de cuenta y los usos de MaIA de
+          cada cuenta, nunca sus apiarios, colmenas ni consultas al asistente, y confirma con su contraseña antes de
+          eliminar una cuenta.
         </li>
         <li>El inicio de sesión limita los intentos para frenar ataques.</li>
       </ul>

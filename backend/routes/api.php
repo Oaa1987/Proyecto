@@ -84,6 +84,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Zona de administración: el Gate "administrar" (AppServiceProvider) da 403 a quien no es admin
     Route::middleware('can:administrar')->prefix('admin')->group(function () {
         Route::get('/usuarios', [AdminController::class, 'usuarios']);
+        Route::patch('/usuarios/{user}/plan', [AdminController::class, 'plan']);
         // Pide la contraseña del admin: 6 intentos por minuto para que no se pueda adivinar
         Route::delete('/usuarios/{user}', [AdminController::class, 'destroy'])->middleware('throttle:6,1,admin-borrar');
     });

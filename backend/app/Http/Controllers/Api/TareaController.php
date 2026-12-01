@@ -60,12 +60,17 @@ class TareaController extends Controller
             ], 422);
         }
 
+        if (! $request->user()->gastarUsoIa()) {
+            return response()->json(['message' => AsistenteIAService::MENSAJE_SIN_USOS], 403);
+        }
+
         try {
             $tareas = $asistente->generarTareas(
                 $request->user(),
                 $request->validated('peticion') ?: AsistenteIAService::PETICION_POR_DEFECTO,
             );
         } catch (Throwable $e) {
+            $request->user()->devolverUsoIa();
             // El detalle técnico va al log; al usuario, un mensaje claro
             Log::error('Tareas IA: '.$e->getMessage());
 

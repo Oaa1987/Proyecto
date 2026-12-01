@@ -44,6 +44,9 @@ class AsistenteIAService
     // Lo que se pide a MaIA cuando el usuario no escribe nada, y cada lunes en las automáticas
     public const PETICION_POR_DEFECTO = '¿Qué tareas tengo pendientes en mis colmenas para los próximos días?';
 
+    // Cuando una cuenta gratis ha gastado sus usos de prueba (User::USOS_IA_GRATIS)
+    public const MENSAJE_SIN_USOS = 'Has usado las '.User::USOS_IA_GRATIS.' consultas de prueba de MaIA. Para seguir usándola, pide al administrador que pase tu cuenta a premium.';
+
     /**
      * Envía la pregunta a la IA y devuelve el texto de la respuesta.
      *

@@ -60,6 +60,23 @@ class TareasSemanalesTest extends TestCase
 
         $this->assertSame(0, $primero->tareas()->count());
         $this->assertSame(1, $segundo->tareas()->count());
+        // Al que le falló no se le cobra el uso; al otro, sí
+        $this->assertSame(0, $primero->fresh()->usos_ia);
+        $this->assertSame(1, $segundo->fresh()->usos_ia);
+    }
+
+    public function test_una_cuenta_gratis_sin_usos_se_queda_sin_tareas_automaticas(): void
+    {
+        $sinUsos = User::factory()->create(['tareas_automaticas' => true, 'usos_ia' => User::USOS_IA_GRATIS]);
+        $premium = User::factory()->premium()->create(['tareas_automaticas' => true, 'usos_ia' => User::USOS_IA_GRATIS]);
+        config(['services.openrouter.key' => 'clave-de-prueba']);
+        Http::fake(['openrouter.ai/*' => Http::response(['choices' => [['message' => ['content' => '[{"titulo": "Revisar reservas"}]']]]])]);
+
+        $this->artisan('tareas:semanales')->assertSuccessful();
+
+        $this->assertSame(0, $sinUsos->tareas()->count());
+        $this->assertSame(1, $premium->tareas()->count());
+        Http::assertSentCount(1);
     }
 
     public function test_con_el_tope_lleno_no_llama_a_la_ia(): void

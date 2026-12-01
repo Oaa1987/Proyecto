@@ -105,10 +105,23 @@ export default function Admin() {
     setAviso(`Se ha borrado la cuenta de ${cuenta.name}.`)
   }
 
+  // Cambia la cuenta a gratis o premium; la fila se actualiza con lo que devuelve el servidor
+  async function cambiarPlan(cuenta, plan) {
+    setError('')
+    setAviso('')
+    try {
+      const { data } = await api.patch(`/admin/usuarios/${cuenta.id}/plan`, { plan })
+      setCuentas((lista) => lista.map((c) => (c.id === cuenta.id ? { ...c, ...data } : c)))
+      setAviso(`La cuenta de ${cuenta.name} ahora es ${plan === 'premium' ? 'premium' : 'gratuita'}.`)
+    } catch (err) {
+      setError(mensajeAdmin(err, 'Solo se puede cambiar el plan de las cuentas de apicultores.'))
+    }
+  }
+
   return (
     <>
       <h1 className="text-[28px]">Administración</h1>
-      <p className="mt-2 text-gris">Cuentas de Nectara. Desde aquí puedes borrar la de un apicultor.</p>
+      <p className="mt-2 text-gris">Cuentas de Nectara. Desde aquí puedes cambiar el plan de un apicultor (gratuita o premium) o borrar su cuenta.</p>
 
       {error && (
         <p role="alert" className="mt-4 rounded-lg bg-rojo-claro px-3 py-2 text-sm font-semibold text-rojo">
@@ -156,6 +169,12 @@ export default function Admin() {
                     Alta
                   </th>
                   <th scope="col" className="p-3">
+                    Plan
+                  </th>
+                  <th scope="col" className="p-3">
+                    Usos de MaIA
+                  </th>
+                  <th scope="col" className="p-3">
                     <span className="sr-only">Acciones</span>
                   </th>
                 </tr>
@@ -173,6 +192,25 @@ export default function Admin() {
                     </td>
                     <td className="p-3">{cuenta.email}</td>
                     <td className="p-3 whitespace-nowrap">{formatearAlta(cuenta.created_at)}</td>
+                    <td className="px-3 py-1">
+                      {/* El plan solo existe para apicultores: el admin no usa MaIA */}
+                      {cuenta.rol === 'apicultor' ? (
+                        <select
+                          value={cuenta.plan}
+                          onChange={(e) => cambiarPlan(cuenta, e.target.value)}
+                          aria-label={`Plan de ${cuenta.name}`}
+                          className="min-h-11 rounded-lg border border-borde-control bg-white px-2 text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra"
+                        >
+                          <option value="gratis">Gratuita</option>
+                          <option value="premium">Premium</option>
+                        </select>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    <td className="p-3 whitespace-nowrap">
+                      {cuenta.rol !== 'apicultor' ? '—' : cuenta.plan === 'gratis' ? `${cuenta.usos_ia} de 10` : 'Sin límite'}
+                    </td>
                     <td className="px-3 py-1 text-right">
                       {/* Los administradores no se borran desde aquí (tampoco lo deja la API) */}
                       {cuenta.rol === 'apicultor' && (

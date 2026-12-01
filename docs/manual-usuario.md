@@ -271,6 +271,12 @@ MaIA hace dos cosas, cada una en su pestaña:
 
 Para cambiar de pestaña, púlsala. Con el teclado, las flechas **←** y **→** pasan de una a otra. Lo que hayas escrito en una pestaña se conserva al cambiar a la otra.
 
+### Cuenta gratuita y premium
+
+Todas las cuentas empiezan siendo **gratuitas**, con **10 usos de prueba** de MaIA. Gasta un uso cada pregunta, cada vez que pulsas **Pedir tareas a MaIA** y cada lista automática de los lunes. Si MaIA falla y no responde, el uso no se gasta. Bajo el título de la página se ve cuántos te quedan (también en **Perfil**).
+
+Al acabarlos, MaIA deja de responder y avisa de que pidas al administrador que pase tu cuenta a **premium**, que usa MaIA sin límite. De momento el paso a premium no tiene coste. El resto de Nectara funciona igual en los dos tipos de cuenta.
+
 ### Tareas
 
 ![Tareas de MaIA](img/manual/tareas.png)
@@ -301,6 +307,7 @@ Si marcas **Crear tareas automáticamente cada lunes a las 7:00** (debajo del bo
 - Está **apagado** de entrada. Se apaga igual que se enciende, desmarcándolo.
 - Para prepararlas, MaIA recibe cada lunes los datos de tus colmenas, igual que cuando le preguntas (ver [Qué datos ve MaIA](#qué-datos-ve-maia)).
 - Respeta el tope de 50 tareas pendientes: si ya lo has alcanzado, ese lunes no añade ninguna.
+- En la cuenta gratuita, cada lunes gasta un uso de MaIA; sin usos, no añade ninguna.
 
 > Las tareas las propone una inteligencia artificial a partir de tus datos. Son **orientativas**: revísalas antes de hacerlas.
 
@@ -335,7 +342,7 @@ Para borrar una, pulsa la **papelera** de su derecha. La consulta desaparece y d
 
 ![Perfil](img/manual/perfil.png)
 
-La página muestra los **datos de tu cuenta**: nombre, email y fecha de alta. Para cambiarlos, pulsa **Editar perfil**, arriba a la derecha. Se despliega un menú con tres opciones, y cada una se abre en una ficha emergente:
+La página muestra los **datos de tu cuenta**: nombre, email, fecha de alta, tipo de cuenta (gratuita o premium) y, en la gratuita, los usos de MaIA que te quedan. Para cambiarlos, pulsa **Editar perfil**, arriba a la derecha. Se despliega un menú con tres opciones, y cada una se abre en una ficha emergente:
 
 - **Cambiar nombre o email:** pide también tu **contraseña**, para confirmar que eres tú. Así nadie puede cambiarte el email si te dejas la sesión abierta.
 - **Cambiar contraseña:** pide la contraseña actual y la nueva dos veces (al menos 8 caracteres, distinta de la actual y que no haya aparecido en filtraciones de datos). Al cambiarla, se cierran las sesiones abiertas en tus otros dispositivos.

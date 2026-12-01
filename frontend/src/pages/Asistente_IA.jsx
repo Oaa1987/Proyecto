@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm'
 import api from '../api/client'
 import { mensajeDeError } from '../api/errores'
 import TareasMaIA from '../components/TareasMaIA'
+import { useAuth } from '../context/useAuth'
 
 // Dictado por voz del propio navegador (Web Speech API). Chrome y Edge lo tienen; Firefox no,
 // y en ese caso no se muestra el botón del micrófono
@@ -27,6 +28,7 @@ const pestanas = [
 // Página de MaIA con dos pestañas: las tareas que propone a partir de tus colmenas y las preguntas de apicultura
 export default function AsistenteIA() {
   const [activa, setActiva] = useState('tareas')
+  const { user } = useAuth()
 
   useEffect(() => {
     document.title = 'Asistente IA · Nectara'
@@ -53,6 +55,18 @@ export default function AsistenteIA() {
         artificial y es orientativo. Para hacerlo, MaIA recibe los datos de tus apiarios y colmenas, pero nunca
         tu nombre, tu email ni la ubicación de tus apiarios.
       </p>
+
+      {/* Contador de la cuenta gratis (null en premium). role="status": el lector anuncia cuando baja */}
+      {user.usos_ia_restantes != null && (
+        <p
+          role="status"
+          className={`mb-4 max-w-xl rounded-lg px-3 py-2 font-semibold ${user.usos_ia_restantes === 0 ? 'bg-rojo-claro text-rojo' : 'bg-white shadow-sm'}`}
+        >
+          {user.usos_ia_restantes === 0
+            ? 'Has usado tus 10 consultas de prueba de MaIA. Para seguir, pide al administrador que pase tu cuenta a premium.'
+            : `Te quedan ${user.usos_ia_restantes} de 10 usos de MaIA (cada pregunta o petición de tareas gasta uno).`}
+        </p>
+      )}
 
       <div role="tablist" aria-label="MaIA" onKeyDown={teclaEnPestanas} className="mb-6 flex border-b border-borde">
         {pestanas.map((pestana) => (
@@ -86,6 +100,7 @@ export default function AsistenteIA() {
 // Preguntas de apicultura al asistente (RF-30). La pregunta va a nuestra API, que es quien llama
 // a la IA: la clave del servicio nunca llega al navegador
 function Preguntar() {
+  const { refrescarUsuario } = useAuth()
   const [pregunta, setPregunta] = useState('')
   const [respuesta, setRespuesta] = useState('')
   const [cargando, setCargando] = useState(false)
@@ -263,6 +278,7 @@ function Preguntar() {
       setError(mensajeDeError(err))
     } finally {
       setCargando(false)
+      refrescarUsuario() // el contador de usos de MaIA
     }
   }
 

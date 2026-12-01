@@ -60,7 +60,7 @@ Los dos pueden gestionar su propia cuenta.
 
 | Método | Ruta | Límite | Qué hace |
 |---|---|---|---|
-| GET | `/user` | — | Datos del usuario de la sesión (incluido su rol) |
+| GET | `/user` | — | Datos del usuario de la sesión (incluidos su rol, su `plan` —`gratis` o `premium`—, `usos_ia` y `usos_ia_restantes`, que es `null` en premium) |
 | POST | `/logout` | — | Revoca el token de esta sesión |
 | PUT | `/user` | `cuenta` | Cambia el nombre o el email. Pide `current_password` |
 | PUT | `/user/password` | `cuenta` | Cambia la contraseña y cierra las sesiones de los demás dispositivos |
@@ -129,9 +129,12 @@ Se crea desde la colmena y se corrige o borra por su id. En una colmena **muerta
 | PATCH | `/tareas/{tarea}` | — | Marca una tarea como hecha o pendiente (`hecha`) |
 | DELETE | `/tareas/{tarea}` | — | Borra una tarea |
 
+Las cuentas `gratis` tienen 10 usos de MaIA: cada `POST /asistente`, cada `POST /tareas/generar` y cada lista automática de los lunes gasta uno (si la IA falla, se devuelve). Sin usos, las dos rutas responden **403** con un mensaje para pedir el paso a premium. Las cuentas `premium` no tienen ese límite (sí el de `ia` por minuto).
+
 ## Administración (solo admin)
 
 | Método | Ruta | Límite | Qué hace |
 |---|---|---|---|
-| GET | `/admin/usuarios` | — | Lista de cuentas con sus datos generales (sin datos apícolas) |
+| GET | `/admin/usuarios` | — | Lista de cuentas con sus datos generales, plan y usos de MaIA (sin datos apícolas) |
+| PATCH | `/admin/usuarios/{user}/plan` | — | Cambia el plan de un apicultor (`plan`: `gratis` o `premium`). Con un admin, 403. Queda en el log (solo ids) |
 | DELETE | `/admin/usuarios/{user}` | `admin-borrar` | Borra una cuenta. Pide la contraseña del admin. El último admin no se puede borrar, y el borrado queda en el log de auditoría (solo ids) |

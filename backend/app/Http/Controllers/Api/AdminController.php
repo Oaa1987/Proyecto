@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AdminDestroyUserRequest;
+use App\Http\Requests\UpdatePlanRequest;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
@@ -20,8 +21,23 @@ class AdminController extends Controller
     {
         // shortcut: sin paginar, vale mientras haya pocos cientos de cuentas; con más, paginate()
         return response()->json(
-            User::query()->select(['id', 'name', 'email', 'rol', 'created_at'])->latest()->get(),
+            User::query()->select(['id', 'name', 'email', 'rol', 'plan', 'usos_ia', 'created_at'])->latest()->get(),
         );
+    }
+
+    /**
+     * Pasa una cuenta de apicultor a gratis o a premium. Sin cobro: lo decide el admin.
+     * Se asigna a mano y no por $fillable: así el plan no se puede cambiar desde ningún otro formulario.
+     */
+    public function plan(UpdatePlanRequest $request, User $user): JsonResponse
+    {
+        $user->plan = $request->validated('plan');
+        $user->save();
+
+        // Auditoría, como al borrar: solo ids
+        Log::notice("Admin {$request->user()->id} cambió la cuenta {$user->id} a {$user->plan}");
+
+        return response()->json($user->only(['id', 'plan', 'usos_ia', 'usos_ia_restantes']));
     }
 
     /**

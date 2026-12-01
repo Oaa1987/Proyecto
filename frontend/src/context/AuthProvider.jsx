@@ -11,15 +11,19 @@ export function AuthProvider({ children }) {
   // a esta cuenta (o ha cambiado su email), el menú lo refleja sin cerrar sesión. Si el token ha
   // caducado, el 401 lo recoge client.js y lleva al login; sin conexión, se queda lo guardado
   useEffect(() => {
-    if (!leerSesion().token) return
-    api
+    if (leerSesion().token) refrescarUsuario()
+  }, [])
+
+  // También tras usar MaIA: así el contador de usos de la cuenta gratis se ve al día
+  function refrescarUsuario() {
+    return api
       .get('/user')
       .then(({ data }) => {
         actualizarUsuario(data)
         setUser(data)
       })
       .catch(() => {})
-  }, [])
+  }
 
   // Tanto el login como el registro devuelven { user, token }
   function iniciarSesion(data, recordar) {
@@ -61,7 +65,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, registro, logout, actualizarPerfil, eliminarCuenta }}>
+    <AuthContext.Provider value={{ user, login, registro, logout, actualizarPerfil, eliminarCuenta, refrescarUsuario }}>
       {children}
     </AuthContext.Provider>
   )

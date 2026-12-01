@@ -20,10 +20,16 @@ class AsistenteController extends Controller
     public function __invoke(PreguntarAsistenteRequest $request, AsistenteIAService $asistente): JsonResponse
     {
         $datos = $request->validated();
+        $user = $request->user();
+
+        if (! $user->gastarUsoIa()) {
+            return response()->json(['message' => AsistenteIAService::MENSAJE_SIN_USOS], 403);
+        }
 
         try {
-            $respuesta = $asistente->preguntar($datos['pregunta'], $asistente->resumenDe($request->user()));
+            $respuesta = $asistente->preguntar($datos['pregunta'], $asistente->resumenDe($user));
         } catch (Throwable $e) {
+            $user->devolverUsoIa();
             // El detalle técnico va al log (storage/logs/laravel.log); al usuario, un mensaje claro
             Log::error('Asistente IA: '.$e->getMessage());
 

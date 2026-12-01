@@ -28,6 +28,15 @@ function DatosCuenta() {
         <dt className="font-bold text-gris">Cuenta creada</dt>
         {/* created_at llega con hora ("2026-10-23T10:00:00Z"): formatearFecha solo quiere la fecha */}
         <dd>{formatearFecha(user.created_at.slice(0, 10))}</dd>
+        <dt className="font-bold text-gris">Tipo de cuenta</dt>
+        <dd>{user.rol === 'admin' ? 'Administrador' : user.plan === 'premium' ? 'Premium' : 'Gratuita'}</dd>
+        {/* null en premium (sin límite); undefined si la sesión guardada es de antes de existir el contador */}
+        {user.rol !== 'admin' && user.usos_ia_restantes != null && (
+          <>
+            <dt className="font-bold text-gris">Usos de MaIA</dt>
+            <dd>Te quedan {user.usos_ia_restantes} de 10</dd>
+          </>
+        )}
       </dl>
     </section>
   )

@@ -44,6 +44,16 @@ class UserFactory extends Factory
     }
 
     /**
+     * Cuenta premium: MaIA sin límite de usos (plan no está en $fillable, como rol).
+     */
+    public function premium(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'plan' => 'premium',
+        ]);
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static

@@ -51,6 +51,62 @@ class AsistenteTest extends TestCase
         $this->assertDatabaseCount('consultas_ia', 0);
     }
 
+    public function test_la_cuenta_gratis_gasta_un_uso_por_consulta(): void
+    {
+        $this->partialMock(AsistenteIAService::class, function (MockInterface $mock): void {
+            $mock->shouldReceive('preguntar')->andReturn('Vale.');
+        });
+        $user = User::factory()->create();
+
+        $this->actingAs($user, 'sanctum')->postJson('/api/asistente', ['pregunta' => 'Hola'])->assertOk();
+        $this->assertSame(1, $user->fresh()->usos_ia);
+        $this->getJson('/api/user')->assertJsonPath('usos_ia_restantes', User::USOS_IA_GRATIS - 1);
+    }
+
+    public function test_si_la_ia_falla_no_se_gasta_el_uso(): void
+    {
+        $this->partialMock(AsistenteIAService::class, function (MockInterface $mock): void {
+            $mock->shouldReceive('preguntar')->andThrow(new RuntimeException('Sin red'));
+        });
+        $user = User::factory()->create();
+
+        $this->actingAs($user, 'sanctum')->postJson('/api/asistente', ['pregunta' => 'Hola'])->assertServiceUnavailable();
+
+        $this->assertSame(0, $user->fresh()->usos_ia);
+    }
+
+    public function test_sin_usos_la_cuenta_gratis_no_llama_a_la_ia_ni_para_preguntar_ni_para_tareas(): void
+    {
+        $this->partialMock(AsistenteIAService::class, function (MockInterface $mock): void {
+            $mock->shouldNotReceive('preguntar');
+            $mock->shouldNotReceive('generarTareas');
+        });
+        $user = User::factory()->create();
+        $user->forceFill(['usos_ia' => User::USOS_IA_GRATIS])->save();
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/asistente', ['pregunta' => 'Hola'])
+            ->assertForbidden()
+            ->assertJsonPath('message', AsistenteIAService::MENSAJE_SIN_USOS);
+        $this->postJson('/api/tareas/generar')->assertForbidden();
+
+        $this->assertSame(User::USOS_IA_GRATIS, $user->fresh()->usos_ia);
+    }
+
+    public function test_la_cuenta_premium_no_tiene_limite_ni_gasta_usos(): void
+    {
+        $this->partialMock(AsistenteIAService::class, function (MockInterface $mock): void {
+            $mock->shouldReceive('preguntar')->andReturn('Vale.');
+        });
+        $user = User::factory()->premium()->create();
+        $user->forceFill(['usos_ia' => User::USOS_IA_GRATIS])->save();
+
+        $this->actingAs($user, 'sanctum')->postJson('/api/asistente', ['pregunta' => 'Hola'])->assertOk();
+
+        $this->assertSame(User::USOS_IA_GRATIS, $user->fresh()->usos_ia);
+        $this->getJson('/api/user')->assertJsonPath('usos_ia_restantes', null);
+    }
+
     public function test_en_produccion_sin_clave_de_ia_da_503_y_no_guarda_nada(): void
     {
         $this->app['env'] = 'production';
