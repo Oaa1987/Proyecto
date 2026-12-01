@@ -12,7 +12,7 @@ function formularioVacio() {
 
 // Registrar o sustituir la reina de una colmena (RF-17)
 // Con inicial, corrige los datos de una reina ya guardada (no sustituye a nadie)
-export default function FormularioReina({ colmenaId, inicial, onCreada }) {
+export default function FormularioReina({ colmenaId, inicial, onCreada, onCancelar }) {
   const [datos, setDatos] = useState(() => datosIniciales(formularioVacio(), inicial))
   const [errores, setErrores] = useState({})
   const [errorGeneral, setErrorGeneral] = useState('')
@@ -119,13 +119,25 @@ export default function FormularioReina({ colmenaId, inicial, onCreada }) {
         {errorGeneral}
       </p>
 
-      <button
-        type="submit"
-        disabled={cargando}
-        className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
-      >
-        {cargando ? 'Guardando…' : 'Guardar reina'}
-      </button>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <button
+          type="submit"
+          disabled={cargando}
+          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+        >
+          {cargando ? 'Guardando…' : 'Guardar reina'}
+        </button>
+
+        {onCancelar && (
+          <button
+            type="button"
+            onClick={onCancelar}
+            className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-[52px]"
+          >
+            Cancelar
+          </button>
+        )}
+      </div>
     </form>
   )
 }

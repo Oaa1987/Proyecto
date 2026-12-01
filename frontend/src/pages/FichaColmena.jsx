@@ -60,14 +60,14 @@ function ConfirmarBorrado({ aviso, textoBoton, error, borrando, onConfirmar, onC
         <button
           type="button"
           onClick={onCancelar}
-          className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5"
+          className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-[52px]"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={borrando}
-          className="min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60"
+          className="min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
         >
           {borrando ? 'Eliminando…' : textoBoton}
         </button>
@@ -312,7 +312,7 @@ export default function FichaColmena() {
 
       {modal === 'revision' && (
         <Modal titulo="Nueva revisión" onCerrar={cerrarModal}>
-          <FormularioRevision colmenaId={colmena.id} onCreada={anadirRevision} />
+          <FormularioRevision colmenaId={colmena.id} onCreada={anadirRevision} onCancelar={cerrarModal} />
         </Modal>
       )}
 
@@ -328,14 +328,14 @@ export default function FichaColmena() {
 
       {modal === 'alimentacion' && (
         <Modal titulo="Nueva alimentación" onCerrar={cerrarModal}>
-          <FormularioAlimentacion colmenaId={colmena.id} onCreada={anadirAlimentacion} />
+          <FormularioAlimentacion colmenaId={colmena.id} onCreada={anadirAlimentacion} onCancelar={cerrarModal} />
         </Modal>
       )}
 
       {/* Registrar o sustituir la reina (RF-17). Todas sus reinas (RF-18) están en el historial, filtrando por "Reinas" */}
       {modal === 'reina' && (
         <Modal titulo="Registrar o sustituir reina" onCerrar={cerrarModal}>
-          <FormularioReina colmenaId={colmena.id} onCreada={anadirReina} />
+          <FormularioReina colmenaId={colmena.id} onCreada={anadirReina} onCancelar={cerrarModal} />
         </Modal>
       )}
 
@@ -365,7 +365,7 @@ export default function FichaColmena() {
       {modal === 'corregir' && (
         <Modal titulo={`Corregir ${tiposRegistro[registro.tipo].nombre}`} onCerrar={cerrarModal}>
           {registro.tipo === 'revision' && (
-            <FormularioRevision inicial={registro.dato} onCreada={guardarCorreccion} />
+            <FormularioRevision inicial={registro.dato} onCreada={guardarCorreccion} onCancelar={cerrarModal} />
           )}
           {registro.tipo === 'tratamiento' && (
             <FormularioTratamiento
@@ -376,10 +376,10 @@ export default function FichaColmena() {
             />
           )}
           {registro.tipo === 'alimentacion' && (
-            <FormularioAlimentacion inicial={registro.dato} onCreada={guardarCorreccion} />
+            <FormularioAlimentacion inicial={registro.dato} onCreada={guardarCorreccion} onCancelar={cerrarModal} />
           )}
           {registro.tipo === 'reina' && (
-            <FormularioReina inicial={registro.dato} onCreada={guardarCorreccion} />
+            <FormularioReina inicial={registro.dato} onCreada={guardarCorreccion} onCancelar={cerrarModal} />
           )}
         </Modal>
       )}
