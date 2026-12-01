@@ -58,8 +58,7 @@ export default function Panel() {
             llevar sus revisiones, tratamientos y alimentaciones.
           </p>
           <Link
-            to="/apiarios"
-            state={{ nuevo: true }}
+            to="/apiarios/nuevo"
             className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95"
           >
             <Plus size={20} aria-hidden="true" />

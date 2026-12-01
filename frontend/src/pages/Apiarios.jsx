@@ -1,18 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { MapPin, Plus } from 'lucide-react'
 import api from '../api/client'
-import FormularioApiario from '../components/FormularioApiario'
-import Modal from '../components/Modal'
 
 export default function Apiarios() {
-  const navigate = useNavigate()
-  const location = useLocation()
   const [apiarios, setApiarios] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
-  // El Panel llega con state { nuevo: true } para abrir el alta directamente
-  const [creando, setCreando] = useState(location.state?.nuevo ?? false)
 
   // Al abrir la página, pedimos los apiarios del usuario a la API
   useEffect(() => {
@@ -28,14 +22,13 @@ export default function Apiarios() {
     <>
       <div className="mb-4 flex items-center justify-between gap-4">
         <h1 className="text-[28px]">Mis apiarios</h1>
-        <button
-          type="button"
-          onClick={() => setCreando(true)}
+        <Link
+          to="/apiarios/nuevo"
           className="flex min-h-12 shrink-0 items-center gap-2 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 md:min-h-[52px]"
         >
           <Plus size={20} aria-hidden="true" />
           Nuevo apiario
-        </button>
+        </Link>
       </div>
       {/* status y alert: el lector de pantalla anuncia la carga y el fallo (WCAG 4.1.3) */}
       {cargando && (
@@ -75,18 +68,6 @@ export default function Apiarios() {
           </li>
         ))}
       </ul>
-
-      {/* Alta en ventana, como las demás fichas; al guardar se abre la ficha del apiario nuevo */}
-      {creando && (
-        <Modal titulo="Nuevo apiario" onCerrar={() => setCreando(false)}>
-          <FormularioApiario
-            textoBoton="Guardar apiario"
-            enviar={(datos) => api.post('/apiarios', datos)}
-            onGuardado={(data) => navigate(`/apiarios/${data.id}`)}
-            onCancelar={() => setCreando(false)}
-          />
-        </Modal>
-      )}
     </>
   )
 }
