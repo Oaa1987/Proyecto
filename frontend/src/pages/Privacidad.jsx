@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom'
 import PaginaLegal from '../components/PaginaLegal'
 
 // Política de privacidad: información de los artículos 13 del RGPD y 11 de la LOPDGDD
-export default function Privacidad({ enVentana = false }) {
+export default function Privacidad() {
   return (
-    <PaginaLegal titulo="Política de privacidad" actualizada="23/11/2026" enVentana={enVentana}>
+    <PaginaLegal titulo="Política de privacidad" actualizada="23/11/2026">
       <p>
         Esta política explica qué datos personales trata Nectara, para qué y cómo puedes ejercer tus derechos,
         según el Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica 3/2018 de Protección de Datos Personales y

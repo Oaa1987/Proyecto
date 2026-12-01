@@ -6,29 +6,18 @@ import PieLegal from './PieLegal'
 import icono from '../assets/nectara-icono.webp'
 
 // Estructura común del aviso legal, la política de privacidad, la de cookies y la página 404.
-// Son públicas: se pueden leer con o sin sesión iniciada.
-// enVentana: solo el texto, para leerlo en una ventana (Modal) sin salir del registro
-export default function PaginaLegal({ titulo, actualizada, enVentana = false, children }) {
+// Son públicas: se pueden leer con o sin sesión iniciada
+export default function PaginaLegal({ titulo, actualizada, children }) {
   const { user } = useAuth()
 
   // Título de la pestaña propio de cada página (WCAG 2.4.2) y vuelta al principio al entrar
   useEffect(() => {
-    if (enVentana) return
     document.title = `${titulo} · Nectara`
     window.scrollTo(0, 0)
     return () => {
       document.title = 'Nectara'
     }
-  }, [titulo, enVentana])
-
-  if (enVentana) {
-    return (
-      <div className="texto-legal">
-        {actualizada && <p className="text-sm text-gris">Última actualización: {actualizada}</p>}
-        {children}
-      </div>
-    )
-  }
+  }, [titulo])
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -40,13 +29,26 @@ export default function PaginaLegal({ titulo, actualizada, enVentana = false, ch
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 md:py-10">
-        <Link
-          to={user ? '/' : '/login'}
-          className="inline-flex min-h-11 items-center gap-1 font-bold text-miel-oscuro underline"
-        >
-          <ArrowLeft size={20} strokeWidth={2} aria-hidden="true" />
-          {user ? 'Volver a la aplicación' : 'Volver al inicio de sesión'}
-        </Link>
+        <div className="flex flex-wrap gap-x-6">
+          <Link
+            to={user ? '/' : '/login'}
+            className="inline-flex min-h-11 items-center gap-1 font-bold text-miel-oscuro underline"
+          >
+            <ArrowLeft size={20} strokeWidth={2} aria-hidden="true" />
+            {user ? 'Volver a la aplicación' : 'Volver al inicio de sesión'}
+          </Link>
+          {/* Sin sesión, a las políticas se llega a menudo desde el registro. Solo las políticas
+              llevan fecha de actualización: así la página 404 no muestra este enlace */}
+          {!user && actualizada && (
+            <Link
+              to="/registro"
+              className="inline-flex min-h-11 items-center gap-1 font-bold text-miel-oscuro underline"
+            >
+              <ArrowLeft size={20} strokeWidth={2} aria-hidden="true" />
+              Volver al registro
+            </Link>
+          )}
+        </div>
 
         <h1 className="mt-4 text-[28px]">{titulo}</h1>
         {actualizada && <p className="mt-1 text-sm text-gris">Última actualización: {actualizada}</p>}
