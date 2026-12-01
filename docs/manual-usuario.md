@@ -326,6 +326,8 @@ Algunos ejemplos:
 
 La respuesta puede tardar unos segundos. Si una tabla es más ancha que la pantalla, se desplaza de lado dentro de la respuesta.
 
+MaIA solo contesta dudas de apicultura. Si preguntas otra cosa, responde **en rojo** que solo puede ayudarte con apicultura. En la cuenta gratuita, esa pregunta también gasta un uso.
+
 ### Qué datos ve MaIA
 
 Para proponer tareas y para contestar, MaIA recibe los datos de tus apiarios y colmenas (nombres, colmenas, revisiones, tratamientos…), pero **nunca tu nombre, tu email ni la ubicación de tus apiarios**.

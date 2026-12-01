@@ -19,6 +19,9 @@ const PLAZO_DESHACER_MS = 6000
 // Estilos para el Markdown de las respuestas: los [&_x] dan estilo a las etiquetas que genera
 const claseMarkdown =
   'space-y-3 [&_h3]:text-lg [&_h3]:font-bold [&_ol]:list-decimal [&_ol]:pl-5 [&_table]:block [&_table]:overflow-x-auto [&_table]:text-sm [&_td]:border [&_td]:border-borde-control [&_td]:p-2 [&_th]:border [&_th]:border-borde-control [&_th]:p-2 [&_th]:text-left [&_ul]:list-disc [&_ul]:pl-5'
+// Respuesta en rojo cuando MaIA se niega porque no es de apicultura (la frase fija la pide el prompt)
+const claseRespuesta = (texto) =>
+  texto.includes('solo puedo ayudarte con dudas de apicultura') ? `${claseMarkdown} font-semibold text-rojo` : claseMarkdown
 // Pestañas de la página: las tareas primero, porque es lo que se usa a diario
 const pestanas = [
   { id: 'tareas', texto: 'Tareas' },
@@ -362,7 +365,7 @@ function Preguntar() {
         {respuesta && (
           <div className="rounded-xl bg-white p-4 shadow-sm">
             <p className="mb-2 text-sm font-bold text-gris">Respuesta generada por IA</p>
-            <div className={claseMarkdown}>
+            <div className={claseRespuesta(respuesta)}>
               <Markdown remarkPlugins={[remarkGfm]}>{respuesta}</Markdown>
             </div>
           </div>
@@ -409,7 +412,7 @@ function Preguntar() {
                       })}
                     </span>
                   </summary>
-                  <div className={`mt-3 ${claseMarkdown}`}>
+                  <div className={`mt-3 ${claseRespuesta(consulta.respuesta)}`}>
                     <Markdown remarkPlugins={[remarkGfm]}>{consulta.respuesta}</Markdown>
                   </div>
                 </details>
