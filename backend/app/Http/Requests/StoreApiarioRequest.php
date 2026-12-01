@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class StoreApiarioRequest extends FormRequest
 {
@@ -29,6 +31,24 @@ class StoreApiarioRequest extends FormRequest
             ],
             'ubicacion' => ['nullable', 'string', 'max:255'],
             'descripcion' => ['nullable', 'string', 'max:2000'],
+        ];
+    }
+
+    /**
+     * La cuenta gratis solo puede tener User::APIARIOS_GRATIS apiarios; la premium, los que quiera.
+     *
+     * @return array<int, callable>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $user = $this->user();
+
+                if (! $user->esPremium() && $user->apiarios()->count() >= User::APIARIOS_GRATIS) {
+                    $validator->errors()->add('nombre', 'La cuenta gratuita permite '.User::APIARIOS_GRATIS.' apiario. Para tener más, pide al administrador que pase tu cuenta a premium.');
+                }
+            },
         ];
     }
 

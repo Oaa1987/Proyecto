@@ -45,9 +45,9 @@ export default function AvisoLegal() {
         <li>El titular puede bloquear o eliminar las cuentas que incumplan estas condiciones.</li>
         <li>El uso de Nectara es gratuito y no incluye pagos ni suscripciones.</li>
         <li>
-          Hay dos tipos de cuenta. La <strong>gratuita</strong>, con la que empiezan todas, incluye 10 usos de prueba
-          de MaIA (cada pregunta, cada petición de tareas y cada lista automática de los lunes gasta uno). La{' '}
-          <strong>premium</strong> usa MaIA sin ese límite. El paso a premium lo decide el administrador y, de
+          Hay dos tipos de cuenta. La <strong>gratuita</strong>, con la que empiezan todas, permite 1 apiario y 20
+          colmenas e incluye 10 usos de prueba de MaIA (cada pregunta, cada petición de tareas y cada lista automática de
+          los lunes gasta uno). La <strong>premium</strong> no tiene esos límites. El paso a premium lo decide el administrador y, de
           momento, no tiene ningún coste.
         </li>
         <li>

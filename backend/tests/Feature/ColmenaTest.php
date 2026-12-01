@@ -167,7 +167,8 @@ class ColmenaTest extends TestCase
 
     public function test_crea_50_colmenas_numeradas_desde_el_codigo_dado(): void
     {
-        $apiario = Apiario::factory()->create();
+        // Premium: la cuenta gratis no pasa de 20 colmenas (LimitesCuentaGratisTest)
+        $apiario = Apiario::factory()->for(User::factory()->premium())->create();
 
         $this->actingAs($apiario->user, 'sanctum')
             ->postJson("/api/apiarios/{$apiario->id}/colmenas", ['codigo' => 'S-04', 'tipo' => 'dadant', 'cantidad' => 50])

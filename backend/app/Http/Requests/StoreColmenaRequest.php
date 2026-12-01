@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -69,6 +70,19 @@ class StoreColmenaRequest extends FormRequest
 
                 if ($this->codigos() === []) {
                     $validator->errors()->add('codigo', 'Ya existen todas las colmenas de la '.$serie[0].' a la '.end($serie).'.');
+
+                    return;
+                }
+
+                // Cuenta gratis: como mucho User::COLMENAS_GRATIS entre todos sus apiarios, en cualquier estado
+                $user = $this->user();
+                $hueco = User::COLMENAS_GRATIS - $user->colmenas()->count();
+
+                if (! $user->esPremium() && count($this->codigos()) > $hueco) {
+                    $validator->errors()->add('codigo', ($hueco > 0
+                        ? 'A la cuenta gratuita solo le caben '.$hueco.' colmenas más (máximo '.User::COLMENAS_GRATIS.').'
+                        : 'Ya tienes las '.User::COLMENAS_GRATIS.' colmenas de la cuenta gratuita.')
+                        .' Para añadir más, pide al administrador que pase tu cuenta a premium.');
                 }
             },
         ];

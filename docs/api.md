@@ -60,7 +60,7 @@ Los dos pueden gestionar su propia cuenta.
 
 | Método | Ruta | Límite | Qué hace |
 |---|---|---|---|
-| GET | `/user` | — | Datos del usuario de la sesión (incluidos su rol, su `plan` —`gratis` o `premium`—, `usos_ia` y `usos_ia_restantes`, que es `null` en premium) |
+| GET | `/user` | — | Datos del usuario de la sesión (incluidos su rol, su `plan` —`gratis` o `premium`—, `usos_ia`, `usos_ia_restantes`, que es `null` en premium, y `apiarios_count` y `colmenas_count`) |
 | POST | `/logout` | — | Revoca el token de esta sesión |
 | PUT | `/user` | `cuenta` | Cambia el nombre o el email. Pide `current_password` |
 | PUT | `/user/password` | `cuenta` | Cambia la contraseña y cierra las sesiones de los demás dispositivos |
@@ -79,7 +79,7 @@ Los dos pueden gestionar su propia cuenta.
 | Método | Ruta | Límite | Qué hace |
 |---|---|---|---|
 | GET | `/apiarios` | — | Lista de apiarios del usuario |
-| POST | `/apiarios` | — | Crea un apiario (el nombre no puede repetirse entre los del usuario) |
+| POST | `/apiarios` | — | Crea un apiario (el nombre no puede repetirse entre los del usuario). Cuenta `gratis` con 1 apiario: 422 en `nombre` |
 | GET | `/apiarios/{apiario}` | — | Ficha del apiario con sus colmenas |
 | PUT / PATCH | `/apiarios/{apiario}` | — | Edita el apiario |
 | DELETE | `/apiarios/{apiario}` | `borrar-apiario` | Borra el apiario con todas sus colmenas. Pide la contraseña |
@@ -88,7 +88,7 @@ Los dos pueden gestionar su propia cuenta.
 
 | Método | Ruta | Límite | Qué hace |
 |---|---|---|---|
-| POST | `/apiarios/{apiario}/colmenas` | — | Crea colmenas en el apiario. Con `cantidad` (1-50, por defecto 1) las numera desde `codigo` (`S-04` → `S-04`…`S-53`). Los códigos de la serie que ya existen en el apiario se saltan; si existen todos (o el único, con `cantidad` 1), 422. Devuelve siempre una lista con las creadas |
+| POST | `/apiarios/{apiario}/colmenas` | — | Crea colmenas en el apiario. Con `cantidad` (1-50, por defecto 1) las numera desde `codigo` (`S-04` → `S-04`…`S-53`). Los códigos de la serie que ya existen en el apiario se saltan; si existen todos (o el único, con `cantidad` 1), 422. Cuenta `gratis`: si con las nuevas pasa de 20 colmenas (en cualquier estado), 422 en `codigo` y no se crea ninguna. Devuelve siempre una lista con las creadas |
 | GET | `/colmenas/{colmena}` | — | Ficha de la colmena con su apiario y todo su historial |
 | PUT | `/colmenas/{colmena}` | — | Edita la colmena (código, tipo, estado, fecha de alta, notas) |
 | DELETE | `/colmenas/{colmena}` | — | Borra la colmena y su historial (sin contraseña) |

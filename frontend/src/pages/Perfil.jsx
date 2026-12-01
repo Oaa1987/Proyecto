@@ -14,7 +14,12 @@ const claseBotonCancelar =
 
 // Datos de la cuenta, solo para leer. Salen del usuario de la sesión: al guardar cambios se actualizan solos
 function DatosCuenta() {
-  const { user } = useAuth()
+  const { user, refrescarUsuario } = useAuth()
+
+  // Al entrar, los contadores de la cuenta gratis al día (usos de MaIA, apiarios y colmenas)
+  useEffect(() => {
+    refrescarUsuario()
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- solo al entrar
 
   return (
     <section className="mt-4 max-w-xl rounded-xl bg-white p-4 shadow-sm">
@@ -35,6 +40,15 @@ function DatosCuenta() {
           <>
             <dt className="font-bold text-gris">Usos de MaIA</dt>
             <dd>Te quedan {user.usos_ia_restantes} de 10</dd>
+          </>
+        )}
+        {/* Topes de la cuenta gratis (StoreApiarioRequest y StoreColmenaRequest) */}
+        {user.rol !== 'admin' && user.plan === 'gratis' && user.colmenas_count != null && (
+          <>
+            <dt className="font-bold text-gris">Apiarios</dt>
+            <dd>{user.apiarios_count} de 1</dd>
+            <dt className="font-bold text-gris">Colmenas</dt>
+            <dd>{user.colmenas_count} de 20</dd>
           </>
         )}
       </dl>

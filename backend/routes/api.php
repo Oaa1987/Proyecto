@@ -27,7 +27,8 @@ Route::middleware('throttle:6,1,acceso')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     // La cuenta propia: para apicultores y administradores
     Route::get('/user', function (Request $request) {
-        return $request->user();
+        // Con cuántos apiarios y colmenas tiene: los contadores de la cuenta gratis en Perfil y en el apiario
+        return $request->user()->loadCount(['apiarios', 'colmenas']);
     });
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::delete('/user', [AuthController::class, 'destroy'])->middleware('throttle:6,1,cuenta');

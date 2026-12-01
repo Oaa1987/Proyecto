@@ -159,7 +159,7 @@ Esos archivos copiados están en el `.gitignore` del backend: no se suben al rep
 
 ### 4.1. Nombrar un administrador
 
-Una cuenta de administrador entra en la zona **Admin**: ve el nombre, el email, la fecha de alta, el plan y los usos de MaIA de todas las cuentas, puede pasar la cuenta de un apicultor de **gratuita** (10 usos de prueba de MaIA) a **premium** (sin límite) y al revés con el desplegable **Plan**, y puede borrar las de los apicultores. A cambio, **no puede gestionar apiarios ni usar MaIA**: la aplicación la lleva siempre a **Admin** y la API le responde con un error 403. Por eso conviene que sea una cuenta aparte, con un email distinto del de tu cuenta de apicultor.
+Una cuenta de administrador entra en la zona **Admin**: ve el nombre, el email, la fecha de alta, el plan y los usos de MaIA de todas las cuentas, puede pasar la cuenta de un apicultor de **gratuita** (1 apiario, 20 colmenas y 10 usos de prueba de MaIA) a **premium** (sin límites de apiarios, colmenas ni MaIA) y al revés con el desplegable **Plan**, y puede borrar las de los apicultores. A cambio, **no puede gestionar apiarios ni usar MaIA**: la aplicación la lleva siempre a **Admin** y la API le responde con un error 403. Por eso conviene que sea una cuenta aparte, con un email distinto del de tu cuenta de apicultor.
 
 No hay ninguna pantalla para nombrar administradores, a propósito: el rol no se puede cambiar desde la aplicación. Se hace desde la consola de Laravel:
 

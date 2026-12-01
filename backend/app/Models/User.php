@@ -46,6 +46,13 @@ class User extends Authenticatable
     public const USOS_IA_GRATIS = 10;
 
     /**
+     * Tope de una cuenta gratis: apiarios y colmenas (de todos sus apiarios y en cualquier estado).
+     */
+    public const APIARIOS_GRATIS = 1;
+
+    public const COLMENAS_GRATIS = 20;
+
+    /**
      * Se añade al JSON del usuario: el contador que ve en la página de MaIA.
      *
      * @var list<string>
