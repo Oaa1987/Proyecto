@@ -25,7 +25,7 @@ Dirección: **https://nectara.laravel.cloud**
 - Conexión a internet.
 - Para **preguntar a MaIA con la voz**: Chrome o Edge.
 
-Para probar Nectara sin crear una cuenta, puedes entrar con la cuenta de demostración: `demo@nectara.test`, contraseña `demo1234`.
+Para usar Nectara en https://nectara.laravel.cloud, crea tu cuenta como se explica en el apartado 2: es gratuita. La cuenta de demostración (`demo@nectara.test`, contraseña `demo1234`) solo existe en una instalación local, porque la crean los datos de prueba (ver el manual de instalación).
 
 ## 2. Crear una cuenta y entrar
 
@@ -58,12 +58,12 @@ Pulsa **Salir**: en el ordenador está abajo del menú lateral, junto a tu nombr
 
 El menú tiene cuatro apartados:
 
-| Apartado | Para qué |
-|---|---|
-| **Panel** | Resumen de tu explotación |
-| **Apiarios** | Tus apiarios y, dentro de cada uno, sus colmenas |
-| **Asistente** | MaIA, el asistente de IA: tareas y preguntas |
-| **Perfil** | Tus datos, tu contraseña y el borrado de la cuenta |
+| Apartado            | Para qué                                           |
+| ------------------- | --------------------------------------------------- |
+| **Panel**     | Resumen de tu explotación                          |
+| **Apiarios**  | Tus apiarios y, dentro de cada uno, sus colmenas    |
+| **Asistente** | MaIA, el asistente de IA: tareas y preguntas        |
+| **Perfil**    | Tus datos, tu contraseña y el borrado de la cuenta |
 
 En el ordenador y la tableta, el menú está a la izquierda. En el móvil está abajo, al alcance del pulgar.
 
@@ -76,6 +76,7 @@ Es lo primero que ves al entrar.
 ![Panel](img/manual/panel.png)
 
 **Tres tarjetas** resumen tu explotación:
+
 - **Apiarios:** cuántos tienes.
 - **Colmenas activas:** las activas sobre el total (por ejemplo, 3/5).
 - **Tratamientos en curso:** los que todavía no han terminado.
@@ -105,13 +106,13 @@ Arriba a la derecha, junto al nombre del apiario, hay dos botones:
 
 Las opciones van en este orden, con **Eliminar apiario** aparte al final:
 
-| Opción del menú ⋯ | Qué hace |
-|---|---|
-| **Añadir colmenas** | Crear de 1 a 50 colmenas en este apiario ([apartado 6](#6-colmenas)) |
-| **Alimentar varias colmenas** | Registrar la misma alimentación en varias colmenas a la vez (ver abajo). Solo aparece si hay colmenas vivas |
-| **Tratar varias colmenas** | Registrar el mismo tratamiento en varias colmenas a la vez (ver abajo). Solo aparece si hay colmenas vivas |
-| **Ver registro de tratamientos** | La lista de tratamientos para imprimir ([apartado 7](#7-registro-de-tratamientos-del-apiario)) |
-| **Eliminar apiario** | Borrarlo (ver abajo). Va en rojo y separada del resto |
+| Opción del menú ⋯                   | Qué hace                                                                                                    |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Añadir colmenas**             | Crear de 1 a 50 colmenas en este apiario ([apartado 6](#6-colmenas))                                          |
+| **Alimentar varias colmenas**    | Registrar la misma alimentación en varias colmenas a la vez (ver abajo). Solo aparece si hay colmenas vivas |
+| **Tratar varias colmenas**       | Registrar el mismo tratamiento en varias colmenas a la vez (ver abajo). Solo aparece si hay colmenas vivas   |
+| **Ver registro de tratamientos** | La lista de tratamientos para imprimir ([apartado 7](#7-registro-de-tratamientos-del-apiario))                |
+| **Eliminar apiario**             | Borrarlo (ver abajo). Va en rojo y separada del resto                                                        |
 
 Los formularios se abren en una **ficha emergente** sobre la pantalla, que queda difuminada detrás. Para cerrarla sin guardar: **Cancelar**, la **✕** de arriba a la derecha, la tecla **Esc** o un clic fuera de la ficha, en la zona difuminada. Al cerrarla así se pierde lo que hayas escrito.
 
@@ -150,14 +151,14 @@ Igual que tratar: para dar jarabe o candy a todo el apiario de una vez.
 
 En la ficha del apiario, pulsa **⋯** y elige **Añadir colmenas**. En la ficha que se abre, rellena:
 
-| Campo | Notas |
-|---|---|
-| **Código** | Obligatorio, hasta 30 caracteres. Es el nombre con el que la reconoces, por ejemplo `S-01`. No puede repetirse dentro del mismo apiario. Si creas varias, es el de la primera |
+| Campo                       | Notas                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Código**           | Obligatorio, hasta 30 caracteres. Es el nombre con el que la reconoces, por ejemplo `S-01`. No puede repetirse dentro del mismo apiario. Si creas varias, es el de la primera                                                                                                                                                                                                         |
 | **Cuántas colmenas** | De 1 a 50. Las siguientes se numeran seguidas a partir del código: con `S-04` y 50 se crean de la `S-04` a la `S-53`. Debajo del campo ves qué códigos saldrán. Para crear varias, el código tiene que terminar en número. Los códigos que ya existen en el apiario se saltan: si ya tienes la `S-10`, se crean las demás. Si existen todas, te avisa y no crea ninguna |
-| **Tipo** | Layens, Langstroth, Dadant, Perfección u Otro. Todas las que crees a la vez llevan el mismo tipo, fecha y notas |
-| **Estado** | Solo al editar: Activa, Huérfana, Enjambrada, Muerta o Vendida. Al crearla, siempre empieza Activa |
-| **Fecha de alta** | Opcional |
-| **Notas** | Opcional |
+| **Tipo**              | Layens, Langstroth, Dadant, Perfección u Otro. Todas las que crees a la vez llevan el mismo tipo, fecha y notas                                                                                                                                                                                                                                                                        |
+| **Estado**            | Solo al editar: Activa, Huérfana, Enjambrada, Muerta o Vendida. Al crearla, siempre empieza Activa                                                                                                                                                                                                                                                                                     |
+| **Fecha de alta**     | Opcional                                                                                                                                                                                                                                                                                                                                                                                |
+| **Notas**             | Opcional                                                                                                                                                                                                                                                                                                                                                                                |
 
 Para cambiar algo después, en la ficha de la colmena pulsa **Editar colmena**.
 
@@ -181,12 +182,12 @@ Cada opción abre su formulario en una **ficha emergente**. Se guarda con su bot
 
 Pulsa **⋯** y elige **Registrar o sustituir reina**:
 
-| Campo | Notas |
-|---|---|
-| **Año de nacimiento** | Opcional |
-| **Está marcada** | Márcala si la reina lleva marca de color |
-| **Color de la marca** | Aparece al marcar la casilla. Nectara **propone el color del código internacional** según el año (acabados en 1 o 6: blanco; 2 o 7: amarillo; 3 u 8: rojo; 4 o 9: verde; 5 o 0: azul). Puedes cambiarlo |
-| **Origen** | Propia, Comprada, De enjambre o Desconocido |
+| Campo                        | Notas                                                                                                                                                                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Año de nacimiento** | Opcional                                                                                                                                                                                                         |
+| **Está marcada**      | Márcala si la reina lleva marca de color                                                                                                                                                                        |
+| **Color de la marca**  | Aparece al marcar la casilla. Nectara **propone el color del código internacional** según el año (acabados en 1 o 6: blanco; 2 o 7: amarillo; 3 u 8: rojo; 4 o 9: verde; 5 o 0: azul). Puedes cambiarlo |
+| **Origen**             | Propia, Comprada, De enjambre o Desconocido                                                                                                                                                                      |
 
 Si la colmena ya tenía reina, la anterior pasa al historial con la fecha de hoy como retirada.
 
@@ -194,30 +195,30 @@ Si la colmena ya tenía reina, la anterior pasa al historial con la fecha de hoy
 
 Después de cada inspección, pulsa **⋯** y elige **Nueva revisión**:
 
-| Campo | Notas |
-|---|---|
-| **Fecha** | Obligatoria. No puede ser un día futuro |
-| **He visto la reina** | Casilla |
-| **Hay puesta (huevos o cría joven)** | Casilla |
-| **Cuadros de cría** y **Cuadros de miel** | De 0 a 30 |
-| **Nivel de varroa** | Sin varroa, Bajo, Medio o Alto |
-| **Temperamento** | Tranquila, Normal o Agresiva |
-| **Estado general** | Bueno, Regular o Malo |
-| **Observaciones** | Texto libre |
+| Campo                                                  | Notas                                    |
+| ------------------------------------------------------ | ---------------------------------------- |
+| **Fecha**                                        | Obligatoria. No puede ser un día futuro |
+| **He visto la reina**                            | Casilla                                  |
+| **Hay puesta (huevos o cría joven)**            | Casilla                                  |
+| **Cuadros de cría** y **Cuadros de miel** | De 0 a 30                                |
+| **Nivel de varroa**                              | Sin varroa, Bajo, Medio o Alto           |
+| **Temperamento**                                 | Tranquila, Normal o Agresiva             |
+| **Estado general**                               | Bueno, Regular o Malo                    |
+| **Observaciones**                                | Texto libre                              |
 
 ### 6.4. Tratamientos
 
 Pulsa **⋯** y elige **Nuevo tratamiento**:
 
-| Campo | Notas |
-|---|---|
-| **Producto** | Obligatorio. Por ejemplo, Apivar |
-| **Materia activa** | Por ejemplo, amitraz |
-| **Motivo** | Varroa, Nosemosis, Loque u Otro |
-| **Dosis** | Por ejemplo, 2 tiras |
-| **Fecha de inicio** | Obligatoria. No puede ser futura |
-| **Fecha de fin** | Opcional. Déjala vacía si el tratamiento sigue en curso |
-| **Observaciones** | Texto libre |
+| Campo                     | Notas                                                     |
+| ------------------------- | --------------------------------------------------------- |
+| **Producto**        | Obligatorio. Por ejemplo, Apivar                          |
+| **Materia activa**  | Por ejemplo, amitraz                                      |
+| **Motivo**          | Varroa, Nosemosis, Loque u Otro                           |
+| **Dosis**           | Por ejemplo, 2 tiras                                      |
+| **Fecha de inicio** | Obligatoria. No puede ser futura                          |
+| **Fecha de fin**    | Opcional. Déjala vacía si el tratamiento sigue en curso |
+| **Observaciones**   | Texto libre                                               |
 
 Un tratamiento **en curso** muestra un campo **Fecha de fin** y el botón **Finalizar** para cerrarlo el día que retires el producto.
 
@@ -227,12 +228,12 @@ Una colmena muerta o vendida no se puede tratar.
 
 Pulsa **⋯** y elige **Nueva alimentación**:
 
-| Campo | Notas |
-|---|---|
-| **Fecha** | Obligatoria. No puede ser futura |
-| **Tipo** | Jarabe 1:1, Jarabe 2:1, Candy, Polen u Otro |
-| **Cantidad** y **Unidad** | Cantidad obligatoria, en kg o en litros |
-| **Observaciones** | Texto libre |
+| Campo                                 | Notas                                       |
+| ------------------------------------- | ------------------------------------------- |
+| **Fecha**                       | Obligatoria. No puede ser futura            |
+| **Tipo**                        | Jarabe 1:1, Jarabe 2:1, Candy, Polen u Otro |
+| **Cantidad** y **Unidad** | Cantidad obligatoria, en kg o en litros     |
+| **Observaciones**               | Texto libre                                 |
 
 Una colmena muerta o vendida no se puede alimentar.
 
@@ -241,6 +242,7 @@ Una colmena muerta o vendida no se puede alimentar.
 Debajo del título, lo apuntado de la colmena se reparte en **un cuadro de panal por cada tipo**, como los que se sacan de la colmena al revisarla: **Reinas**, **Revisiones**, **Tratamientos** y **Alimentación**. Cada panal dice cuántos registros tiene y los ordena por fecha, lo más reciente primero. Si un tipo no tiene nada, su panal lo indica.
 
 Puedes filtrarlos:
+
 - **Mostrar:** Todo, o un solo panal (Reinas, Revisiones, Tratamientos o Alimentación).
 - **Desde** y **Hasta:** un periodo de fechas, que se aplica a todos los panales.
 
@@ -319,6 +321,7 @@ Si marcas **Crear tareas automáticamente cada lunes a las 7:00** (debajo del bo
 - **Con la voz** (Chrome y Edge): pulsa el **micrófono**, permite el acceso la primera vez y habla. Cuando dejas de hablar un momento, o si vuelves a pulsar el micrófono, la pregunta se envía sola.
 
 Algunos ejemplos:
+
 - «¿Qué colmenas llevan más tiempo sin revisar?»
 - «¿Qué tratamientos tengo en curso?»
 - «Haz una tabla con las colmenas del Apiario do Souto y su última revisión.»
