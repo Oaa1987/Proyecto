@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom'
 import PaginaLegal from '../components/PaginaLegal'
 
 // Aviso legal exigido por el artículo 10 de la LSSI-CE
-export default function AvisoLegal() {
+export default function AvisoLegal({ enVentana = false }) {
   return (
-    <PaginaLegal titulo="Aviso legal y condiciones de uso" actualizada="17/11/2026">
+    <PaginaLegal titulo="Aviso legal y condiciones de uso" actualizada="17/11/2026" enVentana={enVentana}>
       <h2>1. Titular de la web</h2>
       <p>
         En cumplimiento del artículo 10 de la Ley 34/2002, de Servicios de la Sociedad de la Información y de

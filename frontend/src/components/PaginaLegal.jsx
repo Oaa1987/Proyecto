@@ -6,18 +6,29 @@ import PieLegal from './PieLegal'
 import icono from '../assets/nectara-icono.webp'
 
 // Estructura común del aviso legal, la política de privacidad, la de cookies y la página 404.
-// Son públicas: se pueden leer con o sin sesión iniciada
-export default function PaginaLegal({ titulo, actualizada, children }) {
+// Son públicas: se pueden leer con o sin sesión iniciada.
+// enVentana: solo el texto, para leerlo en una ventana (Modal) sin salir del registro
+export default function PaginaLegal({ titulo, actualizada, enVentana = false, children }) {
   const { user } = useAuth()
 
   // Título de la pestaña propio de cada página (WCAG 2.4.2) y vuelta al principio al entrar
   useEffect(() => {
+    if (enVentana) return
     document.title = `${titulo} · Nectara`
     window.scrollTo(0, 0)
     return () => {
       document.title = 'Nectara'
     }
-  }, [titulo])
+  }, [titulo, enVentana])
+
+  if (enVentana) {
+    return (
+      <div className="texto-legal">
+        {actualizada && <p className="text-sm text-gris">Última actualización: {actualizada}</p>}
+        {children}
+      </div>
+    )
+  }
 
   return (
     <div className="flex min-h-screen flex-col">

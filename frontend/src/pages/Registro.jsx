@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
 import Campo from '../components/Campo'
+import Modal from '../components/Modal'
 import PantallaAcceso from '../components/PantallaAcceso'
 import { useAuth } from '../context/useAuth'
+import AvisoLegal from './AvisoLegal'
+import Privacidad from './Privacidad'
 
 // Orden de los campos en pantalla: al fallar, el foco va al primero con error
 const ordenCampos = ['name', 'email', 'password', 'password_confirmation', 'acepta_privacidad']
@@ -26,6 +29,7 @@ export default function Registro() {
   const [errores, setErrores] = useState({})
   const [errorGeneral, setErrorGeneral] = useState('')
   const [cargando, setCargando] = useState(false)
+  const [legal, setLegal] = useState(null) // ventana abierta: 'condiciones', 'privacidad' o ninguna
 
   useEffect(() => {
     document.title = 'Crear cuenta · Nectara'
@@ -154,16 +158,24 @@ export default function Registro() {
             />
             <label htmlFor="acepta_privacidad">
               {/* Las condiciones se aceptan (contrato); la privacidad se informa (RGPD art. 6.1.b) */}
+              {/* Botones y no enlaces: el texto se lee en una ventana sin salir de aquí ni perder lo escrito.
+                  Un botón dentro de la etiqueta no marca la casilla al pulsarlo */}
               Tengo 14 años o más, acepto las{' '}
-              <Link to="/aviso-legal" target="_blank" className="font-bold text-miel-oscuro underline">
+              <button
+                type="button"
+                onClick={() => setLegal('condiciones')}
+                className="font-bold text-miel-oscuro underline"
+              >
                 condiciones de uso
-                <span className="sr-only"> (se abre en una pestaña nueva)</span>
-              </Link>{' '}
+              </button>{' '}
               y he leído la{' '}
-              <Link to="/privacidad" target="_blank" className="font-bold text-miel-oscuro underline">
+              <button
+                type="button"
+                onClick={() => setLegal('privacidad')}
+                className="font-bold text-miel-oscuro underline"
+              >
                 política de privacidad
-                <span className="sr-only"> (se abre en una pestaña nueva)</span>
-              </Link>
+              </button>
             </label>
           </div>
           {errores.acepta_privacidad && (
@@ -205,6 +217,18 @@ export default function Registro() {
           {cargando ? 'Creando la cuenta…' : 'Crear cuenta'}
         </button>
       </form>
+
+      {/* Fuera del formulario: así ningún botón de la ventana lo envía */}
+      {legal === 'condiciones' && (
+        <Modal titulo="Aviso legal y condiciones de uso" onCerrar={() => setLegal(null)}>
+          <AvisoLegal enVentana />
+        </Modal>
+      )}
+      {legal === 'privacidad' && (
+        <Modal titulo="Política de privacidad" onCerrar={() => setLegal(null)}>
+          <Privacidad enVentana />
+        </Modal>
+      )}
 
       <p className="text-center">
         ¿Ya tienes cuenta?{' '}

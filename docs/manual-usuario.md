@@ -33,7 +33,7 @@ Para probar Nectara sin crear una cuenta, puedes entrar con la cuenta de demostr
 
 1. En la pantalla de inicio, pulsa **Regístrate**.
 2. Escribe tu nombre, tu email y una contraseña de **al menos 8 caracteres**, y repítela. Nectara rechaza las contraseñas que han aparecido en filtraciones de datos de otras webs (como `password123`): si te sale ese aviso, elige otra. Para comprobarlo, tu contraseña nunca sale de Nectara.
-3. Marca la casilla para aceptar el aviso legal y la política de privacidad. Los dos enlaces se abren en una pestaña nueva, para que puedas leerlos sin perder lo que has escrito.
+3. Marca la casilla para aceptar el aviso legal y la política de privacidad. Al pulsar «condiciones de uso» o «política de privacidad» se abre una ventana con el texto; ciérrala con la X, con Esc o pulsando fuera y sigues donde estabas, sin perder lo que has escrito.
 4. Pulsa **Crear cuenta**. Entrarás directamente en el panel.
 
 ![Pantalla de registro](img/manual/registro.png)
