@@ -88,7 +88,7 @@ Un apiario es cada lugar donde tienes colmenas.
 
 ### Crear un apiario
 
-1. En **Apiarios**, pulsa **Nuevo apiario**. Se abre la página del formulario (si aún no tienes ninguno, también puedes pulsar **Crear mi primer apiario** en el panel).
+1. En **Apiarios**, pulsa **Nuevo apiario**. Se abre una ventana con el formulario (si aún no tienes ninguno, también puedes pulsar **Crear mi primer apiario** en el panel).
 2. Escribe el **nombre** (obligatorio). La **ubicación** y la **descripción** son opcionales.
 3. Pulsa **Guardar apiario**.
 

@@ -11,7 +11,6 @@ import FichaApiario from './pages/FichaApiario'
 import FichaColmena from './pages/FichaColmena'
 import Login from './pages/Login'
 import NoEncontrada from './pages/NoEncontrada'
-import NuevoApiario from './pages/NuevoApiario'
 import Panel from './pages/Panel'
 // MaIA se carga aparte, solo al abrirla: arrastra react-markdown y remark-gfm, que nadie más usa
 const AsistenteIA = lazy(() => import('./pages/Asistente_IA'))
@@ -44,7 +43,6 @@ function App() {
           >
             <Route path="/" element={<Panel />} />
             <Route path="/apiarios" element={<Apiarios />} />
-            <Route path="/apiarios/nuevo" element={<NuevoApiario />} />
             <Route path="/apiarios/:id" element={<FichaApiario />} />
             <Route path="/apiarios/:id/tratamientos" element={<RegistroTratamientos />} />
             <Route path="/colmenas/:id" element={<FichaColmena />} />
