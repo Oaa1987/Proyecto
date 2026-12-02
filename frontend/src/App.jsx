@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import EstructuraApp from './components/EstructuraApp'
 import RutaPrivada from './components/RutaPrivada'
 import { AuthProvider } from './context/AuthProvider'
@@ -19,10 +19,21 @@ import Privacidad from './pages/Privacidad'
 import Registro from './pages/Registro'
 import RegistroTratamientos from './pages/RegistroTratamientos'
 
+// La URL canónica sigue a la página: con la fija de index.html ("/"), Google tomaba /login,
+// /registro y las legales por copias de la portada y no las indexaba
+function UrlCanonica() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    document.querySelector('link[rel="canonical"]').href = `https://nectara.laravel.cloud${pathname}`
+  }, [pathname])
+  return null
+}
+
 function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <UrlCanonica />
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/registro" element={<Registro />} />
