@@ -25,7 +25,7 @@ Dirección: **https://nectara.laravel.cloud**
 - Conexión a internet.
 - Para **preguntar a MaIA con la voz**: Chrome o Edge.
 
-Para usar Nectara en https://nectara.laravel.cloud, crea tu cuenta como se explica en el apartado 2: es gratuita. La cuenta de demostración (`demo@nectara.test`, contraseña `demo1234`) solo existe en una instalación local, porque la crean los datos de prueba (ver el manual de instalación).
+Para usar Nectara en https://nectara.laravel.cloud, crea tu cuenta como se explica en el apartado 2: es gratuita. La cuenta de demostración (`demo@nectara.test`, contraseña `demo1234`) solo existe en una instalación local, porque la crean los datos de prueba, y es premium (ver el manual de instalación).
 
 ## 2. Crear una cuenta y entrar
 

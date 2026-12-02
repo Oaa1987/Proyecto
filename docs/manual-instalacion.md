@@ -97,7 +97,7 @@ php artisan migrate
 php artisan db:seed
 ```
 
-`db:seed` crea una apicultora de prueba con 2 apiarios, 5 colmenas, revisiones, tratamientos y alimentaciones:
+`db:seed` crea una apicultora de prueba con **cuenta premium** (sin los topes de la gratuita), 2 apiarios, 5 colmenas, revisiones, tratamientos y alimentaciones:
 
 | Email | Contraseña |
 |---|---|
