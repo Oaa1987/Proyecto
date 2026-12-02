@@ -149,9 +149,10 @@ export default function Admin() {
       {cuentas && (
         <>
           <h2 className="mt-6 mb-3 text-xl">Cuentas ({cuentas.length})</h2>
-          {/* Igual que la tabla de tratamientos: en el móvil se desplaza de lado, también con el teclado */}
+          {/* Igual que la tabla de tratamientos: en el móvil se desplaza de lado, también con el teclado.
+              relative: el «Acciones» sr-only (position absolute) se queda dentro y no ensancha la página */}
           <div
-            className="overflow-x-auto rounded-xl bg-white shadow-sm"
+            className="relative overflow-x-auto rounded-xl bg-white shadow-sm"
             tabIndex={0}
             role="region"
             aria-label="Cuentas"
