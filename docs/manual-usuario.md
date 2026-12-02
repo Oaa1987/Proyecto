@@ -111,7 +111,7 @@ Las opciones van en este orden, con **Eliminar apiario** aparte al final:
 | **Añadir colmenas**             | Crear de 1 a 50 colmenas en este apiario ([apartado 6](#6-colmenas))                                          |
 | **Alimentar varias colmenas**    | Registrar la misma alimentación en varias colmenas a la vez (ver abajo). Solo aparece si hay colmenas vivas |
 | **Tratar varias colmenas**       | Registrar el mismo tratamiento en varias colmenas a la vez (ver abajo). Solo aparece si hay colmenas vivas   |
-| **Ver registro de tratamientos** | La lista de tratamientos para imprimir ([apartado 7](#7-registro-de-tratamientos-del-apiario))                |
+| **Ver registro de tratamientos** | La lista de tratamientos para imprimir ([apartado 7](#7-registro-de-tratamientos-del-apiario)). Solo aparece si el apiario tiene alguna colmena |
 | **Eliminar apiario**             | Borrarlo (ver abajo). Va en rojo y separada del resto                                                        |
 
 Los formularios se abren en una **ficha emergente** sobre la pantalla, que queda difuminada detrás. Para cerrarla sin guardar: **Cancelar**, la **✕** de arriba a la derecha, la tecla **Esc** o un clic fuera de la ficha, en la zona difuminada. Al cerrarla así se pierde lo que hayas escrito.
@@ -275,7 +275,7 @@ Para cambiar de pestaña, púlsala. Con el teclado, las flechas **←** y **→*
 
 ### Cuenta gratuita y premium
 
-Todas las cuentas empiezan siendo **gratuitas**, con **1 apiario**, **20 colmenas** y **10 usos de prueba** de MaIA. Las 20 colmenas cuentan en cualquier estado, también las muertas y vendidas: para hacer hueco hay que borrar alguna. Si intentas pasarte, el formulario avisa bajo el nombre del apiario o el código de la colmena y no se crea nada. **Perfil** muestra cuántos apiarios y colmenas llevas, y la ficha del apiario, cuántas colmenas de las 20. Gasta un uso cada pregunta, cada vez que pulsas **Pedir tareas a MaIA** y cada lista automática de los lunes. Si MaIA falla y no responde, el uso no se gasta. Bajo el título de la página se ve cuántos te quedan (también en **Perfil**).
+Todas las cuentas empiezan siendo **gratuitas**, con **1 apiario**, **20 colmenas** y **10 usos de prueba** de MaIA. Las 20 colmenas cuentan en cualquier estado, también las muertas y vendidas: para hacer hueco hay que borrar alguna. Si intentas pasarte, el formulario avisa bajo el nombre del apiario o el código de la colmena y no se crea nada. **Perfil** muestra cuántos apiarios y colmenas llevas. Gasta un uso cada pregunta, cada vez que pulsas **Pedir tareas a MaIA** y cada lista automática de los lunes. Si MaIA falla y no responde, el uso no se gasta. Bajo el título de la página se ve cuántos te quedan (también en **Perfil**).
 
 Al acabarlos, MaIA deja de responder y avisa de que pidas al administrador que pase tu cuenta a **premium**, que no tiene esos límites. Si una cuenta premium vuelve a gratuita, conserva sus apiarios y colmenas, pero no puede crear más mientras pase del límite. De momento el paso a premium no tiene coste. El resto de Nectara funciona igual en los dos tipos de cuenta.
 

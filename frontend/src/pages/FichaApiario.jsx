@@ -11,7 +11,6 @@ import FormularioAlimentacion from '../components/FormularioAlimentacion'
 import Campo from '../components/Campo'
 import Modal from '../components/Modal'
 import MenuAcciones from '../components/MenuAcciones'
-import { useAuth } from '../context/useAuth'
 
 // Enlace de vuelta al listado, arriba de la ficha y en la pantalla de error
 function VolverAApiarios() {
@@ -180,12 +179,6 @@ export default function FichaApiario() {
   const [borrando, setBorrando] = useState(false)
   const [seleccionadas, setSeleccionadas] = useState([]) // ids de las colmenas marcadas
   const [aviso, setAviso] = useState('') // "Tratamiento registrado en 3 colmenas."
-  const { user, refrescarUsuario } = useAuth()
-
-  // El usuario trae cuántas colmenas tiene: se pide al entrar para que el contador de la cuenta gratis esté al día
-  useEffect(() => {
-    refrescarUsuario()
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- solo al entrar
 
   useEffect(() => {
     api
@@ -209,7 +202,6 @@ export default function FichaApiario() {
   function anadirColmenas(nuevas) {
     // Objeto y array nuevos: si solo hiciéramos push, React no vería el cambio y no repintaría
     setApiario({ ...apiario, colmenas: [...apiario.colmenas, ...nuevas] })
-    refrescarUsuario() // el contador de la cuenta gratis
     cerrarModal()
   }
 
@@ -270,7 +262,10 @@ export default function FichaApiario() {
     { texto: 'Añadir colmenas', onClick: () => setModal('colmena') },
     ...(hayVivas ? [{ texto: 'Alimentar varias colmenas', onClick: () => abrirVarias('alimentar') }] : []),
     ...(hayVivas ? [{ texto: 'Tratar varias colmenas', onClick: () => abrirVarias('tratar') }] : []),
-    { texto: 'Ver registro de tratamientos', to: `/apiarios/${apiario.id}/tratamientos` },
+    // Sin ninguna colmena no puede haber tratamientos. Con muertas o vendidas sí sale: su historial cuenta
+    ...(apiario.colmenas.length > 0
+      ? [{ texto: 'Ver registro de tratamientos', to: `/apiarios/${apiario.id}/tratamientos` }]
+      : []),
     {
       texto: 'Eliminar apiario',
       peligro: true,
@@ -443,10 +438,6 @@ export default function FichaApiario() {
         </>
       ) : (
         <DesgloseColmenas colmenas={apiario.colmenas} />
-      )}
-      {/* Cuenta gratis: máximo 20 colmenas entre todos sus apiarios (StoreColmenaRequest) */}
-      {user.plan === 'gratis' && user.colmenas_count != null && (
-        <p className="text-gris">Cuenta gratuita: {user.colmenas_count} de 20 colmenas.</p>
       )}
 
       <hr className="my-6 border-gris/30" />
