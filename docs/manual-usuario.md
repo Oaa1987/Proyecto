@@ -275,7 +275,7 @@ Para cambiar de pestaña, púlsala. Con el teclado, las flechas **←** y **→*
 
 ### Cuenta gratuita y premium
 
-Todas las cuentas empiezan siendo **gratuitas**, con **1 apiario**, **20 colmenas** y **10 usos de prueba** de MaIA. Las 20 colmenas cuentan en cualquier estado, también las muertas y vendidas: para hacer hueco hay que borrar alguna. Si intentas pasarte, el formulario avisa bajo el nombre del apiario o el código de la colmena y no se crea nada. **Perfil** muestra cuántos apiarios y colmenas llevas. Gasta un uso cada pregunta, cada vez que pulsas **Pedir tareas a MaIA** y cada lista automática de los lunes. Si MaIA falla y no responde, el uso no se gasta. Bajo el título de la página se ve cuántos te quedan (también en **Perfil**).
+Todas las cuentas empiezan siendo **gratuitas**, con **1 apiario**, **20 colmenas** y **10 usos de prueba** de MaIA. Las 20 colmenas cuentan en cualquier estado, también las muertas y vendidas: para hacer hueco hay que borrar alguna. Si intentas pasarte, el formulario avisa bajo el nombre del apiario o bajo **Cuántas colmenas** y no se crea nada. **Perfil** muestra cuántos apiarios y colmenas llevas. Gasta un uso cada pregunta, cada vez que pulsas **Pedir tareas a MaIA** y cada lista automática de los lunes. Si MaIA falla y no responde, el uso no se gasta. Bajo el título de la página se ve cuántos te quedan (también en **Perfil**).
 
 Al acabarlos, MaIA deja de responder y avisa de que pidas al administrador que pase tu cuenta a **premium**, que no tiene esos límites. Si una cuenta premium vuelve a gratuita, conserva sus apiarios y colmenas, pero no puede crear más mientras pase del límite. De momento el paso a premium no tiene coste. El resto de Nectara funciona igual en los dos tipos de cuenta.
 

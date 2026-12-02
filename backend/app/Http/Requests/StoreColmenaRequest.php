@@ -79,7 +79,8 @@ class StoreColmenaRequest extends FormRequest
                 $hueco = User::COLMENAS_GRATIS - $user->colmenas()->count();
 
                 if (! $user->esPremium() && count($this->codigos()) > $hueco) {
-                    $validator->errors()->add('codigo', ($hueco > 0
+                    // En «cantidad»: lo que se pasa del tope es cuántas se piden, no el código
+                    $validator->errors()->add('cantidad', ($hueco > 0
                         ? 'A la cuenta gratuita solo le caben '.$hueco.' colmenas más (máximo '.User::COLMENAS_GRATIS.').'
                         : 'Ya tienes las '.User::COLMENAS_GRATIS.' colmenas de la cuenta gratuita.')
                         .' Para añadir más, pide al administrador que pase tu cuenta a premium.');

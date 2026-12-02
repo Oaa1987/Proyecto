@@ -46,7 +46,7 @@ class LimitesCuentaGratisTest extends TestCase
         $this->actingAs($apiario->user, 'sanctum')
             ->postJson("/api/apiarios/{$apiario->id}/colmenas", ['codigo' => 'N-01', 'tipo' => 'layens', 'cantidad' => 3])
             ->assertUnprocessable()
-            ->assertJsonPath('errors.codigo.0', 'A la cuenta gratuita solo le caben 2 colmenas más (máximo 20). Para añadir más, pide al administrador que pase tu cuenta a premium.');
+            ->assertJsonPath('errors.cantidad.0', 'A la cuenta gratuita solo le caben 2 colmenas más (máximo 20). Para añadir más, pide al administrador que pase tu cuenta a premium.');
         $this->assertSame(18, $apiario->colmenas()->count());
 
         // 18 + 2 = 20: justo el tope
@@ -55,7 +55,7 @@ class LimitesCuentaGratisTest extends TestCase
 
         $this->postJson("/api/apiarios/{$apiario->id}/colmenas", ['codigo' => 'N-03', 'tipo' => 'layens'])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['codigo']);
+            ->assertJsonValidationErrors(['cantidad']);
     }
 
     public function test_la_cuenta_premium_pasa_de_20_colmenas(): void
