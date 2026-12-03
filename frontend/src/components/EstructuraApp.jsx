@@ -162,11 +162,13 @@ export default function EstructuraApp() {
 
         {/* min-w-0: sin él, una tabla ancha estira esta columna y toda la página hace scroll lateral */}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {/* scrollbar-gutter: el hueco de la barra siempre reservado, para que el contenido no salte */}
+          {/* scrollbar-gutter: el hueco de la barra siempre reservado, para que el contenido no salte.
+              relative: lo sr-only (position absolute) se queda dentro del <main>; sin él se coloca respecto a la
+              ventana, alarga la página y el scroll se lleva la cabecera */}
           <main
             id="contenido"
             tabIndex={-1}
-            className={`min-h-0 flex-1 overflow-y-auto ${tamanoFondo} bg-no-repeat px-4 py-6 outline-none [scrollbar-gutter:stable] md:bg-(image:--fondo) md:p-8 print:overflow-visible print:bg-none print:p-0 ${fondoEnMovil ? 'bg-(image:--fondo)' : ''}`}
+            className={`relative min-h-0 flex-1 overflow-y-auto ${tamanoFondo} bg-no-repeat px-4 py-6 outline-none [scrollbar-gutter:stable] md:bg-(image:--fondo) md:p-8 print:overflow-visible print:bg-none print:p-0 ${fondoEnMovil ? 'bg-(image:--fondo)' : ''}`}
             // El fondo de un elemento con scroll no se mueve con el contenido: el paisaje queda siempre al pie.
             // En pantallas estrechas el dibujo no cabe y se recorta: se ve su parte derecha, donde están
             // MaIA, el gráfico del panel y el sol. En el móvil, más grande para que no quede diminuto

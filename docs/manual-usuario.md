@@ -285,7 +285,7 @@ MaIA hace tres cosas, cada una en su pestaña:
 - **Revisión:** dictas en voz alta la revisión de una colmena y MaIA la apunta por ti.
 - **Consultas:** MaIA contesta preguntas de apicultura y preguntas sobre **tus** apiarios y colmenas.
 
-Para cambiar de pestaña, púlsala. Con el teclado, las flechas **←** y **→** pasan de una a otra. Lo que hayas escrito en una pestaña se conserva al cambiar a otra.
+Para cambiar de pestaña, púlsala. Con el teclado, las flechas **←** y **→** pasan de una a otra. Lo que hayas escrito en una pestaña se conserva al cambiar a otra. La pestaña abierta se ve en la dirección de la página (por ejemplo `/asistente-ia?tab=revision`): puedes guardarla en favoritos para ir directo a ella.
 
 ### Cuenta gratuita y premium
 

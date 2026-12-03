@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CornerDownLeft, LoaderCircle, Mic, MicOff, Trash2 } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import api from '../api/client'
@@ -28,7 +29,12 @@ const pestanas = [
 
 // Página de MaIA con tres pestañas: las tareas que propone, las revisiones dictadas por voz y las consultas de apicultura
 export default function AsistenteIA() {
-  const [activa, setActiva] = useState('tareas')
+  // La pestaña va en la dirección (?tab=revision): se puede guardar el enlace y al recargar no se pierde
+  const [parametros, setParametros] = useSearchParams()
+  const pedida = parametros.get('tab')
+  const activa = pestanas.some((p) => p.id === pedida) ? pedida : 'tareas'
+  // replace: cambiar de pestaña no llena el historial; «Atrás» vuelve a la página anterior
+  const setActiva = (id) => setParametros({ tab: id }, { replace: true })
   const { user } = useAuth()
 
   useEffect(() => {
