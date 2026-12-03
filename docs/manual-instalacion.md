@@ -200,7 +200,7 @@ El último administrador no puede borrar su propia cuenta desde Perfil: antes ha
 | `LOG_LEVEL` | `debug` | `notice` | Qué se guarda en el log. `notice` y no `error`: así queda anotado qué administrador borró cada cuenta |
 | `DB_*` | los de XAMPP | los pone Cloud | Conexión a la base de datos |
 | `OPENROUTER_API_KEY` | opcional | obligatoria | Clave del servicio de IA |
-| `OPENROUTER_MODEL` | `openrouter/free` | `baidu/ernie-5.5-flash-preview:free` | Modelo de IA que usa MaIA. Conviene uno rápido: pedir tareas debe acabar en menos de 95 s (con nemotron-3-ultra tardaba más y fallaba) |
+| `OPENROUTER_MODEL` | `openrouter/free` | `nvidia/nemotron-3-ultra-550b-a55b:free` | Modelo de IA que usa MaIA. Pedir tareas debe acabar en menos de 95 s; si el modelo tarda más, probar uno más rápido (por ejemplo `baidu/ernie-5.5-flash-preview:free`) |
 
 **Sobre la clave de IA:**
 - Se consigue gratis en https://openrouter.ai, en **Keys**. Conviene ponerle un límite de gasto.
