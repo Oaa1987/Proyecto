@@ -9,6 +9,8 @@ use App\Http\Resources\RevisionResource;
 use App\Models\Colmena;
 use App\Models\Revision;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
@@ -26,6 +28,23 @@ class RevisionController extends Controller
 
         // refresh() relee la fila para incluir los valores por defecto (reina_vista, estado_general...)
         return RevisionResource::make($revision->refresh())->response()->setStatusCode(201);
+    }
+
+    /**
+     * Últimas revisiones dictadas por voz en MaIA, solo de las colmenas del usuario.
+     * with() carga colmena y apiario de golpe (sin una consulta por revisión: N+1).
+     */
+    public function dictadas(Request $request): AnonymousResourceCollection
+    {
+        $revisiones = Revision::query()
+            ->where('dictada', true)
+            ->whereIn('colmena_id', $request->user()->colmenas()->select('colmenas.id'))
+            ->with(['colmena:id,apiario_id,codigo', 'colmena.apiario:id,nombre'])
+            ->latest()
+            ->limit(20)
+            ->get();
+
+        return RevisionResource::collection($revisiones);
     }
 
     /**

@@ -27,6 +27,7 @@ class Revision extends Model
         'temperamento',
         'estado_general',
         'observaciones',
+        'dictada',
     ];
 
     /**
@@ -42,6 +43,7 @@ class Revision extends Model
             // En MySQL se guardan como 0/1; así el frontend recibe true/false
             'reina_vista' => 'boolean',
             'hay_puesta' => 'boolean',
+            'dictada' => 'boolean',
         ];
     }
 

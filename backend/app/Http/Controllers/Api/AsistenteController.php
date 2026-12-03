@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\InterpretarRevisionRequest;
 use App\Http\Requests\PreguntarAsistenteRequest;
 use App\Services\AsistenteIAService;
 use Illuminate\Http\JsonResponse;
@@ -49,6 +50,36 @@ class AsistenteController extends Controller
             'id' => $consulta->id,
             'respuesta' => $respuesta,
         ]);
+    }
+
+    /**
+     * Interpreta una revisión dictada por voz y devuelve la propuesta SIN guardarla:
+     * el usuario la confirma en la página y se guarda con la ruta normal de revisiones.
+     */
+    public function revision(InterpretarRevisionRequest $request, AsistenteIAService $asistente): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user->gastarUsoIa()) {
+            return response()->json(['message' => AsistenteIAService::MENSAJE_SIN_USOS], 403);
+        }
+
+        try {
+            $propuesta = $asistente->interpretarRevision($request->validated('dictado'), $user);
+        } catch (Throwable $e) {
+            $user->devolverUsoIa();
+            Log::error('Asistente IA (revisión dictada): '.$e->getMessage());
+
+            return response()->json([
+                'message' => 'MaIA no ha podido entender la revisión ahora mismo. Inténtalo de nuevo en unos minutos.',
+            ], 503);
+        }
+
+        // Con sus colmenas, para el desplegable si MaIA no reconoce la colmena o el usuario la cambia
+        $colmenas = $user->colmenas()->with('apiario:id,nombre')->orderBy('codigo')->get(['colmenas.id', 'colmenas.apiario_id', 'codigo'])
+            ->map(fn ($colmena) => ['id' => $colmena->id, 'codigo' => $colmena->codigo, 'apiario' => $colmena->apiario->nombre]);
+
+        return response()->json(['propuesta' => $propuesta, 'colmenas' => $colmenas]);
     }
 
     /**

@@ -36,6 +36,8 @@ class StoreRevisionRequest extends FormRequest
             'temperamento' => ['nullable', Rule::in(['tranquila', 'normal', 'agresiva'])],
             'estado_general' => ['sometimes', Rule::in(['bueno', 'regular', 'malo'])],
             'observaciones' => ['nullable', 'string', 'max:2000'],
+            // true cuando se guarda desde la pestaña Revisión de MaIA (dictada por voz)
+            'dictada' => ['boolean'],
         ];
     }
 

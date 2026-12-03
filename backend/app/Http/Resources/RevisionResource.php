@@ -31,6 +31,12 @@ class RevisionResource extends JsonResource
             'temperamento' => $this->temperamento,
             'estado_general' => $this->estado_general,
             'observaciones' => $this->observaciones,
+            // Solo en la lista de dictadas, que carga la colmena y su apiario: "S-01 · Apiario do Souto"
+            'colmena' => $this->whenLoaded('colmena', fn () => [
+                'id' => $this->colmena->id,
+                'codigo' => $this->colmena->codigo,
+                'apiario' => $this->colmena->apiario->only(['id', 'nombre']),
+            ]),
         ];
     }
 }

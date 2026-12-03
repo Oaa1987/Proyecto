@@ -29,7 +29,7 @@ Los dos pueden gestionar su propia cuenta.
 |---|---|---|
 | `acceso` | 6 por minuto | registro e inicio de sesión |
 | `cuenta` | 6 por minuto | cambiar los datos, la contraseña o borrar la cuenta (piden la contraseña) |
-| `ia` | 10 por minuto | preguntar a MaIA y generar tareas (cada llamada cuesta dinero) |
+| `ia` | 10 por minuto | preguntar a MaIA, interpretar revisiones dictadas y generar tareas (cada llamada cuesta dinero) |
 | `borrar-apiario` | 6 por minuto | borrar un apiario (pide la contraseña) |
 | `admin-borrar` | 6 por minuto | el admin borra una cuenta (pide su contraseña) |
 
@@ -106,7 +106,8 @@ Se crea desde la colmena y se corrige o borra por su id. En una colmena **muerta
 
 | Método | Ruta | Límite | Qué hace |
 |---|---|---|---|
-| POST | `/colmenas/{colmena}/revisiones` | — | Anota una revisión (no puede tener fecha futura) |
+| GET | `/revisiones/dictadas` | — | Las 20 últimas revisiones dictadas por voz en MaIA (`dictada: true`) de las colmenas propias, con `colmena { id, codigo, apiario { id, nombre } }` |
+| POST | `/colmenas/{colmena}/revisiones` | — | Anota una revisión (no puede tener fecha futura). `dictada: true` si viene de la pestaña Revisión de MaIA |
 | PUT | `/revisiones/{revision}` | — | Corrige una revisión |
 | DELETE | `/revisiones/{revision}` | — | Borra una revisión |
 | POST | `/colmenas/{colmena}/tratamientos` | — | Anota un tratamiento. No puede haber dos en curso con el mismo producto |
@@ -129,6 +130,7 @@ Se crea desde la colmena y se corrige o borra por su id. En una colmena **muerta
 |---|---|---|---|
 | POST | `/asistente` | `ia` | Pregunta a MaIA (`pregunta`, hasta 1000 caracteres) sobre los datos propios. Guarda la consulta y devuelve `{ id, respuesta }` |
 | GET | `/asistente` | — | Las 10 últimas consultas del usuario |
+| POST | `/asistente/revision` | `ia` | MaIA interpreta una revisión dictada (`dictado`, hasta 1000 caracteres). **No guarda nada**: devuelve `{ propuesta, colmenas }`, con la propuesta ya revisada (una colmena ajena o un valor fuera de lista se quedan en `null`) y las colmenas propias para elegir. Se guarda después con `POST /colmenas/{colmena}/revisiones` |
 | DELETE | `/asistente/{id}` | — | Borra una consulta propia (204). Si es de otro usuario, 404 |
 | GET | `/tareas` | — | Lista de tareas del usuario; las pendientes, por apiario y colmena (las sin colmena al final) y después por fecha |
 | POST | `/tareas/generar` | `ia` | MaIA propone tareas a partir de los datos (`peticion` opcional). Como mucho 8 por vez y 50 pendientes |
@@ -136,7 +138,7 @@ Se crea desde la colmena y se corrige o borra por su id. En una colmena **muerta
 | PATCH | `/tareas/{tarea}` | — | Marca una tarea como hecha o pendiente (`hecha`) |
 | DELETE | `/tareas/{tarea}` | — | Borra una tarea |
 
-Las cuentas `gratis` tienen 10 usos de MaIA: cada `POST /asistente`, cada `POST /tareas/generar` y cada lista automática de los lunes gasta uno (si la IA falla, se devuelve). Sin usos, las dos rutas responden **403** con un mensaje para pedir el paso a premium. Las cuentas `premium` no tienen ese límite (sí el de `ia` por minuto).
+Las cuentas `gratis` tienen 10 usos de MaIA: cada `POST /asistente`, cada `POST /asistente/revision`, cada `POST /tareas/generar` y cada lista automática de los lunes gasta uno (si la IA falla, se devuelve). Sin usos, esas rutas responden **403** con un mensaje para pedir el paso a premium. Las cuentas `premium` no tienen ese límite (sí el de `ia` por minuto).
 
 ## Administración (solo admin)
 

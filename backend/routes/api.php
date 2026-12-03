@@ -50,6 +50,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // Historial de la colmena: se crea desde la colmena y se corrige o borra por su id.
         // Corregir y borrar se permite también en colmenas muertas o vendidas (Update*Request)
         // Revisiones
+        Route::get('/revisiones/dictadas', [RevisionController::class, 'dictadas']);
         Route::post('/colmenas/{colmena}/revisiones', [RevisionController::class, 'store']);
         Route::put('/revisiones/{revision}', [RevisionController::class, 'update']);
         Route::delete('/revisiones/{revision}', [RevisionController::class, 'destroy']);
@@ -73,6 +74,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // Cada llamada a la IA cuesta dinero: entre preguntas y tareas, máximo 10 por minuto y usuario
         Route::post('/asistente', AsistenteController::class)->middleware('throttle:10,1,ia');
         Route::get('/asistente', [AsistenteController::class, 'historial']);
+        Route::post('/asistente/revision', [AsistenteController::class, 'revision'])->middleware('throttle:10,1,ia');
         Route::delete('/asistente/{consultaId}', [AsistenteController::class, 'destroy'])->whereNumber('consultaId');
         Route::get('/tareas', [TareaController::class, 'index']);
         // También llama a la IA: comparte el límite "ia" con las consultas

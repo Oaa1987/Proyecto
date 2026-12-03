@@ -4,14 +4,11 @@ import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import api from '../api/client'
 import { mensajeDeError } from '../api/errores'
+import RevisionPorVoz from '../components/RevisionPorVoz'
 import TareasMaIA from '../components/TareasMaIA'
+import useDictado from '../components/useDictado'
 import { useAuth } from '../context/useAuth'
 
-// Dictado por voz del propio navegador (Web Speech API). Chrome y Edge lo tienen; Firefox no,
-// y en ese caso no se muestra el botón del micrófono
-const Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognition
-// Silencio que da por terminada la pregunta dictada. Más corto corta a quien duda; más largo hace esperar
-const PAUSA_MS = 2500
 // Consultas anteriores que se ven como mucho (el backend también manda solo las 10 últimas)
 const MAX_ANTERIORES = 10
 // Segundos que se puede deshacer un borrado antes de que llegue al servidor (como en TareasMaIA)
@@ -25,10 +22,11 @@ const claseRespuesta = (texto) =>
 // Pestañas de la página: las tareas primero, porque es lo que se usa a diario
 const pestanas = [
   { id: 'tareas', texto: 'Tareas' },
-  { id: 'preguntar', texto: 'Preguntar' },
+  { id: 'revision', texto: 'Revisión' },
+  { id: 'consultas', texto: 'Consultas' },
 ]
 
-// Página de MaIA con dos pestañas: las tareas que propone a partir de tus colmenas y las preguntas de apicultura
+// Página de MaIA con tres pestañas: las tareas que propone, las revisiones dictadas por voz y las consultas de apicultura
 export default function AsistenteIA() {
   const [activa, setActiva] = useState('tareas')
   const { user } = useAuth()
@@ -54,7 +52,7 @@ export default function AsistenteIA() {
       <h1 className="mb-2 text-[28px]">MaIA, tu asistente de IA</h1>
       {/* Reglamento europeo de IA (art. 50): hay que avisar de que se habla con una IA */}
       <p className="mb-4 text-gris">
-        Pide a MaIA tus tareas o pregúntale sobre apicultura. Lo que propone lo genera una inteligencia
+        Pide a MaIA tus tareas, díctale tus revisiones o pregúntale sobre apicultura. Lo que propone lo genera una inteligencia
         artificial y es orientativo. Para hacerlo, MaIA recibe los datos de tus apiarios y colmenas, pero nunca
         tu nombre, tu email ni la ubicación de tus apiarios.
       </p>
@@ -67,7 +65,7 @@ export default function AsistenteIA() {
         >
           {user.usos_ia_restantes === 0
             ? 'Has usado tus 10 consultas de prueba de MaIA. Para seguir, pide al administrador que pase tu cuenta a premium.'
-            : `Te quedan ${user.usos_ia_restantes} de 10 usos de MaIA (cada pregunta o petición de tareas gasta uno).`}
+            : `Te quedan ${user.usos_ia_restantes} de 10 usos de MaIA (cada pregunta, revisión dictada o petición de tareas gasta uno).`}
         </p>
       )}
 
@@ -89,12 +87,15 @@ export default function AsistenteIA() {
         ))}
       </div>
 
-      {/* Las dos se quedan montadas y solo se ocultan: al cambiar de pestaña no se pierde lo escrito */}
+      {/* Las tres se quedan montadas y solo se ocultan: al cambiar de pestaña no se pierde lo escrito */}
       <div role="tabpanel" aria-labelledby="pestana-tareas" hidden={activa !== 'tareas'}>
         <TareasMaIA />
       </div>
-      <div role="tabpanel" aria-labelledby="pestana-preguntar" hidden={activa !== 'preguntar'}>
-        <Preguntar />
+      <div role="tabpanel" aria-labelledby="pestana-revision" hidden={activa !== 'revision'}>
+        <RevisionPorVoz />
+      </div>
+      <div role="tabpanel" aria-labelledby="pestana-consultas" hidden={activa !== 'consultas'}>
+        <Consultas />
       </div>
     </>
   )
@@ -102,16 +103,14 @@ export default function AsistenteIA() {
 
 // Preguntas de apicultura al asistente (RF-30). La pregunta va a nuestra API, que es quien llama
 // a la IA: la clave del servicio nunca llega al navegador
-function Preguntar() {
+function Consultas() {
   const { refrescarUsuario } = useAuth()
   const [pregunta, setPregunta] = useState('')
   const [respuesta, setRespuesta] = useState('')
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState('')
-  const [escuchando, setEscuchando] = useState(false)
   const [historial, setHistorial] = useState([])
   const [borrada, setBorrada] = useState(null) // la consulta recién borrada, mientras se puede deshacer
-  const reconocimiento = useRef(null)
   const borrado = useRef(null) // { consulta, posicion, temporizador } del borrado que aún no se ha enviado
   // Al borrar, la consulta desaparece y el foco se perdería: aquí se apunta el id que debe recibirlo
   const enfocar = useRef(null)
@@ -178,70 +177,22 @@ function Preguntar() {
   useEffect(() => {
     cargarHistorial()
     return () => {
-      // Al salir de la página, apaga el micrófono si se había quedado escuchando
-      reconocimiento.current?.abort()
-      // y envía ya el borrado que estuviera esperando
+      // Al salir de la página, envía ya el borrado que estuviera esperando
       enviarBorrado()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al montar y desmontar
   }, [])
 
-  function dictar() {
-    if (escuchando) {
-      reconocimiento.current.stop()
-      return
-    }
+  // Al terminar de hablar se envía lo dictado (el micrófono está en useDictado, compartido con Revisión)
+  const { disponible, escuchando, dictar } = useDictado({ alOir: setPregunta, alTerminar: enviar, alFallar: setError })
 
-    const rec = new Reconocimiento()
-    rec.lang = 'es-ES'
-    // Modo continuo: Chrome no corta en la primera pausa. Cortamos nosotros tras PAUSA_MS de silencio,
-    // así una duda o un titubeo a mitad de frase no envía la pregunta incompleta
-    rec.continuous = true
-    rec.interimResults = true // resultados provisionales: el texto se ve mientras hablas
+  function dictarPregunta() {
     // Cada dictado empieza con el cuadro vacío: no se mezcla con un intento anterior (p. ej. si falló la IA)
-    setPregunta('')
-    let dictado = ''
-    let cancelado = false
-    let silencio
-
-    rec.onresult = (e) => {
-      // e.results trae todo lo dicho desde que se pulsó el micrófono
-      dictado = Array.from(e.results, (resultado) => resultado[0].transcript.trim()).join(' ')
-      setPregunta(dictado)
-      // Cada vez que se oye algo, la cuenta atrás vuelve a empezar
-      clearTimeout(silencio)
-      silencio = setTimeout(() => rec.stop(), PAUSA_MS)
+    if (!escuchando) {
+      setPregunta('')
+      setError('')
     }
-    // Antes solo se avisaba del permiso: con cualquier otro fallo el botón volvía sin decir nada
-    rec.onerror = (e) => {
-      const mensajes = {
-        'not-allowed': 'Permite el uso del micrófono en el navegador para dictar la pregunta.',
-        'service-not-allowed': 'Este navegador no permite el dictado por voz. Prueba con Chrome o Edge.',
-        'audio-capture': 'No se encuentra ningún micrófono. Comprueba que está conectado.',
-        'no-speech': 'No se ha oído nada. Pulsa el micrófono y habla cerca de él.',
-        // Chrome y Edge envían el audio a su servicio de voz: sin él (o en navegadores como Brave) falla
-        network:
-          'El dictado necesita conexión con el servicio de voz del navegador. Prueba con Chrome o Edge.',
-      }
-      // Con error o al salir de la página ("aborted") no se envía nada
-      cancelado = true
-      if (e.error !== 'aborted') {
-        setError(mensajes[e.error] ?? `No se ha podido dictar la pregunta (${e.error}).`)
-      }
-    }
-    // Termina tras el silencio o al pulsar otra vez el micrófono: entonces se envía lo dictado
-    rec.onend = () => {
-      clearTimeout(silencio)
-      setEscuchando(false)
-      if (!cancelado && dictado) {
-        enviar(dictado)
-      }
-    }
-
-    setError('')
-    reconocimiento.current = rec
-    rec.start()
-    setEscuchando(true)
+    dictar()
   }
 
   // Enter envía la pregunta; Mayúsculas + Enter hace un salto de línea
@@ -333,12 +284,12 @@ function Preguntar() {
           {error}
         </p>
 
-        {Reconocimiento && (
+        {disponible && (
           <div className="flex flex-col items-center gap-3 lg:flex-row">
             {/* aria-pressed: el lector de pantalla anuncia si el micrófono está activo */}
             <button
               type="button"
-              onClick={dictar}
+              onClick={dictarPregunta}
               disabled={cargando}
               aria-pressed={escuchando}
               aria-label={escuchando ? 'Dejar de dictar' : 'Dictar la pregunta por voz'}

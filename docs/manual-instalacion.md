@@ -304,6 +304,7 @@ Cloud da una dirección `*.laravel.cloud` gratuita. En **Settings → Network** 
 | Abrir `/api/no-existe` | Error 404 en JSON, **sin** código ni rutas de archivos (eso indicaría `APP_DEBUG=true`) |
 | Abrir `/.well-known/security.txt` | Texto plano con `Contact:` (a quién avisar de un fallo de seguridad) |
 | Preguntar algo a MaIA | Respuesta de la IA, no «El asistente no está disponible» |
+| Dictar o escribir una revisión en MaIA → Revisión | Sale la ficha «Revisión entendida por MaIA»; al guardarla aparece en «Revisiones dictadas» |
 
 El `security.txt` está en `frontend/public/.well-known/` y caduca en la fecha de su línea `Expires:`. **Hay que renovarla cada año**, como mucho a un año vista: si caduca, quien encuentre un fallo entenderá que el contacto ya no vale.
 

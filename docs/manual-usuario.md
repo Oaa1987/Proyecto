@@ -23,7 +23,7 @@ Dirección: **https://nectara.laravel.cloud**
 
 - Un navegador actualizado (Chrome, Edge, Firefox o Safari) en el ordenador, la tableta o el móvil. No hay que instalar nada.
 - Conexión a internet.
-- Para **preguntar a MaIA con la voz**: Chrome o Edge.
+- Para **hablar con MaIA con la voz** (consultas y revisiones dictadas): Chrome o Edge.
 
 Para usar Nectara en https://nectara.laravel.cloud, crea tu cuenta como se explica en el apartado 2: es gratuita. La cuenta de demostración (`demo@nectara.test`, contraseña `demo1234`) solo existe en una instalación local, porque la crean los datos de prueba, y es premium (ver el manual de instalación).
 
@@ -62,7 +62,7 @@ El menú tiene cuatro apartados:
 | ------------------- | --------------------------------------------------- |
 | **Panel**     | Resumen de tu explotación                          |
 | **Apiarios**  | Tus apiarios y, dentro de cada uno, sus colmenas    |
-| **Asistente** | MaIA, el asistente de IA: tareas y preguntas        |
+| **Asistente** | MaIA, el asistente de IA: tareas, revisiones por voz y consultas |
 | **Perfil**    | Tus datos, tu contraseña y el borrado de la cuenta |
 
 En el ordenador y la tableta, el menú está a la izquierda. En el móvil está abajo, al alcance del pulgar.
@@ -279,16 +279,17 @@ La hoja impresa lleva el apiario, el titular y el periodo, sin menús ni botones
 
 ## 8. MaIA, el asistente
 
-MaIA hace dos cosas, cada una en su pestaña:
+MaIA hace tres cosas, cada una en su pestaña:
 
 - **Tareas** (la que se abre primero): MaIA mira tus colmenas y te prepara una lista de cosas que hacer.
-- **Preguntar:** MaIA contesta preguntas de apicultura y preguntas sobre **tus** apiarios y colmenas.
+- **Revisión:** dictas en voz alta la revisión de una colmena y MaIA la apunta por ti.
+- **Consultas:** MaIA contesta preguntas de apicultura y preguntas sobre **tus** apiarios y colmenas.
 
-Para cambiar de pestaña, púlsala. Con el teclado, las flechas **←** y **→** pasan de una a otra. Lo que hayas escrito en una pestaña se conserva al cambiar a la otra.
+Para cambiar de pestaña, púlsala. Con el teclado, las flechas **←** y **→** pasan de una a otra. Lo que hayas escrito en una pestaña se conserva al cambiar a otra.
 
 ### Cuenta gratuita y premium
 
-Todas las cuentas empiezan siendo **gratuitas**, con **1 apiario**, **20 colmenas** y **10 usos de prueba** de MaIA. Las 20 colmenas cuentan en cualquier estado, también las muertas y vendidas: para hacer hueco hay que borrar alguna. Si intentas pasarte, el formulario avisa bajo el nombre del apiario o bajo **Cuántas colmenas** y no se crea nada. **Perfil** muestra cuántos apiarios y colmenas llevas. Gasta un uso cada pregunta, cada vez que pulsas **Pedir tareas a MaIA** y cada lista automática de los lunes. Si MaIA falla y no responde, el uso no se gasta. Bajo el título de la página se ve cuántos te quedan (también en **Perfil**).
+Todas las cuentas empiezan siendo **gratuitas**, con **1 apiario**, **20 colmenas** y **10 usos de prueba** de MaIA. Las 20 colmenas cuentan en cualquier estado, también las muertas y vendidas: para hacer hueco hay que borrar alguna. Si intentas pasarte, el formulario avisa bajo el nombre del apiario o bajo **Cuántas colmenas** y no se crea nada. **Perfil** muestra cuántos apiarios y colmenas llevas. Gasta un uso cada pregunta, cada revisión dictada que MaIA interpreta, cada vez que pulsas **Pedir tareas a MaIA** y cada lista automática de los lunes. Si MaIA falla y no responde, el uso no se gasta. Bajo el título de la página se ve cuántos te quedan (también en **Perfil**).
 
 Al acabarlos, MaIA deja de responder y avisa de que pidas al administrador que pase tu cuenta a **premium**, que no tiene esos límites. Si una cuenta premium vuelve a gratuita, conserva sus apiarios y colmenas, pero no puede crear más mientras pase del límite. De momento el paso a premium no tiene coste. El resto de Nectara funciona igual en los dos tipos de cuenta.
 
@@ -326,7 +327,18 @@ Si marcas **Crear tareas automáticamente cada lunes a las 7:00** (debajo del bo
 
 > Las tareas las propone una inteligencia artificial a partir de tus datos. Son **orientativas**: revísalas antes de hacerlas.
 
-### Preguntar
+### Revisión (dictada por voz)
+
+Sirve para apuntar una revisión con las manos ocupadas, junto a la colmena. Arriba, la leyenda plegable **Qué puedes dictar** (púlsala para abrirla) recuerda los datos que MaIA entiende: la colmena (por su código, y el apiario si hay códigos repetidos), la fecha si no es hoy, reina vista, hay puesta, cuadros de cría y de miel, varroa, temperamento, estado general y observaciones.
+
+1. Pulsa el **micrófono grande**, permite el acceso la primera vez y di la revisión. Por ejemplo: «Colmena S-01: reina vista, hay puesta, seis cuadros de cría y tres de miel, varroa baja, tranquila. Le falta espacio».
+2. Cuando dejas de hablar un momento, o si vuelves a pulsar el micrófono, MaIA lee lo dictado. Si el navegador no tiene micrófono, o si quieres corregir lo que ha entendido, escribe en el cuadro **Lo que has dictado** y pulsa **Enviar a MaIA**.
+3. Sale la ficha **Revisión entendida por MaIA** con los datos que ha entendido. Lo que no hayas dicho aparece con una raya. Si MaIA no reconoce la colmena, elígela en el desplegable **Colmena** (también puedes cambiarla).
+4. Pulsa **Guardar revisión** para apuntarla, o **Descartar** si algo no está bien, y díctala otra vez.
+
+MaIA **no guarda nada por su cuenta**: la revisión solo se apunta al pulsar **Guardar revisión**, y queda en la ficha de la colmena como cualquier otra. Debajo, **Revisiones dictadas** muestra las 20 últimas; pulsa la colmena para ir a su ficha, donde puedes corregirla o borrarla.
+
+### Consultas
 
 ![MaIA](img/manual/asistente.png)
 
@@ -388,10 +400,10 @@ La sesión ha terminado: ha caducado, o se han borrado los datos de navegación 
 Comprueba tu conexión a internet y vuelve a intentarlo.
 
 **No veo el botón del micrófono en MaIA.**
-Tu navegador no admite el dictado por voz. Usa Chrome o Edge, o escribe la pregunta.
+Tu navegador no admite el dictado por voz. Usa Chrome o Edge, o escribe la pregunta o la revisión.
 
 **MaIA tarda mucho o da un error.**
-Pedir tareas suele tardar menos de un minuto. Si sale «El servidor está tardando demasiado en responder», el servicio de IA tiene mucha demanda. Espera un poco y vuelve a preguntar o a pedir las tareas. Para no gastar el servicio, cada cuenta puede hacer como mucho 10 peticiones a MaIA por minuto, contando preguntas y tareas.
+Pedir tareas suele tardar menos de un minuto. Si sale «El servidor está tardando demasiado en responder», el servicio de IA tiene mucha demanda. Espera un poco y vuelve a preguntar o a pedir las tareas. Para no gastar el servicio, cada cuenta puede hacer como mucho 10 peticiones a MaIA por minuto, contando preguntas, revisiones dictadas y tareas.
 
 **¿Cómo corrijo una revisión, un tratamiento o una alimentación mal apuntados?**
 De momento no se pueden editar ni borrar una vez guardados. Lo que sí se puede editar es el apiario, la colmena y la fecha de fin de un tratamiento en curso.

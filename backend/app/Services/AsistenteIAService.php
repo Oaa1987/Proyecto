@@ -36,6 +36,23 @@ class AsistenteIAService
         .'No repitas ninguna de las tareas pendientes que ya tiene, ni con otras palabras. '
         .'Si no hay nada nuevo que hacer, responde [].';
 
+    // Para la revisión dictada tampoco conversa: convierte lo dicho en los campos de una revisión
+    private const INSTRUCCIONES_REVISION = 'Eres MaIA, el asistente de Nectara, una aplicación para apicultores. '
+        .'El usuario ha dictado por voz la revisión de una de sus colmenas. Conviértela en datos. '
+        .'Responde SOLO con un objeto JSON, sin texto antes ni después, de esta forma: '
+        .'{"colmena_id": id numérico de la colmena de los datos a la que se refiere (por su código y, si lo dice, su apiario), '
+        .'o null si no la dice o hay varias con ese código; "fecha": "AAAA-MM-DD" (hoy si no dice otra); '
+        .'"reina_vista": true o false; "hay_puesta": true o false; "cuadros_cria": número o null; "cuadros_miel": número o null; '
+        .'"nivel_varroa": "nulo", "bajo", "medio", "alto" o null; "temperamento": "tranquila", "normal", "agresiva" o null; '
+        .'"estado_general": "bueno", "regular" o "malo"; "observaciones": lo demás que haya dicho, resumido, o null}. '
+        .'No inventes nada que no haya dicho: lo que no diga, null (o false en reina_vista y hay_puesta, y "bueno" en estado_general).';
+
+    // Valores válidos de los desplegables de la revisión (los mismos que StoreRevisionRequest)
+    private const VALORES_REVISION = [
+        'nivel_varroa' => ['nulo', 'bajo', 'medio', 'alto'],
+        'temperamento' => ['tranquila', 'normal', 'agresiva'],
+    ];
+
     // Más tareas de golpe no se leen; y así una respuesta enorme de la IA no llena la base de datos
     private const MAXIMO_TAREAS = 8;
 
@@ -141,6 +158,87 @@ class AsistenteIAService
     }
 
     /**
+     * Convierte una revisión dictada por voz en los campos de una revisión, ya revisados: una colmena que no sea
+     * del usuario se queda en null y un valor que no esté en la lista se descarta. No guarda nada: el usuario
+     * confirma antes en la página.
+     *
+     * @return array{colmena_id: ?int, fecha: string, reina_vista: bool, hay_puesta: bool, cuadros_cria: ?int, cuadros_miel: ?int, nivel_varroa: ?string, temperamento: ?string, estado_general: string, observaciones: ?string}
+     *
+     * @throws RuntimeException si la IA no responde o no devuelve un objeto JSON
+     */
+    public function interpretarRevision(string $dictado, User $user): array
+    {
+        $colmenas = $user->colmenas()->with('apiario:id,nombre')->get(['colmenas.id', 'colmenas.apiario_id', 'codigo', 'estado']);
+
+        if ($this->enModoPrueba()) {
+            $propuesta = ['colmena_id' => $colmenas->first()?->id, 'reina_vista' => true, 'observaciones' => 'Modo prueba. Has dicho: '.$dictado];
+        } else {
+            // Solo lo necesario para reconocer la colmena: id, código, apiario y estado
+            $datos = $colmenas->map(fn ($colmena) => [
+                'id' => $colmena->id,
+                'codigo' => $colmena->codigo,
+                'apiario' => $colmena->apiario->nombre,
+                'estado' => $colmena->estado,
+            ])->toJson(JSON_UNESCAPED_UNICODE);
+
+            $propuesta = $this->leerObjetoJson($this->llamar(self::INSTRUCCIONES_REVISION, $datos, $dictado));
+        }
+
+        $colmena = $propuesta['colmena_id'] ?? null;
+        $fecha = $propuesta['fecha'] ?? null;
+        $observaciones = trim((string) ($propuesta['observaciones'] ?? ''));
+
+        return [
+            'colmena_id' => is_numeric($colmena) && $colmenas->contains('id', (int) $colmena) ? (int) $colmena : null,
+            // Una fecha real y no futura; si no, hoy
+            'fecha' => is_string($fecha) && $this->esFechaValida($fecha) && $fecha <= today()->toDateString() ? $fecha : today()->toDateString(),
+            'reina_vista' => ($propuesta['reina_vista'] ?? false) === true,
+            'hay_puesta' => ($propuesta['hay_puesta'] ?? false) === true,
+            'cuadros_cria' => $this->cuadros($propuesta['cuadros_cria'] ?? null),
+            'cuadros_miel' => $this->cuadros($propuesta['cuadros_miel'] ?? null),
+            'nivel_varroa' => $this->valorDeLista($propuesta['nivel_varroa'] ?? null, self::VALORES_REVISION['nivel_varroa']),
+            'temperamento' => $this->valorDeLista($propuesta['temperamento'] ?? null, self::VALORES_REVISION['temperamento']),
+            'estado_general' => $this->valorDeLista($propuesta['estado_general'] ?? null, ['bueno', 'regular', 'malo']) ?? 'bueno',
+            'observaciones' => $observaciones === '' ? null : mb_substr($observaciones, 0, 2000),
+        ];
+    }
+
+    /**
+     * Número de cuadros entre 0 y 30 (como StoreRevisionRequest); cualquier otra cosa, null.
+     */
+    private function cuadros(mixed $valor): ?int
+    {
+        return is_numeric($valor) && (int) $valor == $valor && $valor >= 0 && $valor <= 30 ? (int) $valor : null;
+    }
+
+    /**
+     * @param  list<string>  $validos
+     */
+    private function valorDeLista(mixed $valor, array $validos): ?string
+    {
+        return is_string($valor) && in_array(mb_strtolower($valor), $validos, true) ? mb_strtolower($valor) : null;
+    }
+
+    /**
+     * Como leerListaJson, pero para un objeto: lo que va entre { y }.
+     *
+     * @return array<string, mixed>
+     */
+    private function leerObjetoJson(string $texto): array
+    {
+        $inicio = strpos($texto, '{');
+        $fin = strrpos($texto, '}');
+        $objeto = $inicio === false || $fin === false ? null : json_decode(substr($texto, $inicio, $fin - $inicio + 1), true);
+
+        // Al log va solo la longitud: la respuesta puede repetir lo que ha dictado el usuario
+        if (! is_array($objeto) || array_is_list($objeto)) {
+            throw new RuntimeException('La IA no devolvió un objeto JSON de revisión ('.mb_strlen($texto).' caracteres).');
+        }
+
+        return $objeto;
+    }
+
+    /**
      * Sin clave de IA: en producción es un fallo de configuración; en local, modo prueba.
      *
      * @throws RuntimeException en producción sin clave (el controlador lo anota en el log y responde 503)
@@ -170,7 +268,7 @@ class AsistenteIAService
         $lista = $inicio === false || $fin === false ? null : json_decode(substr($texto, $inicio, $fin - $inicio + 1), true);
 
         if (! is_array($lista) || ! array_is_list($lista)) {
-            throw new RuntimeException('La IA no devolvió una lista JSON de tareas: '.mb_substr($texto, 0, 300));
+            throw new RuntimeException('La IA no devolvió una lista JSON de tareas ('.mb_strlen($texto).' caracteres).');
         }
 
         return $lista;
