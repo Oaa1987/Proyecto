@@ -75,6 +75,19 @@ Es lo primero que ves al entrar.
 
 ![Panel](img/manual/panel.png)
 
+Debajo de las cifras está el bloque **Alertas**: lo que conviene mirar hoy, de lo más urgente a lo menos, en una tabla con cuatro columnas: **Apiario**, **Colmena**, **Alerta generada** y **Nivel de alerta** (un icono; al pasar el ratón por encima sale su nombre). Las alertas de tareas no son de una colmena, así que sus dos primeras columnas muestran «—». Pulsa el texto de una alerta para ir a la ficha de la colmena o a tus tareas. Para ordenar la tabla, pulsa el título de una columna: la primera vez la ordena de menor a mayor (en **Nivel de alerta**, de lo más urgente a lo menos) y la segunda, al revés; una flecha junto al título indica el orden. Si no hay nada pendiente, verás «Todo en orden». Se muestran las 5 primeras; si hay más, pulsa el título **▶ Alertas (n)** para verlas todas y **Cerrar alertas**, al final de la tabla, para volver a las 5. En el móvil, la tabla se desplaza de lado.
+
+| Alerta | Cuándo sale | Nivel |
+|---|---|---|
+| Colmena sin revisar | Una colmena activa o huérfana lleva más de 30 días sin revisión, o no se ha revisado nunca | Urgente |
+| Varroa alta | La última revisión de la colmena marcó la varroa como «alto» | Urgente |
+| Colmena huérfana | La colmena está en estado «huérfana» | Urgente |
+| Tareas vencidas | Tienes tareas sin hacer con fecha de hoy o anterior | Urgente |
+| Tratamiento que termina | Un tratamiento termina hoy o en los próximos 3 días: recuerda retirarlo | Importante |
+| Revisión en mal estado | La última revisión dejó la colmena en estado «malo» | Importante |
+| Sin reina ni puesta | En la última revisión no se vio la reina ni puesta | Importante |
+| Reina vieja | La reina activa tiene 3 años o más | Alerta |
+
 **Tres tarjetas** resumen tu explotación:
 
 - **Apiarios:** cuántos tienes.

@@ -73,6 +73,13 @@ Los dos pueden gestionar su propia cuenta.
 | Método | Ruta | Límite | Qué hace |
 |---|---|---|---|
 | GET | `/resumen` | — | Cifras del panel: apiarios, colmenas, colmenas activas y tratamientos en curso |
+| GET | `/alertas` | — | Alertas del panel, de más a menos urgentes. Lista de `{tipo, nivel, apiario, colmena, texto, enlace}`: `nivel` es `alta`, `media` o `baja`; `apiario` y `colmena` son el nombre del apiario y el código de la colmena (`null` en `tareas_vencidas`); `enlace` es la ruta del frontend adonde lleva |
+
+Tipos de `/alertas`:
+- `sin_revisar`: más de 30 días sin revisión, o ninguna.
+- `varroa_alta`, `huerfana` y `tareas_vencidas`: nivel alta.
+- `tratamiento_termina` (termina en 3 días o menos), `estado_malo` y `sin_reina_ni_puesta`: nivel media.
+- `reina_vieja` (3 años o más): nivel baja.
 
 ### Apiarios
 

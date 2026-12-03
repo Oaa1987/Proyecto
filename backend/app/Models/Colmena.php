@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Colmena extends Model
 {
@@ -76,5 +77,21 @@ class Colmena extends Model
     public function reinas(): HasMany
     {
         return $this->hasMany(Reina::class);
+    }
+
+    /**
+     * La revisión más reciente (por fecha; si hay dos el mismo día, la última creada). Para las alertas del panel.
+     */
+    public function ultimaRevision(): HasOne
+    {
+        return $this->hasOne(Revision::class)->latestOfMany(['fecha', 'id']);
+    }
+
+    /**
+     * La reina que vive ahora en la colmena (las retiradas tienen activa = false).
+     */
+    public function reinaActiva(): HasOne
+    {
+        return $this->hasOne(Reina::class)->where('activa', true);
     }
 }

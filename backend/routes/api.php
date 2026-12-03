@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AdminController;
+use App\Http\Controllers\Api\AlertaController;
 use App\Http\Controllers\Api\AlimentacionController;
 use App\Http\Controllers\Api\ApiarioController;
 use App\Http\Controllers\Api\AsistenteController;
@@ -40,6 +41,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // un 403 con el mensaje del Gate "apicultor" (AppServiceProvider)
     Route::middleware('can:apicultor')->group(function () {
         Route::get('/resumen', ResumenController::class);
+        Route::get('/alertas', AlertaController::class);
         Route::post('/apiarios/{apiario}/colmenas', [ColmenaController::class, 'store']);
         Route::get('/colmenas/{colmena}', [ColmenaController::class, 'show']);
         Route::put('/colmenas/{colmena}', [ColmenaController::class, 'update']);
