@@ -320,6 +320,17 @@ Aquí sí funciona en una sola línea, porque Cloud ejecuta los comandos en Linu
 
 Cada vez que un administrador borra una cuenta, el log guarda una línea como `Admin 2 borró la cuenta 7` (solo los números de cuenta, sin nombres ni emails). Se ve en **Logs**, siempre que `LOG_LEVEL` sea `notice` o más bajo ([apartado 5](#5-variables-de-entorno)).
 
+### 7.9. Buscadores (SEO) y Lighthouse
+
+**Lo que tiene Nectara para los buscadores:**
+- `frontend/public/robots.txt` deja rastrear todo menos `/api/` y apunta a `sitemap.xml`, que lista las páginas públicas.
+- Cada página tiene su título, su descripción y su URL canónica propia, además de datos estructurados (schema.org) e imagen para compartir en redes (`og-nectara.png`).
+- La propiedad `https://nectara.laravel.cloud` está verificada en **Google Search Console** (tipo «Prefijo de URL») con el archivo `frontend/public/google1e83da7b7b7768cf.html`. **No hay que borrarlo**: sin él, Google deja de reconocer la propiedad.
+
+**Por qué Google no la indexa:** Laravel Cloud añade la cabecera `X-Robots-Tag: noindex, nofollow` a todas las direcciones `*.laravel.cloud`, para que los entornos de prueba no salgan en los buscadores. La cabecera no se puede quitar desde la aplicación; solo desaparece al conectar un dominio propio ([apartado 7.6](#76-dominio)). Por eso, buscar `site:nectara.laravel.cloud` en Google no da resultados, y Lighthouse baja la nota de SEO con el aviso «La página no se puede indexar». Se ha decidido dejarlo así: todo lo demás ya está preparado y, con un dominio propio, Google podría indexarla sin cambiar nada más.
+
+**Por qué Lighthouse da 81 en «Prácticas recomendadas»:** Cloudflare, que está delante de Laravel Cloud, inserta en la página un script propio (`challenge-platform`) escrito dentro del HTML. La política de seguridad de contenidos (CSP) de Nectara solo permite scripts de su propio dominio (`script-src 'self'`, en `backend/app/Http/Middleware/SecurityHeaders.php`), así que el navegador lo bloquea. Eso deja un error en la consola y el aviso de que `StorageType.persistent` está obsoleto, y los dos restan puntos. Se ha decidido no tocarlo: para que pasara habría que permitir scripts dentro del HTML (`'unsafe-inline'`), y eso quitaría la protección contra la inyección de código (XSS), que vale más que la nota. Los avisos del apartado «Confianza y seguridad» de Lighthouse (CSP, HSTS, COOP, X-Frame-Options, Trusted Types) son informativos y no cambian la puntuación.
+
 ## 8. Problemas habituales
 
 | Síntoma | Causa | Solución |
