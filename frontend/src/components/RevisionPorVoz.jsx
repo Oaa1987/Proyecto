@@ -39,9 +39,16 @@ export default function RevisionPorVoz() {
   const [colmenas, setColmenas] = useState([])
   const [registro, setRegistro] = useState([])
   const tituloPropuesta = useRef(null)
+  const cuadroDictado = useRef(null)
   const hayPropuesta = propuesta !== null
 
-  const { disponible, escuchando, dictar } = useDictado({ alOir: setDictado, alTerminar: interpretar, alFallar: setError })
+  // Al terminar de dictar no se envía: el foco va al cuadro para revisar o corregir el texto, y se
+  // envía con «Enviar a MaIA» (en Consultas sí se envía solo)
+  const { disponible, escuchando, dictar } = useDictado({
+    alOir: setDictado,
+    alTerminar: () => cuadroDictado.current?.focus(),
+    alFallar: setError,
+  })
 
   useEffect(() => {
     // Si el registro falla, la pestaña sigue sirviendo para dictar
@@ -128,7 +135,7 @@ export default function RevisionPorVoz() {
           para que en el móvil el micrófono se vea sin bajar */}
       <details className="mb-6 max-w-2xl rounded-xl bg-white p-4 shadow-sm">
         <summary className="cursor-pointer text-lg font-bold">Qué puedes dictar</summary>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-base">
           <li>
             <strong>La colmena</strong>, por su código (y el apiario si hay códigos repetidos). Si MaIA no la
             reconoce, la eliges después.
@@ -155,7 +162,7 @@ export default function RevisionPorVoz() {
             <strong>Observaciones</strong>: lo demás que quieras apuntar.
           </li>
         </ul>
-        <p className="mt-3 text-sm text-gris">
+        <p className="mt-3 text-base text-gris">
           Por ejemplo: «Colmena S-01: reina vista, hay puesta, seis cuadros de cría y tres de miel, varroa baja,
           tranquila. Le falta espacio».
         </p>
@@ -182,7 +189,7 @@ export default function RevisionPorVoz() {
                 <Mic className="size-16" aria-hidden="true" />
               )}
             </button>
-            <span className="text-sm text-gris" aria-live="polite">
+            <span className="text-base text-gris" aria-live="polite">
               {escuchando ? 'Escuchando...' : 'Pulsa y dicta la revisión'}
             </span>
           </div>
@@ -190,23 +197,24 @@ export default function RevisionPorVoz() {
 
         {/* Lo dictado se ve y se puede corregir antes de enviarlo; sin micrófono, se escribe aquí */}
         <div>
-          <label htmlFor="dictado" className="block text-sm font-bold text-gris">
+          <label htmlFor="dictado" className="block text-base font-bold text-gris">
             {disponible ? 'Lo que has dictado (puedes corregirlo):' : 'Escribe la revisión:'}
           </label>
           <textarea
             id="dictado"
+            ref={cuadroDictado}
             value={dictado}
             onChange={(e) => setDictado(e.target.value)}
             required
             maxLength={300}
             rows={3}
-            className="mt-1 block w-full rounded-lg border border-borde-control bg-white p-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra"
+            className="mt-1 block w-full rounded-lg border border-borde-control bg-white p-3 text-lg text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra"
           />
         </div>
         <button
           type="submit"
           disabled={interpretando || escuchando || !dictado.trim()}
-          className="flex min-h-11 items-center justify-center gap-2 self-start rounded-lg bg-miel px-5 font-bold text-pizarra hover:brightness-95 disabled:opacity-60"
+          className="flex min-h-16 items-center justify-center gap-2 self-start rounded-lg bg-miel px-6 text-lg font-bold text-pizarra hover:brightness-95 disabled:opacity-60"
         >
           {interpretando && <LoaderCircle size={20} className="animate-spin" aria-hidden="true" />}
           {interpretando ? 'MaIA está leyendo la revisión...' : 'Enviar a MaIA'}
@@ -215,7 +223,7 @@ export default function RevisionPorVoz() {
         {/* role="alert" hace que el lector de pantalla lea el error en cuanto aparece */}
         <p
           role="alert"
-          className={error ? 'rounded-lg bg-rojo-claro px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'}
+          className={error ? 'rounded-lg bg-rojo-claro px-3 py-2 text-base font-semibold text-rojo' : 'sr-only'}
         >
           {error}
         </p>
@@ -231,11 +239,11 @@ export default function RevisionPorVoz() {
           <h2 id="propuesta" ref={tituloPropuesta} tabIndex={-1} className="mb-1 text-lg outline-none">
             Revisión entendida por MaIA
           </h2>
-          <p className="mb-4 text-sm text-gris">
+          <p className="mb-4 text-base text-gris">
             Generada por IA: compruébala antes de guardarla. Si algo no está bien, descártala y díctala otra vez.
           </p>
 
-          <label htmlFor="colmena-dictada" className="block text-sm font-bold text-gris">
+          <label htmlFor="colmena-dictada" className="block text-base font-bold text-gris">
             Colmena
           </label>
           {colmenas.length === 0 ? (
@@ -246,7 +254,7 @@ export default function RevisionPorVoz() {
               value={propuesta.colmena_id ?? ''}
               onChange={(e) => setPropuesta({ ...propuesta, colmena_id: Number(e.target.value) || null })}
               required
-              className="mt-1 mb-4 block min-h-11 w-full rounded-lg border border-borde-control bg-white px-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra"
+              className="mt-1 mb-4 block min-h-16 w-full rounded-lg border border-borde-control bg-white px-3 text-lg text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra"
             >
               <option value="">MaIA no la ha reconocido: elígela</option>
               {colmenas.map((colmena) => (
@@ -257,7 +265,7 @@ export default function RevisionPorVoz() {
             </select>
           )}
 
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-lg">
             {campos.map(([nombre, valor]) => (
               <div key={nombre} className="contents">
                 <dt className="font-bold text-gris">{nombre}</dt>
@@ -270,7 +278,7 @@ export default function RevisionPorVoz() {
             <button
               type="submit"
               disabled={guardando || colmenas.length === 0}
-              className="min-h-11 rounded-lg bg-miel px-5 font-bold text-pizarra hover:brightness-95 disabled:opacity-60"
+              className="min-h-16 rounded-lg bg-miel px-6 text-lg font-bold text-pizarra hover:brightness-95 disabled:opacity-60"
             >
               {guardando ? 'Guardando...' : 'Guardar revisión'}
             </button>
@@ -278,7 +286,7 @@ export default function RevisionPorVoz() {
               type="button"
               onClick={descartar}
               disabled={guardando}
-              className="min-h-11 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 disabled:opacity-60"
+              className="min-h-16 rounded-lg border border-pizarra bg-white px-6 text-lg font-bold text-pizarra hover:bg-pizarra/5 disabled:opacity-60"
             >
               Descartar
             </button>
@@ -289,7 +297,7 @@ export default function RevisionPorVoz() {
       {registro.length > 0 && (
         <section className="mt-10 max-w-2xl">
           <h2 className="mb-4 text-xl">Revisiones dictadas</h2>
-          <p className="mb-1 text-sm text-gris">
+          <p className="mb-1 text-base text-gris">
             Se muestran las últimas {MAX_REGISTRO}. Para corregir una, ábrela en la ficha de su colmena.
           </p>
           <ul className="grid gap-3">
@@ -299,14 +307,14 @@ export default function RevisionPorVoz() {
                   <Link to={`/colmenas/${revision.colmena.id}`} className="text-miel-oscuro underline">
                     {revision.colmena.codigo} · {revision.colmena.apiario.nombre}
                   </Link>{' '}
-                  <span className="text-sm font-normal text-gris">· {formatearFecha(revision.fecha)}</span>
+                  <span className="text-base font-normal text-gris">· {formatearFecha(revision.fecha)}</span>
                 </p>
-                <p className="mt-1 text-sm">
+                <p className="mt-1 text-base">
                   Reina vista: {siNo(revision.reina_vista)} · Puesta: {siNo(revision.hay_puesta)}
                   {revision.nivel_varroa && ` · Varroa: ${nivelesVarroa[revision.nivel_varroa]}`} · Estado:{' '}
                   {estadosGenerales[revision.estado_general]}
                 </p>
-                {revision.observaciones && <p className="mt-1 text-sm text-gris">{revision.observaciones}</p>}
+                {revision.observaciones && <p className="mt-1 text-base text-gris">{revision.observaciones}</p>}
               </li>
             ))}
           </ul>

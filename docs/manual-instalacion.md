@@ -293,7 +293,7 @@ Sin el scheduler activado, las tareas automáticas de los lunes no se generan.
 
 ### 7.6. Dominio
 
-Cloud da una dirección `*.laravel.cloud` gratuita (Nectara tiene `nectara.laravel.cloud`), que se puede renombrar en **Settings → Network**. Nectara usa además un dominio propio, **`nectara.es`**, registrado en Nominalia (0,60 € el primer año). Ese dominio es lo que permite que Google la indexe ([apartado 7.9](#79-buscadores-seo-y-lighthouse)).
+Cloud da una dirección `*.laravel.cloud` gratuita (Nectara tiene `nectara.laravel.cloud`), que se puede renombrar en **Settings → Network**. Nectara usa además un dominio propio, **`nectara.es`**, registrado en Nominalia (0,61 € el primer año). Ese dominio es lo que permite que Google la indexe ([apartado 7.9](#79-buscadores-seo-y-lighthouse)).
 
 Pasos para conectar un dominio propio:
 1. En **Settings → Network → Add domain**, escribir `nectara.es` y dejar activada la redirección de `www` al dominio sin `www`, que viene por defecto.

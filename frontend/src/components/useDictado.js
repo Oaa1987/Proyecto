@@ -25,7 +25,7 @@ export default function useDictado({ alOir, alTerminar, alFallar }) {
   // Al salir de la página, apaga el micrófono si se había quedado escuchando
   useEffect(() => () => reconocimiento.current?.abort(), [])
 
-  // Pulsar una vez empieza a escuchar; pulsar otra vez termina (y envía lo dictado)
+  // Pulsar una vez empieza a escuchar; pulsar otra vez termina (y llama a alTerminar)
   function dictar() {
     if (escuchando) {
       reconocimiento.current.stop()
