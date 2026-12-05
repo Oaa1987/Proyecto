@@ -22,7 +22,7 @@ class InterpretarRevisionRequest extends FormRequest
     {
         return [
             // Lo dictado por voz. Mismo límite que las consultas
-            'dictado' => ['required', 'string', 'max:1000'],
+            'dictado' => ['required', 'string', 'max:300'],
         ];
     }
 }

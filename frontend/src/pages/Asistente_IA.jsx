@@ -261,7 +261,7 @@ function Consultas() {
               onChange={(e) => setPregunta(e.target.value)}
               onKeyDown={handleKeyDown}
               required
-              maxLength={1000}
+              maxLength={300}
               rows={4}
               placeholder="Por ejemplo: ¿cuándo conviene tratar contra la varroa?"
               className="block w-full rounded-lg border border-borde-control bg-white p-3 pr-16 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra"

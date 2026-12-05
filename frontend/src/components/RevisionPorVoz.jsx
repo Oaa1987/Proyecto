@@ -198,7 +198,7 @@ export default function RevisionPorVoz() {
             value={dictado}
             onChange={(e) => setDictado(e.target.value)}
             required
-            maxLength={1000}
+            maxLength={300}
             rows={3}
             className="mt-1 block w-full rounded-lg border border-borde-control bg-white p-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra"
           />

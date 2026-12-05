@@ -8,7 +8,7 @@ export default function AvisoLegal() {
       <h2>1. Titular de la web</h2>
       <p>
         En cumplimiento del artículo 10 de la Ley 34/2002, de Servicios de la Sociedad de la Información y de
-        Comercio Electrónico (LSSI-CE), estos son los datos del titular de nectara.laravel.cloud:
+        Comercio Electrónico (LSSI-CE), estos son los datos del titular de nectara.es:
       </p>
       <ul>
         <li>

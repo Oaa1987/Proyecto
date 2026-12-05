@@ -24,7 +24,7 @@ import RegistroTratamientos from './pages/RegistroTratamientos'
 function UrlCanonica() {
   const { pathname } = useLocation()
   useEffect(() => {
-    document.querySelector('link[rel="canonical"]').href = `https://nectara.laravel.cloud${pathname}`
+    document.querySelector('link[rel="canonical"]').href = `https://nectara.es${pathname}`
   }, [pathname])
   return null
 }

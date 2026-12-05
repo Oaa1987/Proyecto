@@ -2,7 +2,7 @@
 
 Aplicación web para la gestión de apiarios: colmenas, reinas, revisiones, alimentaciones y tratamientos, con MaIA, un asistente de IA que responde con los datos del propio apicultor.
 
-**Aplicación publicada:** https://nectara.laravel.cloud
+**Aplicación publicada:** https://nectara.es (también responde en https://nectara.laravel.cloud)
 
 ## Estructura del repositorio
 

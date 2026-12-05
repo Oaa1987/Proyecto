@@ -2,7 +2,7 @@
 
 Este manual explica cómo instalar Nectara en un ordenador para desarrollarla o probarla, y cómo se despliega en Laravel Cloud. Está pensado para alguien con conocimientos técnicos básicos: saber abrir una terminal y ejecutar comandos.
 
-La aplicación publicada está en **https://nectara.laravel.cloud**.
+La aplicación publicada está en **https://nectara.es** (también responde en `https://nectara.laravel.cloud`, la dirección que da Laravel Cloud).
 
 ## Índice
 
@@ -153,9 +153,10 @@ Para ver la versión compilada servida por Laravel, en PowerShell:
 cd frontend
 npm run build
 Copy-Item -Recurse -Force dist\* ..\backend\public\
+Move-Item -Force ..\backend\public\index.html ..\backend\resources\spa.html
 ```
 
-Esos archivos copiados están en el `.gitignore` del backend: no se suben al repositorio.
+Esos archivos copiados están en el `.gitignore` del backend: no se suben al repositorio. El `index.html` se mueve a `resources/spa.html` porque lo que está en `public/` lo entrega el servidor web sin pasar por Laravel, y la página saldría sin las cabeceras de seguridad (CSP, HSTS...). El test `SpaTest` falla si queda un `index.html` en `public/`.
 
 ### 4.1. Nombrar un administrador
 
@@ -196,7 +197,7 @@ El último administrador no puede borrar su propia cuenta desde Perfil: antes ha
 | `APP_KEY` | la crea `key:generate` | la crea Cloud | Cifrado de Laravel |
 | `APP_ENV` | `local` | `production` | En `production` se envía la cabecera HSTS |
 | `APP_DEBUG` | `true` | `false` | Con `true`, los errores muestran el código: **nunca en producción** |
-| `APP_URL` | `http://localhost` | `https://nectara.laravel.cloud` | Dirección pública |
+| `APP_URL` | `http://localhost` | `https://nectara.es` | Dirección pública |
 | `LOG_LEVEL` | `debug` | `notice` | Qué se guarda en el log. `notice` y no `error`: así queda anotado qué administrador borró cada cuenta |
 | `DB_*` | los de XAMPP | los pone Cloud | Conexión a la base de datos |
 | `OPENROUTER_API_KEY` | opcional | obligatoria | Clave del servicio de IA |
@@ -231,7 +232,7 @@ Los tests usan una base de datos SQLite en memoria (lo indica `backend/phpunit.x
 
 ## 7. Despliegue en Laravel Cloud
 
-La aplicación se publica como **una sola app** de Laravel Cloud: Laravel sirve la API y también la web de React ya compilada. Cualquier dirección que no empiece por `/api` devuelve el `index.html` de React (ruta de `backend/routes/web.php`), así funcionan las recargas y los enlaces directos.
+La aplicación se publica como **una sola app** de Laravel Cloud: Laravel sirve la API y también la web de React ya compilada. Cualquier dirección que no empiece por `/api` devuelve el `index.html` de React, guardado como `backend/resources/spa.html` (ruta de `backend/routes/web.php`), así funcionan las recargas y los enlaces directos.
 
 ### 7.1. Crear la aplicación
 
@@ -248,10 +249,10 @@ En **Settings → Deployments**:
 
 ```bash
 composer install --no-dev --optimize-autoloader
-cd ../frontend && npm ci && VITE_API_URL=/api npm run build && cp -r dist/. ../backend/public/
+cd ../frontend && npm ci && VITE_API_URL=/api npm run build && cp -r dist/. ../backend/public/ && mv ../backend/public/index.html ../backend/resources/spa.html
 ```
 
-La segunda línea compila React y copia el resultado en `backend/public`. `VITE_API_URL` se pasa en el propio comando porque el `.env` del frontend no está en el repositorio. Aquí no hay problema con Git Bash: Cloud compila en Linux.
+La segunda línea compila React, copia el resultado en `backend/public` y saca de ahí el `index.html` a `backend/resources/spa.html`. Si se quedara en `public/`, el servidor de Cloud lo entregaría directamente en `/` sin pasar por Laravel, es decir, sin la CSP ni HSTS del middleware `SecurityHeaders`. `VITE_API_URL` se pasa en el propio comando porque el `.env` del frontend no está en el repositorio. Aquí no hay problema con Git Bash: Cloud compila en Linux.
 
 **Deploy command** (se ejecuta justo antes de publicar cada versión):
 
@@ -292,13 +293,25 @@ Sin el scheduler activado, las tareas automáticas de los lunes no se generan.
 
 ### 7.6. Dominio
 
-Cloud da una dirección `*.laravel.cloud` gratuita. En **Settings → Network** se puede cambiar el nombre (Nectara usa `nectara.laravel.cloud`) o conectar un dominio propio. Cloud pone el certificado HTTPS y redirige `http` a `https` sin configurar nada más.
+Cloud da una dirección `*.laravel.cloud` gratuita (Nectara tiene `nectara.laravel.cloud`), que se puede renombrar en **Settings → Network**. Nectara usa además un dominio propio, **`nectara.es`**, registrado en Nominalia (0,60 € el primer año). Ese dominio es lo que permite que Google la indexe ([apartado 7.9](#79-buscadores-seo-y-lighthouse)).
+
+Pasos para conectar un dominio propio:
+1. En **Settings → Network → Add domain**, escribir `nectara.es` y dejar activada la redirección de `www` al dominio sin `www`, que viene por defecto.
+2. Cloud muestra los registros DNS que necesita. En la zona DNS del proveedor (en Nominalia, «Gestión DNS»):
+   - registro **A** de `@` (el dominio sin nada delante) → la IP que da Cloud (`103.133.1.1`);
+   - registro **A** de `www` → la misma IP. Si `www` era un CNAME, hay que borrarlo antes: un mismo nombre no puede tener CNAME y A a la vez.
+   - Se pone un TTL bajo, de 300 segundos, para poder corregir rápido un error.
+   - **No hay que tocar** los registros del correo (MX, SPF, DKIM, DMARC…): si se borran, deja de funcionar el correo del dominio.
+3. Un dominio `.es` recién comprado tarda unas horas en activarse en el registro de los `.es` (nic.es). Hasta entonces Cloud no puede verificarlo. Después, la verificación y el certificado HTTPS se hacen solos, normalmente en unos 15 minutos.
+4. Se cambia `APP_URL` a `https://nectara.es` en las variables de entorno ([apartado 5](#5-variables-de-entorno)) y se vuelve a desplegar.
+
+Cloud pone el certificado HTTPS y redirige `http` a `https` sin configurar nada más. `nectara.laravel.cloud` sigue funcionando, pero las URL canónicas, el sitemap y `robots.txt` apuntan a `nectara.es`: es la dirección que deben guardar los buscadores.
 
 ### 7.7. Comprobar el despliegue
 
 | Prueba | Resultado esperado |
 |---|---|
-| Abrir https://nectara.laravel.cloud | Pantalla de inicio de sesión |
+| Abrir https://nectara.es | Pantalla de inicio de sesión |
 | Recargar (F5) en `/apiarios` | La misma página, no un error 404 |
 | Abrir `/api/user` sin sesión | `{"message":"Unauthenticated."}` (401) |
 | Abrir `/api/no-existe` | Error 404 en JSON, **sin** código ni rutas de archivos (eso indicaría `APP_DEBUG=true`) |
@@ -310,7 +323,7 @@ El `security.txt` está en `frontend/public/.well-known/` y caduca en la fecha d
 
 ### 7.8. Nombrar un administrador
 
-Igual que en local ([apartado 4.1](#41-nombrar-un-administrador)): primero se registra la cuenta en https://nectara.laravel.cloud y después, en **Commands**, se ejecuta:
+Igual que en local ([apartado 4.1](#41-nombrar-un-administrador)): primero se registra la cuenta en https://nectara.es y después, en **Commands**, se ejecuta:
 
 ```bash
 php artisan tinker --execute 'App\Models\User::where("email", "admin@ejemplo.com")->update(["rol" => "admin"]);'
@@ -322,12 +335,25 @@ Cada vez que un administrador borra una cuenta, el log guarda una línea como `A
 
 ### 7.9. Buscadores (SEO) y Lighthouse
 
+**Notas de Lighthouse en producción** (Chrome, modo móvil, panel, 04/12/2026, medidas en `nectara.laravel.cloud`, antes de tener el dominio propio):
+
+| Rendimiento | Accesibilidad | Prácticas recomendadas | SEO |
+|---|---|---|---|
+| 98 | 100 | 81 | 69 |
+
+Por qué no son más altas las dos notas más bajas (el detalle va más abajo):
+- **Prácticas recomendadas (81):** Cloudflare mete en la página un script que la CSP de Nectara bloquea. Para subir la nota habría que permitir scripts dentro del HTML (`'unsafe-inline'`), lo que quitaría la protección contra XSS. Se prefiere la seguridad a la nota.
+- **SEO (69):** Laravel Cloud marca todas las direcciones `*.laravel.cloud` como no indexables (`noindex`). No depende del código: solo se arregla con un dominio propio. Por eso se conectó `nectara.es`, que ya no lleva esa cabecera (falta volver a medir con Lighthouse en `https://nectara.es`).
+
+Además, axe-core 4.14 (normas WCAG 2.0, 2.1 y 2.2, niveles A y AA) no encuentra ninguna infracción ni en las páginas públicas (`/login`, `/registro` y las tres legales) ni en las privadas (panel, apiarios, ficha de apiario, ficha de colmena, las tres pestañas de MaIA y perfil). En las privadas deja algunos contrastes de color «por revisar»: es el texto que va sobre los paisajes de fondo, porque axe no sabe medir el contraste encima de una imagen.
+
 **Lo que tiene Nectara para los buscadores:**
 - `frontend/public/robots.txt` deja rastrear todo menos `/api/` y apunta a `sitemap.xml`, que lista las páginas públicas.
 - Cada página tiene su título, su descripción y su URL canónica propia, además de datos estructurados (schema.org) e imagen para compartir en redes (`og-nectara.png`).
 - La propiedad `https://nectara.laravel.cloud` está verificada en **Google Search Console** (tipo «Prefijo de URL») con el archivo `frontend/public/google1e83da7b7b7768cf.html`. **No hay que borrarlo**: sin él, Google deja de reconocer la propiedad.
+- Para `nectara.es` se añade en Search Console una propiedad de tipo **Dominio**. Se verifica con un registro TXT en la zona DNS de Nominalia, cubre también `www` y `http`, y en ella se envía el sitemap `https://nectara.es/sitemap.xml`.
 
-**Por qué Google no la indexa:** Laravel Cloud añade la cabecera `X-Robots-Tag: noindex, nofollow` a todas las direcciones `*.laravel.cloud`, para que los entornos de prueba no salgan en los buscadores. La cabecera no se puede quitar desde la aplicación; solo desaparece al conectar un dominio propio ([apartado 7.6](#76-dominio)). Por eso, buscar `site:nectara.laravel.cloud` en Google no da resultados, y Lighthouse baja la nota de SEO con el aviso «La página no se puede indexar». Se ha decidido dejarlo así: todo lo demás ya está preparado y, con un dominio propio, Google podría indexarla sin cambiar nada más.
+**Por qué hace falta el dominio propio:** Laravel Cloud añade la cabecera `X-Robots-Tag: noindex, nofollow` a todas las direcciones `*.laravel.cloud`, para que los entornos de prueba no salgan en los buscadores. La cabecera no se puede quitar desde la aplicación. Por eso, buscar `site:nectara.laravel.cloud` en Google no da resultados, y Lighthouse bajaba la nota de SEO a 69 con el aviso «La página no se puede indexar». En un dominio propio Cloud no añade esa cabecera: se comprueba con `curl -I https://nectara.es`, que no debe mostrar `X-Robots-Tag`.
 
 **Por qué Lighthouse da 81 en «Prácticas recomendadas»:** Cloudflare, que está delante de Laravel Cloud, inserta en la página un script propio (`challenge-platform`) escrito dentro del HTML. La política de seguridad de contenidos (CSP) de Nectara solo permite scripts de su propio dominio (`script-src 'self'`, en `backend/app/Http/Middleware/SecurityHeaders.php`), así que el navegador lo bloquea. Eso deja un error en la consola y el aviso de que `StorageType.persistent` está obsoleto, y los dos restan puntos. Se ha decidido no tocarlo: para que pasara habría que permitir scripts dentro del HTML (`'unsafe-inline'`), y eso quitaría la protección contra la inyección de código (XSS), que vale más que la nota. Los avisos del apartado «Confianza y seguridad» de Lighthouse (CSP, HSTS, COOP, X-Frame-Options, Trusted Types) son informativos y no cambian la puntuación.
 

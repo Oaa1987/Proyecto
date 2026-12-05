@@ -2,7 +2,7 @@
 
 Nectara es un cuaderno de campo digital para apicultores. Sirve para llevar al día tus apiarios y colmenas, con sus reinas, revisiones, tratamientos y alimentaciones. Incluye **MaIA**, un asistente que te prepara una lista de tareas y contesta preguntas sobre apicultura y sobre tus propias colmenas.
 
-Dirección: **https://nectara.laravel.cloud**
+Dirección: **https://nectara.es**
 
 ## Índice
 
@@ -25,7 +25,7 @@ Dirección: **https://nectara.laravel.cloud**
 - Conexión a internet.
 - Para **hablar con MaIA con la voz** (consultas y revisiones dictadas): Chrome o Edge.
 
-Para usar Nectara en https://nectara.laravel.cloud, crea tu cuenta como se explica en el apartado 2: es gratuita. La cuenta de demostración (`demo@nectara.test`, contraseña `demo1234`) solo existe en una instalación local, porque la crean los datos de prueba, y es premium (ver el manual de instalación).
+Para usar Nectara en https://nectara.es, crea tu cuenta como se explica en el apartado 2: es gratuita. La cuenta de demostración (`demo@nectara.test`, contraseña `demo1234`) solo existe en una instalación local, porque la crean los datos de prueba, y es premium (ver el manual de instalación).
 
 ## 2. Crear una cuenta y entrar
 
@@ -284,6 +284,8 @@ MaIA hace tres cosas, cada una en su pestaña:
 - **Tareas** (la que se abre primero): MaIA mira tus colmenas y te prepara una lista de cosas que hacer.
 - **Revisión:** dictas en voz alta la revisión de una colmena y MaIA la apunta por ti.
 - **Consultas:** MaIA contesta preguntas de apicultura y preguntas sobre **tus** apiarios y colmenas.
+
+Lo que escribes o dictas a MaIA (una pregunta, lo que pides en **Pedir tareas** o una revisión dictada) admite como mucho **300 caracteres**: al llegar al tope el cuadro de texto no deja escribir más.
 
 Para cambiar de pestaña, púlsala. Con el teclado, las flechas **←** y **→** pasan de una a otra. Lo que hayas escrito en una pestaña se conserva al cambiar a otra. La pestaña abierta se ve en la dirección de la página (por ejemplo `/asistente-ia?tab=revision`): puedes guardarla en favoritos para ir directo a ella.
 

@@ -22,7 +22,7 @@ class PreguntarAsistenteRequest extends FormRequest
     {
         return [
             // Mismo límite que el maxLength del textarea del frontend
-            'pregunta' => ['required', 'string', 'max:1000'],
+            'pregunta' => ['required', 'string', 'max:300'],
         ];
     }
 }

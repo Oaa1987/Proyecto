@@ -173,7 +173,7 @@ export default function TareasMaIA() {
           id="peticion"
           value={peticion}
           onChange={(e) => setPeticion(e.target.value)}
-          maxLength={1000}
+          maxLength={300}
           rows={2}
           placeholder="Por ejemplo: ¿qué tengo que hacer esta semana? o prepara la invernada"
           className="block w-full rounded-lg border border-borde-control bg-white p-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra"

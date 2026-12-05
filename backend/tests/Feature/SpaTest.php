@@ -15,8 +15,8 @@ class SpaTest extends TestCase
     {
         parent::setUp();
 
-        // En los tests no se ha compilado React: si no hay index.html, ponemos uno mínimo
-        $this->indice = public_path('index.html');
+        // En los tests no se ha compilado React: si no hay spa.html, ponemos uno mínimo
+        $this->indice = resource_path('spa.html');
         if (! File::exists($this->indice)) {
             File::put($this->indice, '<div id="root"></div>');
             $this->creadoEnElTest = true;
@@ -43,6 +43,17 @@ class SpaTest extends TestCase
             $this->assertSame($this->indice, $respuesta->baseResponse->getFile()->getPathname());
             $this->assertStringStartsWith('text/html', $respuesta->headers->get('Content-Type'));
         }
+    }
+
+    public function test_la_pagina_de_inicio_lleva_las_cabeceras_de_seguridad(): void
+    {
+        $this->get('/')->assertOk()->assertHeader('Content-Security-Policy')->assertHeader('Referrer-Policy');
+    }
+
+    public function test_no_hay_index_html_en_public_que_se_salte_laravel(): void
+    {
+        // Si existiera, el servidor web lo entregaría en / sin las cabeceras de seguridad
+        $this->assertFileDoesNotExist(public_path('index.html'));
     }
 
     public function test_una_ruta_de_la_api_que_no_existe_sigue_dando_404_en_json(): void

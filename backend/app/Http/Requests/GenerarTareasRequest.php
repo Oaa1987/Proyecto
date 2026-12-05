@@ -22,7 +22,7 @@ class GenerarTareasRequest extends FormRequest
     {
         return [
             // Opcional: sin texto, MaIA propone lo pendiente de los próximos días. Mismo límite que las consultas
-            'peticion' => ['nullable', 'string', 'max:1000'],
+            'peticion' => ['nullable', 'string', 'max:300'],
         ];
     }
 }

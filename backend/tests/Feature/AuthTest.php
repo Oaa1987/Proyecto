@@ -22,7 +22,7 @@ class AuthTest extends TestCase
             ->assertCreated()
             ->assertJsonStructure(['user' => ['id', 'name', 'email'], 'token']);
 
-        $this->assertDatabaseHas('users', ['email' => 'ana@example.com']);
+        $this->assertDatabaseHas('users', ['email' => 'ana@example.com', 'plan' => 'gratis', 'rol' => 'apicultor']);
     }
 
     public function test_no_se_registra_con_una_contrasena_filtrada(): void

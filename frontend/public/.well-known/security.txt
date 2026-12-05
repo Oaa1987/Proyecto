@@ -3,4 +3,4 @@
 Contact: mailto:omaralvarezalvarez87@gmail.com
 Expires: 2027-11-20T00:00:00.000Z
 Preferred-Languages: es, en
-Canonical: https://nectara.laravel.cloud/.well-known/security.txt
+Canonical: https://nectara.es/.well-known/security.txt

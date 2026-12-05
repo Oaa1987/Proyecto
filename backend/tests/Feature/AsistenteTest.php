@@ -51,6 +51,22 @@ class AsistenteTest extends TestCase
         $this->assertDatabaseCount('consultas_ia', 0);
     }
 
+    public function test_ninguna_peticion_a_maia_pasa_de_300_caracteres_y_no_gasta_uso(): void
+    {
+        $this->partialMock(AsistenteIAService::class, function (MockInterface $mock): void {
+            $mock->shouldNotReceive('preguntar', 'generarTareas', 'interpretarRevision');
+        });
+        $user = User::factory()->create();
+        $largo = str_repeat('a', 301);
+
+        $this->actingAs($user, 'sanctum');
+        $this->postJson('/api/asistente', ['pregunta' => $largo])->assertJsonValidationErrors('pregunta');
+        $this->postJson('/api/tareas/generar', ['peticion' => $largo])->assertJsonValidationErrors('peticion');
+        $this->postJson('/api/asistente/revision', ['dictado' => $largo])->assertJsonValidationErrors('dictado');
+
+        $this->assertSame(0, $user->fresh()->usos_ia);
+    }
+
     public function test_la_cuenta_gratis_gasta_un_uso_por_consulta(): void
     {
         $this->partialMock(AsistenteIAService::class, function (MockInterface $mock): void {

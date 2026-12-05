@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://nectara.laravel.cloud/sitemap.xml
+Sitemap: https://nectara.es/sitemap.xml
