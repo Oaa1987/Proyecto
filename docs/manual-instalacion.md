@@ -335,15 +335,16 @@ Cada vez que un administrador borra una cuenta, el log guarda una línea como `A
 
 ### 7.9. Buscadores (SEO) y Lighthouse
 
-**Notas de Lighthouse en producción** (Chrome, modo móvil, panel, 04/12/2026, medidas en `nectara.laravel.cloud`, antes de tener el dominio propio):
+**Notas de Lighthouse en producción** (Chrome, modo móvil):
 
-| Rendimiento | Accesibilidad | Prácticas recomendadas | SEO |
-|---|---|---|---|
-| 98 | 100 | 81 | 69 |
+| Dirección | Rendimiento | Accesibilidad | Prácticas recomendadas | SEO |
+|---|---|---|---|---|
+| `https://nectara.es` (05/12/2026) | 100 | 100 | 92 | 100 |
+| `nectara.laravel.cloud` (04/12/2026, antes del dominio propio) | 98 | 100 | 81 | 69 |
 
-Por qué no son más altas las dos notas más bajas (el detalle va más abajo):
-- **Prácticas recomendadas (81):** Cloudflare mete en la página un script que la CSP de Nectara bloquea. Para subir la nota habría que permitir scripts dentro del HTML (`'unsafe-inline'`), lo que quitaría la protección contra XSS. Se prefiere la seguridad a la nota.
-- **SEO (69):** Laravel Cloud marca todas las direcciones `*.laravel.cloud` como no indexables (`noindex`). No depende del código: solo se arregla con un dominio propio. Por eso se conectó `nectara.es`, que ya no lleva esa cabecera (falta volver a medir con Lighthouse en `https://nectara.es`).
+Por qué cambian y por qué no llegan todas a 100 (el detalle va más abajo):
+- **SEO (69 → 100):** Laravel Cloud marca todas las direcciones `*.laravel.cloud` como no indexables (`noindex`). No depende del código: solo se arregla con un dominio propio. En `nectara.es` ya no está esa cabecera y la nota sube a 100.
+- **Prácticas recomendadas (92):** Cloudflare mete en la página un script que la CSP de Nectara bloquea, y Lighthouse lo cuenta como error de consola. Para subir la nota habría que permitir scripts dentro del HTML (`'unsafe-inline'`), lo que quitaría la protección contra XSS. Se prefiere la seguridad a la nota.
 
 Además, axe-core 4.14 (normas WCAG 2.0, 2.1 y 2.2, niveles A y AA) no encuentra ninguna infracción ni en las páginas públicas (`/login`, `/registro` y las tres legales) ni en las privadas (panel, apiarios, ficha de apiario, ficha de colmena, las tres pestañas de MaIA y perfil). En las privadas deja algunos contrastes de color «por revisar»: es el texto que va sobre los paisajes de fondo, porque axe no sabe medir el contraste encima de una imagen.
 
@@ -351,11 +352,11 @@ Además, axe-core 4.14 (normas WCAG 2.0, 2.1 y 2.2, niveles A y AA) no encuentra
 - `frontend/public/robots.txt` deja rastrear todo menos `/api/` y apunta a `sitemap.xml`, que lista las páginas públicas.
 - Cada página tiene su título, su descripción y su URL canónica propia, además de datos estructurados (schema.org) e imagen para compartir en redes (`og-nectara.png`).
 - La propiedad `https://nectara.laravel.cloud` está verificada en **Google Search Console** (tipo «Prefijo de URL») con el archivo `frontend/public/google1e83da7b7b7768cf.html`. **No hay que borrarlo**: sin él, Google deja de reconocer la propiedad.
-- Para `nectara.es` se añade en Search Console una propiedad de tipo **Dominio**. Se verifica con un registro TXT en la zona DNS de Nominalia, cubre también `www` y `http`, y en ella se envía el sitemap `https://nectara.es/sitemap.xml`.
+- `nectara.es` está verificado en Search Console como propiedad de tipo **Dominio** (05/12/2026), que cubre también `www` y `http`. Se verifica con un registro TXT `google-site-verification=...` en la zona DNS de Nominalia (se comprueba con `nslookup -type=TXT nectara.es`). **No hay que borrar ese registro**: Google lo vuelve a comprobar de vez en cuando. En esa propiedad está enviado el sitemap `https://nectara.es/sitemap.xml`.
 
 **Por qué hace falta el dominio propio:** Laravel Cloud añade la cabecera `X-Robots-Tag: noindex, nofollow` a todas las direcciones `*.laravel.cloud`, para que los entornos de prueba no salgan en los buscadores. La cabecera no se puede quitar desde la aplicación. Por eso, buscar `site:nectara.laravel.cloud` en Google no da resultados, y Lighthouse bajaba la nota de SEO a 69 con el aviso «La página no se puede indexar». En un dominio propio Cloud no añade esa cabecera: se comprueba con `curl -I https://nectara.es`, que no debe mostrar `X-Robots-Tag`.
 
-**Por qué Lighthouse da 81 en «Prácticas recomendadas»:** Cloudflare, que está delante de Laravel Cloud, inserta en la página un script propio (`challenge-platform`) escrito dentro del HTML. La política de seguridad de contenidos (CSP) de Nectara solo permite scripts de su propio dominio (`script-src 'self'`, en `backend/app/Http/Middleware/SecurityHeaders.php`), así que el navegador lo bloquea. Eso deja un error en la consola y el aviso de que `StorageType.persistent` está obsoleto, y los dos restan puntos. Se ha decidido no tocarlo: para que pasara habría que permitir scripts dentro del HTML (`'unsafe-inline'`), y eso quitaría la protección contra la inyección de código (XSS), que vale más que la nota. Los avisos del apartado «Confianza y seguridad» de Lighthouse (CSP, HSTS, COOP, X-Frame-Options, Trusted Types) son informativos y no cambian la puntuación.
+**Por qué Lighthouse no da 100 en «Prácticas recomendadas»** (81 en `nectara.laravel.cloud`, 92 en `nectara.es`): Cloudflare, que está delante de Laravel Cloud, inserta en la página un script propio (`challenge-platform`) escrito dentro del HTML. La política de seguridad de contenidos (CSP) de Nectara solo permite scripts de su propio dominio (`script-src 'self'`, en `backend/app/Http/Middleware/SecurityHeaders.php`), así que el navegador lo bloquea. Eso deja un error en la consola y el aviso de que `StorageType.persistent` está obsoleto, y los dos restan puntos. Se ha decidido no tocarlo: para que pasara habría que permitir scripts dentro del HTML (`'unsafe-inline'`), y eso quitaría la protección contra la inyección de código (XSS), que vale más que la nota. Los avisos del apartado «Confianza y seguridad» de Lighthouse (CSP, HSTS, COOP, X-Frame-Options, Trusted Types) son informativos y no cambian la puntuación.
 
 ## 8. Problemas habituales
 
