@@ -333,6 +333,8 @@ Si marcas **Crear tareas automáticamente cada lunes a las 7:00** (debajo del bo
 
 Sirve para apuntar una revisión con las manos ocupadas, junto a la colmena. Arriba, la leyenda plegable **Qué puedes dictar** (púlsala para abrirla) recuerda los datos que MaIA entiende: la colmena (por su código, y el apiario si hay códigos repetidos), la fecha si no es hoy, reina vista, hay puesta, cuadros de cría y de miel, varroa, temperamento, estado general y observaciones. Los botones, el desplegable y la letra de esta pestaña son más grandes que en el resto de la app para usarlos con guantes.
 
+![Revisión por voz](img/manual/revision.png)
+
 1. Pulsa el **micrófono grande**, permite el acceso la primera vez y di la revisión. Por ejemplo: «Colmena S-01: reina vista, hay puesta, seis cuadros de cría y tres de miel, varroa baja, tranquila. Le falta espacio».
 2. Cuando dejas de hablar un momento, o si vuelves a pulsar el micrófono, el dictado termina y el cursor salta al cuadro **Lo que has dictado**. Repásalo, corrige lo que el navegador haya entendido mal y pulsa **Enviar a MaIA**. Hasta entonces no se envía nada ni se gasta ningún uso. Si el navegador no tiene micrófono, escribe la revisión en ese mismo cuadro.
 3. Sale la ficha **Revisión entendida por MaIA** con los datos que ha entendido. Lo que no hayas dicho aparece con una raya. Si MaIA no reconoce la colmena, elígela en el desplegable **Colmena** (también puedes cambiarla).

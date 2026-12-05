@@ -88,6 +88,29 @@
   .texto-legal tr:last-child td {
     @apply border-b-0;
   }
+
+  /* Desplegable para usar con guantes: cada opción de la lista mide 64 px.
+     La lista la pinta el navegador y solo se puede agrandar con el select personalizable
+     (Chrome y Edge 135+, Safari 27). Solo con ratón: en el móvil queda el selector nativo,
+     que ya es grande. Firefox no lo entiende y muestra la lista de siempre */
+  @supports (appearance: base-select) {
+    @media (hover: hover) and (pointer: fine) {
+      .select-guantes,
+      .select-guantes::picker(select) {
+        appearance: base-select;
+      }
+      .select-guantes::picker(select) {
+        @apply rounded-lg border border-borde-control bg-white py-1 shadow-lg;
+      }
+      .select-guantes option {
+        @apply min-h-16 cursor-pointer px-4 text-lg;
+      }
+      .select-guantes option:hover,
+      .select-guantes option:focus-visible {
+        @apply bg-miel-claro;
+      }
+    }
+  }
 }
 
 /* Hoja de libreta donde se apuntan las tareas de MaIA: renglones, margen rojo y agujeros.

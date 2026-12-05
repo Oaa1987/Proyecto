@@ -163,7 +163,7 @@ export default function RevisionPorVoz() {
             <strong>Observaciones</strong>: lo demás que quieras apuntar.
           </li>
         </ul>
-        <p className="mt-3 text-base text-gris">
+        <p className="pr-4 pb-4 pl-9 text-base text-gris">
           Por ejemplo: «Colmena S-01: reina vista, hay puesta, seis cuadros de cría y tres de miel, varroa baja,
           tranquila. Le falta espacio».
         </p>
@@ -255,7 +255,7 @@ export default function RevisionPorVoz() {
               value={propuesta.colmena_id ?? ''}
               onChange={(e) => setPropuesta({ ...propuesta, colmena_id: Number(e.target.value) || null })}
               required
-              className="mt-1 mb-4 block min-h-16 w-full rounded-lg border border-borde-control bg-white px-3 text-lg text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra"
+              className="select-guantes mt-1 mb-4 flex min-h-16 items-center justify-between w-full rounded-lg border border-borde-control bg-white px-3 text-lg text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra"
             >
               <option value="">MaIA no la ha reconocido: elígela</option>
               {colmenas.map((colmena) => (
