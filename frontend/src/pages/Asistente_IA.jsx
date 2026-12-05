@@ -85,8 +85,9 @@ export default function AsistenteIA() {
             aria-selected={activa === pestana.id}
             tabIndex={activa === pestana.id ? 0 : -1}
             onClick={() => setActiva(pestana.id)}
-            // La pestaña activa se marca con una raya debajo (no solo con color) que no ocupa sitio
-            className="relative min-h-12 px-5 text-lg font-bold text-gris hover:text-pizarra aria-selected:text-pizarra after:absolute after:inset-x-0 after:-bottom-px after:border-b-4 after:border-transparent aria-selected:after:border-miel"
+            // La pestaña activa se marca con una raya debajo (no solo con color) que no ocupa sitio.
+            // En pantallas pequeñas y medianas se reparten todo el ancho (flex-1); desde lg, cada una a su tamaño
+            className="relative min-h-12 flex-1 px-5 text-lg lg:flex-none font-bold text-gris hover:text-pizarra aria-selected:text-pizarra after:absolute after:inset-x-0 after:-bottom-px after:border-b-4 after:border-transparent aria-selected:after:border-miel"
           >
             {pestana.texto}
           </button>

@@ -132,10 +132,11 @@ export default function RevisionPorVoz() {
   return (
     <>
       {/* Leyenda: qué se puede decir (los campos del formulario de revisión). Plegada con <details>
-          para que en el móvil el micrófono se vea sin bajar */}
-      <details className="mb-6 max-w-2xl rounded-xl bg-white p-4 shadow-sm">
-        <summary className="cursor-pointer text-lg font-bold">Qué puedes dictar</summary>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-base">
+          para que en el móvil el micrófono se vea sin bajar. La fila que se pulsa mide 64 px de alto
+          (leading-16), como los botones, para poder abrirla con guantes */}
+      <details className="mb-6 max-w-2xl rounded-xl bg-white shadow-sm">
+        <summary className="cursor-pointer px-4 text-lg leading-16 font-bold">Qué puedes dictar</summary>
+        <ul className="list-disc space-y-1 pr-4 pb-4 pl-9 text-base">
           <li>
             <strong>La colmena</strong>, por su código (y el apiario si hay códigos repetidos). Si MaIA no la
             reconoce, la eliges después.
