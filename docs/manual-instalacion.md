@@ -2,7 +2,7 @@
 
 Este manual explica cómo instalar Nectara en un ordenador para desarrollarla o probarla, y cómo se despliega en Laravel Cloud. Está pensado para alguien con conocimientos técnicos básicos: saber abrir una terminal y ejecutar comandos.
 
-La aplicación publicada está en **https://nectara.es** (también responde en `https://nectara.laravel.cloud`, la dirección que da Laravel Cloud).
+La aplicación publicada está en **https://nectara.es**.
 
 ## Índice
 
@@ -226,7 +226,7 @@ cd backend
 php artisan test
 ```
 
-Son pruebas de PHPUnit (más de 100) que comprueban la API: registro e inicio de sesión, que cada usuario solo ve sus propios apiarios y colmenas, corregir y borrar el historial, validaciones, el asistente, el resumen del panel, la cabecera HSTS, etc.
+Son pruebas de PHPUnit (203, en 24 archivos) que comprueban la API: registro e inicio de sesión, que cada usuario solo ve sus propios apiarios y colmenas, corregir y borrar el historial, validaciones, el asistente, el resumen del panel, la cabecera HSTS, etc.
 
 Los tests usan una base de datos SQLite en memoria (lo indica `backend/phpunit.xml`): **no tocan** la base de datos de MySQL.
 
@@ -293,7 +293,7 @@ Sin el scheduler activado, las tareas automáticas de los lunes no se generan.
 
 ### 7.6. Dominio
 
-Cloud da una dirección `*.laravel.cloud` gratuita (Nectara tiene `nectara.laravel.cloud`), que se puede renombrar en **Settings → Network**. Nectara usa además un dominio propio, **`nectara.es`**, registrado en Nominalia (0,61 € el primer año). Ese dominio es lo que permite que Google la indexe ([apartado 7.9](#79-buscadores-seo-y-lighthouse)).
+Cloud da una dirección `*.laravel.cloud` gratuita, que se gestiona en **Settings → Network**. Nectara ya no la usa (se quitó el 6 de diciembre de 2026): solo está en su dominio propio, **`nectara.es`**, registrado en Nominalia (0,61 € el primer año). Ese dominio es lo que permite que Google la indexe ([apartado 7.9](#79-buscadores-seo-y-lighthouse)).
 
 Pasos para conectar un dominio propio:
 1. En **Settings → Network → Add domain**, escribir `nectara.es` y dejar activada la redirección de `www` al dominio sin `www`, que viene por defecto.
@@ -305,7 +305,7 @@ Pasos para conectar un dominio propio:
 3. Un dominio `.es` recién comprado tarda unas horas en activarse en el registro de los `.es` (nic.es). Hasta entonces Cloud no puede verificarlo. Después, la verificación y el certificado HTTPS se hacen solos, normalmente en unos 15 minutos.
 4. Se cambia `APP_URL` a `https://nectara.es` en las variables de entorno ([apartado 5](#5-variables-de-entorno)) y se vuelve a desplegar.
 
-Cloud pone el certificado HTTPS y redirige `http` a `https` sin configurar nada más. `nectara.laravel.cloud` sigue funcionando, pero las URL canónicas, el sitemap y `robots.txt` apuntan a `nectara.es`: es la dirección que deben guardar los buscadores.
+Cloud pone el certificado HTTPS y redirige `http` a `https` sin configurar nada más. Las URL canónicas, el sitemap y `robots.txt` apuntan a `nectara.es`, que es la única dirección de la aplicación.
 
 ### 7.7. Comprobar el despliegue
 
@@ -340,7 +340,7 @@ Cada vez que un administrador borra una cuenta, el log guarda una línea como `A
 | Dirección | Rendimiento | Accesibilidad | Prácticas recomendadas | SEO |
 |---|---|---|---|---|
 | `https://nectara.es` (05/12/2026) | 100 | 100 | 92 | 100 |
-| `nectara.laravel.cloud` (04/12/2026, antes del dominio propio) | 98 | 100 | 81 | 69 |
+| Dirección `*.laravel.cloud` de Cloud (04/12/2026, antes del dominio propio; ya retirada) | 98 | 100 | 81 | 69 |
 
 Por qué cambian y por qué no llegan todas a 100 (el detalle va más abajo):
 - **SEO (69 → 100):** Laravel Cloud marca todas las direcciones `*.laravel.cloud` como no indexables (`noindex`). No depende del código: solo se arregla con un dominio propio. En `nectara.es` ya no está esa cabecera y la nota sube a 100.
@@ -351,12 +351,12 @@ Además, axe-core 4.14 (normas WCAG 2.0, 2.1 y 2.2, niveles A y AA) no encuentra
 **Lo que tiene Nectara para los buscadores:**
 - `frontend/public/robots.txt` deja rastrear todo menos `/api/` y apunta a `sitemap.xml`, que lista las páginas públicas.
 - Cada página tiene su título, su descripción y su URL canónica propia, además de datos estructurados (schema.org) e imagen para compartir en redes (`og-nectara.png`).
-- La propiedad `https://nectara.laravel.cloud` está verificada en **Google Search Console** (tipo «Prefijo de URL») con el archivo `frontend/public/google1e83da7b7b7768cf.html`. **No hay que borrarlo**: sin él, Google deja de reconocer la propiedad.
+- Antes del dominio propio, la dirección de Cloud se verificó en **Google Search Console** (tipo «Prefijo de URL») con el archivo `frontend/public/google1e83da7b7b7768cf.html`. Al quitar esa dirección, esa propiedad ya no sirve.
 - `nectara.es` está verificado en Search Console como propiedad de tipo **Dominio** (05/12/2026), que cubre también `www` y `http`. Se verifica con un registro TXT `google-site-verification=...` en la zona DNS de Nominalia (se comprueba con `nslookup -type=TXT nectara.es`). **No hay que borrar ese registro**: Google lo vuelve a comprobar de vez en cuando. En esa propiedad está enviado el sitemap `https://nectara.es/sitemap.xml`.
 
-**Por qué hace falta el dominio propio:** Laravel Cloud añade la cabecera `X-Robots-Tag: noindex, nofollow` a todas las direcciones `*.laravel.cloud`, para que los entornos de prueba no salgan en los buscadores. La cabecera no se puede quitar desde la aplicación. Por eso, buscar `site:nectara.laravel.cloud` en Google no da resultados, y Lighthouse bajaba la nota de SEO a 69 con el aviso «La página no se puede indexar». En un dominio propio Cloud no añade esa cabecera: se comprueba con `curl -I https://nectara.es`, que no debe mostrar `X-Robots-Tag`.
+**Por qué hace falta el dominio propio:** Laravel Cloud añade la cabecera `X-Robots-Tag: noindex, nofollow` a todas las direcciones `*.laravel.cloud`, para que los entornos de prueba no salgan en los buscadores. La cabecera no se puede quitar desde la aplicación. Por eso Google no la indexaba y Lighthouse bajaba la nota de SEO a 69 con el aviso «La página no se puede indexar». En un dominio propio Cloud no añade esa cabecera: se comprueba con `curl -I https://nectara.es`, que no debe mostrar `X-Robots-Tag`.
 
-**Por qué Lighthouse no da 100 en «Prácticas recomendadas»** (81 en `nectara.laravel.cloud`, 92 en `nectara.es`): Cloudflare, que está delante de Laravel Cloud, inserta en la página un script propio (`challenge-platform`) escrito dentro del HTML. La política de seguridad de contenidos (CSP) de Nectara solo permite scripts de su propio dominio (`script-src 'self'`, en `backend/app/Http/Middleware/SecurityHeaders.php`), así que el navegador lo bloquea. Eso deja un error en la consola y el aviso de que `StorageType.persistent` está obsoleto, y los dos restan puntos. Se ha decidido no tocarlo: para que pasara habría que permitir scripts dentro del HTML (`'unsafe-inline'`), y eso quitaría la protección contra la inyección de código (XSS), que vale más que la nota. Los avisos del apartado «Confianza y seguridad» de Lighthouse (CSP, HSTS, COOP, X-Frame-Options, Trusted Types) son informativos y no cambian la puntuación.
+**Por qué Lighthouse no da 100 en «Prácticas recomendadas»** (81 en la dirección de Cloud, 92 en `nectara.es`): Cloudflare, que está delante de Laravel Cloud, inserta en la página un script propio (`challenge-platform`) escrito dentro del HTML. La política de seguridad de contenidos (CSP) de Nectara solo permite scripts de su propio dominio (`script-src 'self'`, en `backend/app/Http/Middleware/SecurityHeaders.php`), así que el navegador lo bloquea. Eso deja un error en la consola y el aviso de que `StorageType.persistent` está obsoleto, y los dos restan puntos. Se ha decidido no tocarlo: para que pasara habría que permitir scripts dentro del HTML (`'unsafe-inline'`), y eso quitaría la protección contra la inyección de código (XSS), que vale más que la nota. Los avisos del apartado «Confianza y seguridad» de Lighthouse (CSP, HSTS, COOP, X-Frame-Options, Trusted Types) son informativos y no cambian la puntuación.
 
 ## 8. Problemas habituales
 

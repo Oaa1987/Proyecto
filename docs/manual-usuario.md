@@ -259,6 +259,8 @@ Puedes filtrarlos:
 - **Mostrar:** Todo, o un solo panal (Reinas, Revisiones, Tratamientos o Alimentación).
 - **Desde** y **Hasta:** un periodo de fechas, que se aplica a todos los panales.
 
+**Corregir o borrar un registro:** pulsa el título de su panal (por ejemplo, **Revisiones (3)**) y elige **Corregir** o **Borrar**. Si el panal tiene varios registros, elige cuál en la lista (solo salen los que deja ver el filtro de fechas). **Corregir** abre el mismo formulario con los datos ya puestos; **Borrar** pide confirmación y no se puede deshacer.
+
 ### 6.7. Eliminar una colmena
 
 1. En la ficha, pulsa **⋯** y elige **Eliminar colmena**. Se abre un aviso.
@@ -410,7 +412,7 @@ Tu navegador no admite el dictado por voz. Usa Chrome o Edge, o escribe la pregu
 Pedir tareas suele tardar menos de 20 segundos. Si sale «MaIA no ha podido preparar las tareas ahora mismo», el servicio de IA tiene mucha demanda; no se te descuenta ese uso. Espera un poco y vuelve a preguntar o a pedir las tareas. Para no gastar el servicio, cada cuenta puede hacer como mucho 10 peticiones a MaIA por minuto, contando preguntas, revisiones dictadas y tareas.
 
 **¿Cómo corrijo una revisión, un tratamiento o una alimentación mal apuntados?**
-De momento no se pueden editar ni borrar una vez guardados. Lo que sí se puede editar es el apiario, la colmena y la fecha de fin de un tratamiento en curso.
+En la ficha de la colmena, pulsa el título del panal del historial (Revisiones, Tratamientos, Alimentación o Reinas) y elige **Corregir** o **Borrar** ([apartado 6.6](#66-historial)).
 
 **¿Dónde están el aviso legal, la privacidad y las cookies?**
 Los enlaces están en el pie de todas las páginas.
