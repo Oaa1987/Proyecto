@@ -86,6 +86,33 @@ class TareaTest extends TestCase
         });
     }
 
+    public function test_como_mucho_5_tareas_y_cada_una_de_una_colmena_distinta(): void
+    {
+        $user = User::factory()->create();
+        $colmenas = Colmena::factory()->count(6)->for(Apiario::factory()->for($user))->create();
+
+        $propuestas = [
+            ['titulo' => 'Revisar la primera', 'colmena_id' => $colmenas[0]->id],
+            ['titulo' => 'Tratar la primera otra vez', 'colmena_id' => $colmenas[0]->id],
+            ['titulo' => 'Comprar candi', 'colmena_id' => null],
+            ['titulo' => 'Limpiar el apiario', 'colmena_id' => null],
+        ];
+        foreach ($colmenas->slice(1) as $colmena) {
+            $propuestas[] = ['titulo' => 'Revisar '.$colmena->codigo, 'colmena_id' => $colmena->id];
+        }
+        $this->iaResponde(json_encode($propuestas));
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/tareas/generar')
+            ->assertCreated()
+            ->assertJsonCount(5);
+
+        // La colmena repetida sobra; las generales (sin colmena) no cuentan como repetidas
+        $this->assertDatabaseMissing('tareas', ['titulo' => 'Tratar la primera otra vez']);
+        $this->assertDatabaseHas('tareas', ['titulo' => 'Limpiar el apiario']);
+        $this->assertDatabaseCount('tareas', 5);
+    }
+
     public function test_con_50_pendientes_no_llama_a_la_ia_ni_guarda_mas(): void
     {
         $user = User::factory()->create();
@@ -124,6 +151,21 @@ class TareaTest extends TestCase
             ->postJson('/api/tareas/generar')
             ->assertServiceUnavailable();
 
+        $this->assertDatabaseCount('tareas', 0);
+    }
+
+    public function test_si_la_ia_no_contesta_a_tiempo_da_503_y_devuelve_el_uso(): void
+    {
+        config(['services.openrouter.key' => 'clave-de-prueba']);
+        // Lo que pasa cuando se acaba el timeout de 19 s: la conexión falla
+        Http::fake(['openrouter.ai/*' => Http::failedConnection()]);
+        $user = User::factory()->create(['plan' => 'gratis']);
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/tareas/generar')
+            ->assertServiceUnavailable();
+
+        $this->assertSame(0, $user->fresh()->usos_ia);
         $this->assertDatabaseCount('tareas', 0);
     }
 

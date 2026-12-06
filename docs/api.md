@@ -133,7 +133,7 @@ Se crea desde la colmena y se corrige o borra por su id. En una colmena **muerta
 | POST | `/asistente/revision` | `ia` | MaIA interpreta una revisión dictada (`dictado`, hasta 300 caracteres). **No guarda nada**: devuelve `{ propuesta, colmenas }`, con la propuesta ya revisada (una colmena ajena o un valor fuera de lista se quedan en `null`) y las colmenas propias para elegir. Se guarda después con `POST /colmenas/{colmena}/revisiones` |
 | DELETE | `/asistente/{id}` | — | Borra una consulta propia (204). Si es de otro usuario, 404 |
 | GET | `/tareas` | — | Lista de tareas del usuario; las pendientes, por apiario y colmena (las sin colmena al final) y después por fecha |
-| POST | `/tareas/generar` | `ia` | MaIA propone tareas a partir de los datos (`peticion` opcional). Como mucho 8 por vez y 50 pendientes |
+| POST | `/tareas/generar` | `ia` | MaIA propone tareas a partir de los datos (`peticion` opcional). Como mucho 5 por vez, cada una de una colmena distinta (las generales, con `colmena_id` null, no cuentan), y 50 pendientes |
 | PUT | `/tareas/automaticas` | — | Activa o desactiva las tareas semanales automáticas (`activas: true/false`) |
 | PATCH | `/tareas/{tarea}` | — | Marca una tarea como hecha o pendiente (`hecha`) |
 | DELETE | `/tareas/{tarea}` | — | Borra una tarea |

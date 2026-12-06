@@ -60,9 +60,9 @@ export default function TareasMaIA() {
     setAviso('')
 
     try {
-      // La IA puede tardar más que los 10 s generales de client.js: a esta petición le damos 100 s
-      // (el servidor corta a los 95 s y así llega su mensaje de error antes que el del navegador)
-      const { data } = await api.post('/tareas/generar', { peticion }, { timeout: 100000 })
+      // La IA puede tardar más que los 10 s generales de client.js: a esta petición le damos 30 s
+      // (el servidor corta a los 19 s y así llega su mensaje de error antes que el del navegador)
+      const { data } = await api.post('/tareas/generar', { peticion }, { timeout: 30000 })
       setAviso(
         data.length === 0
           ? 'MaIA no ha encontrado nada pendiente en tus colmenas.'

@@ -224,9 +224,9 @@ function Consultas() {
     setRespuesta('')
 
     try {
-      // La IA puede tardar más que los 10 s generales de client.js: a esta petición le damos 100 s
-      // (el servidor corta a los 95 s y así llega su mensaje de error antes que el del navegador)
-      const { data } = await api.post('/asistente', { pregunta: texto }, { timeout: 100000 })
+      // La IA puede tardar más que los 10 s generales de client.js: a esta petición le damos 30 s
+      // (el servidor corta a los 19 s y así llega su mensaje de error antes que el del navegador)
+      const { data } = await api.post('/asistente', { pregunta: texto }, { timeout: 30000 })
       setRespuesta(data.respuesta)
       // La nueva va la primera, con el id que le da el servidor (hace falta para poder borrarla)
       // y created_at de ahora para mostrar su fecha como las demás.

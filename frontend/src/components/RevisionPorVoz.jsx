@@ -88,8 +88,8 @@ export default function RevisionPorVoz() {
     setPropuesta(null)
 
     try {
-      // Como en Consultas: 100 s, más que los 95 s en los que corta el servidor
-      const { data } = await api.post('/asistente/revision', { dictado: texto }, { timeout: 100000 })
+      // Como en Consultas: 30 s, más que los 19 s en los que corta el servidor
+      const { data } = await api.post('/asistente/revision', { dictado: texto }, { timeout: 30000 })
       setPropuesta(data.propuesta)
       setColmenas(data.colmenas)
     } catch (err) {

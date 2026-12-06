@@ -303,7 +303,7 @@ Al acabarlos, MaIA deja de responder y avisa de que pidas al administrador que p
 
 1. Si quieres, escribe en **¿Qué necesitas?** lo que te interesa, por ejemplo «¿qué tengo que hacer esta semana?» o «prepara la invernada». Si lo dejas vacío, MaIA busca lo pendiente para los próximos días.
 2. Pulsa **Pedir tareas a MaIA**. Puede tardar unos segundos.
-3. MaIA añade **hasta 8 tareas** y un aviso dice cuántas. Si no encuentra nada pendiente, también te lo dice.
+3. MaIA añade **hasta 5 tareas**, cada una de una colmena distinta (las tareas generales, sin colmena, pueden ser varias), y un aviso dice cuántas. Si no encuentra nada pendiente, también te lo dice.
 
 Cada tarea tiene un título y, si MaIA los da, una explicación, una fecha y la colmena a la que se refiere. Pulsa la colmena para ir a su ficha. Si la fecha ya ha pasado y la tarea sigue pendiente, sale en rojo como **Atrasada**.
 
@@ -407,7 +407,7 @@ Comprueba tu conexión a internet y vuelve a intentarlo.
 Tu navegador no admite el dictado por voz. Usa Chrome o Edge, o escribe la pregunta o la revisión.
 
 **MaIA tarda mucho o da un error.**
-Pedir tareas suele tardar menos de un minuto. Si sale «El servidor está tardando demasiado en responder», el servicio de IA tiene mucha demanda. Espera un poco y vuelve a preguntar o a pedir las tareas. Para no gastar el servicio, cada cuenta puede hacer como mucho 10 peticiones a MaIA por minuto, contando preguntas, revisiones dictadas y tareas.
+Pedir tareas suele tardar menos de 20 segundos. Si sale «MaIA no ha podido preparar las tareas ahora mismo», el servicio de IA tiene mucha demanda; no se te descuenta ese uso. Espera un poco y vuelve a preguntar o a pedir las tareas. Para no gastar el servicio, cada cuenta puede hacer como mucho 10 peticiones a MaIA por minuto, contando preguntas, revisiones dictadas y tareas.
 
 **¿Cómo corrijo una revisión, un tratamiento o una alimentación mal apuntados?**
 De momento no se pueden editar ni borrar una vez guardados. Lo que sí se puede editar es el apiario, la colmena y la fecha de fin de un tratamiento en curso.

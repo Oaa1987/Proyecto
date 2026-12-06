@@ -30,9 +30,10 @@ class AsistenteIAService
         .'Propón tareas concretas de manejo apícola para el usuario, en español, a partir de su petición y de sus datos: '
         .'colmenas sin revisar desde hace tiempo, varroa alta, reina no vista o sin puesta, tratamientos que terminan, '
         .'alimentación según la época del año. Basa cada tarea en los datos; no inventes colmenas. '
-        .'Responde SOLO con un array JSON, sin texto antes ni después, con como mucho 8 objetos de esta forma: '
+        .'Responde SOLO con un array JSON, sin texto antes ni después, con como mucho '.self::MAXIMO_TAREAS.' objetos de esta forma: '
         .'{"titulo": "verbo + qué hacer, máximo 80 caracteres", "detalle": "por qué, en una frase, o null", '
         .'"fecha": "AAAA-MM-DD para cuándo, o null", "colmena_id": id numérico de la colmena de los datos, o null si es general}. '
+        .'Cada tarea, de una colmena distinta: no repitas colmena_id (las generales, con null, no cuentan). '
         .'No repitas ninguna de las tareas pendientes que ya tiene, ni con otras palabras. '
         .'Si no hay nada nuevo que hacer, responde [].';
 
@@ -53,8 +54,8 @@ class AsistenteIAService
         'temperamento' => ['tranquila', 'normal', 'agresiva'],
     ];
 
-    // Más tareas de golpe no se leen; y así una respuesta enorme de la IA no llena la base de datos
-    private const MAXIMO_TAREAS = 8;
+    // Más tareas de golpe no se leen, y con pocas la IA contesta antes de que el nginx de Cloud corte a los 20 s
+    private const MAXIMO_TAREAS = 5;
 
     // Tope de pendientes: más no se gestionan, y así nadie llena la base de datos ni gasta IA sin fin
     public const MAXIMO_PENDIENTES = 50;
@@ -135,7 +136,12 @@ class AsistenteIAService
         }
 
         $tareas = [];
-        foreach (array_slice($propuestas, 0, self::MAXIMO_TAREAS) as $propuesta) {
+        $colmenasUsadas = [];
+        foreach ($propuestas as $propuesta) {
+            if (count($tareas) === self::MAXIMO_TAREAS) {
+                break;
+            }
+
             $titulo = is_array($propuesta) ? trim((string) ($propuesta['titulo'] ?? '')) : '';
             if ($titulo === '') {
                 continue;
@@ -144,13 +150,22 @@ class AsistenteIAService
             $fecha = $propuesta['fecha'] ?? null;
             $colmena = $propuesta['colmena_id'] ?? null;
             $detalle = trim((string) ($propuesta['detalle'] ?? ''));
+            $colmenaId = is_numeric($colmena) && in_array((int) $colmena, $colmenasDelUsuario, true) ? (int) $colmena : null;
+
+            // Una tarea por colmena: si la IA repite colmena, sobra
+            if ($colmenaId !== null && in_array($colmenaId, $colmenasUsadas, true)) {
+                continue;
+            }
+            if ($colmenaId !== null) {
+                $colmenasUsadas[] = $colmenaId;
+            }
 
             $tareas[] = [
                 'titulo' => mb_substr($titulo, 0, 255),
                 'detalle' => $detalle === '' ? null : mb_substr($detalle, 0, 1000),
                 // Solo fechas reales con formato AAAA-MM-DD; cualquier otra cosa, sin fecha
                 'fecha' => is_string($fecha) && $this->esFechaValida($fecha) ? $fecha : null,
-                'colmena_id' => is_numeric($colmena) && in_array((int) $colmena, $colmenasDelUsuario, true) ? (int) $colmena : null,
+                'colmena_id' => $colmenaId,
             ];
         }
 
@@ -294,10 +309,10 @@ class AsistenteIAService
                 'HTTP-Referer' => config('app.url'),
                 'X-Title' => 'Nectara',
             ])
-            // Los modelos gratuitos a veces están en cola: 95 s, por debajo de los ~100 s en que corta Cloudflare
-            // (delante de Laravel Cloud) y de los 100 s que espera el navegador.
+            // El nginx de Laravel Cloud corta a los 20 s con un 504 (visto en sus logs el 06/12): a los 19 s cortamos
+            // nosotros, así el usuario ve el mensaje de MaIA y recupera el uso.
             // En el comando de los lunes nadie espera la respuesta: ahí se le dan 3 minutos
-            ->timeout(app()->runningInConsole() ? 180 : 95)
+            ->timeout(app()->runningInConsole() ? 180 : 19)
             ->post(config('services.openrouter.url'), [
                 'model' => config('services.openrouter.model'),
                 'messages' => [
