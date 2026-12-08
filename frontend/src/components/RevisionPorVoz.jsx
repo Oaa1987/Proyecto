@@ -6,6 +6,7 @@ import { mensajeDeError } from '../api/errores'
 import { useAuth } from '../context/useAuth'
 import { estadosGenerales, formatearFecha, nivelesVarroa, temperamentos } from '../datos/revisiones'
 import useDictado from './useDictado'
+import AvisoNavegador from './AvisoNavegador'
 
 // Revisiones que se ven en el registro (el backend también manda solo las 20 últimas)
 const MAX_REGISTRO = 20
@@ -195,6 +196,7 @@ export default function RevisionPorVoz() {
             </span>
           </div>
         )}
+        <AvisoNavegador />
 
         {/* Lo dictado se ve y se puede corregir antes de enviarlo; sin micrófono, se escribe aquí */}
         <div>

@@ -406,7 +406,7 @@ La sesión ha terminado: ha caducado, o se han borrado los datos de navegación 
 Comprueba tu conexión a internet y vuelve a intentarlo.
 
 **No veo el botón del micrófono en MaIA.**
-Tu navegador no admite el dictado por voz. Usa Chrome o Edge, o escribe la pregunta o la revisión.
+Tu navegador no admite el dictado por voz. Usa Chrome o Edge, o escribe la pregunta o la revisión. Si no usas Chrome ni Edge, MaIA lo avisa con una alerta amarilla en las pestañas Consultas y Revisión: algunos navegadores lo traen desactivado y se puede activar en su configuración.
 
 **MaIA tarda mucho o da un error.**
 Pedir tareas suele tardar menos de 20 segundos. Si sale «MaIA no ha podido preparar las tareas ahora mismo», el servicio de IA tiene mucha demanda; no se te descuenta ese uso. Espera un poco y vuelve a preguntar o a pedir las tareas. Para no gastar el servicio, cada cuenta puede hacer como mucho 10 peticiones a MaIA por minuto, contando preguntas, revisiones dictadas y tareas.

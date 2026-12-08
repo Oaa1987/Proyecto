@@ -8,6 +8,7 @@ import { mensajeDeError } from '../api/errores'
 import RevisionPorVoz from '../components/RevisionPorVoz'
 import TareasMaIA from '../components/TareasMaIA'
 import useDictado from '../components/useDictado'
+import AvisoNavegador from '../components/AvisoNavegador'
 import { useAuth } from '../context/useAuth'
 
 // Consultas anteriores que se ven como mucho (el backend también manda solo las 10 últimas)
@@ -316,6 +317,7 @@ function Consultas() {
             </span>
           </div>
         )}
+        <AvisoNavegador />
       </form>
 
       {/* aria-live: el lector de pantalla lee la respuesta cuando llega */}
