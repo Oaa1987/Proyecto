@@ -5,8 +5,9 @@ import { TriangleAlert } from 'lucide-react'
 const marcas = navigator.userAgentData?.brands?.map((b) => b.brand) ?? []
 const esChromeOEdge = marcas.includes('Google Chrome') || marcas.includes('Microsoft Edge')
 
-// Alerta de MaIA (Consultas y Revisión): el dictado por voz solo está probado en Chrome y Edge
-export default function AvisoNavegador() {
+// Alerta de MaIA (Consultas y Revisión): el dictado por voz solo está probado en Chrome y Edge.
+// conEscribir: en Consultas se puede escribir la pregunta; Revisión es para dictar, no se ofrece
+export default function AvisoNavegador({ conEscribir = true }) {
   if (esChromeOEdge) {
     return null
   }
@@ -16,7 +17,7 @@ export default function AvisoNavegador() {
       <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
       <p>
         El dictado por voz solo funciona en Chrome y Edge. En este navegador, revisa en su configuración si permite el
-        dictado y el micrófono, o escribe el texto.
+        dictado y el micrófono{conEscribir ? ', o escribe el texto' : ''}.
       </p>
     </div>
   )

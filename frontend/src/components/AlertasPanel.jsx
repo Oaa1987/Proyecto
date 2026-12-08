@@ -14,8 +14,9 @@ const NIVELES = {
 // El nivel se ordena por urgencia, no por orden alfabético
 const PESO_NIVEL = { alta: 0, media: 1, baja: 2 }
 
+// En el móvil no caben las cuatro: Apiario se oculta y su nombre pasa debajo de la colmena
 const COLUMNAS = [
-  { campo: 'apiario', titulo: 'Apiario' },
+  { campo: 'apiario', titulo: 'Apiario', clases: 'hidden sm:table-cell' },
   { campo: 'colmena', titulo: 'Colmena' },
   { campo: 'texto', titulo: 'Alerta generada' },
   { campo: 'nivel', titulo: 'Nivel de alerta' },
@@ -128,7 +129,7 @@ export default function AlertasPanel() {
         <table className="w-full text-left text-sm">
           <thead className="border-b border-borde-control">
             <tr>
-              {COLUMNAS.map(({ campo, titulo }) => {
+              {COLUMNAS.map(({ campo, titulo, clases = '' }) => {
                 const activa = orden?.campo === campo
                 const Flecha = !activa ? ArrowUpDown : orden.sentido === 'asc' ? ArrowUp : ArrowDown
                 return (
@@ -137,7 +138,7 @@ export default function AlertasPanel() {
                     key={campo}
                     scope="col"
                     aria-sort={activa ? (orden.sentido === 'asc' ? 'ascending' : 'descending') : undefined}
-                    className="p-0"
+                    className={`p-0 ${clases}`}
                   >
                     {/* Un botón (no un th con onClick) para que se pueda ordenar también con el teclado */}
                     <button
@@ -164,8 +165,13 @@ export default function AlertasPanel() {
                   className="border-b border-borde last:border-0"
                 >
                   {/* Tareas y límites de la cuenta no son de una colmena: llegan a null */}
-                  <td className="p-3">{alerta.apiario ?? '—'}</td>
-                  <td className="p-3 font-bold whitespace-nowrap">{alerta.colmena ?? '—'}</td>
+                  <td className="hidden p-3 sm:table-cell">{alerta.apiario ?? '—'}</td>
+                  <td className="p-3 font-bold whitespace-nowrap">
+                    {alerta.colmena ?? '—'}
+                    {alerta.apiario && (
+                      <span className="block font-normal whitespace-normal text-gris sm:hidden">{alerta.apiario}</span>
+                    )}
+                  </td>
                   <td className="p-3">
                     {/* El texto es el enlace: lleva a la ficha o la página que toca */}
                     <Link to={alerta.enlace} className="text-pizarra underline hover:text-miel-oscuro">

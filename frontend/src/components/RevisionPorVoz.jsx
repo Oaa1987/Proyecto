@@ -196,7 +196,7 @@ export default function RevisionPorVoz() {
             </span>
           </div>
         )}
-        <AvisoNavegador />
+        <AvisoNavegador conEscribir={false} />
 
         {/* Lo dictado se ve y se puede corregir antes de enviarlo; sin micrófono, se escribe aquí */}
         <div>
