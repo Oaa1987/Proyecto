@@ -23,6 +23,8 @@ CREATE TABLE users (
     password          VARCHAR(255) NOT NULL,
     remember_token    VARCHAR(100) NULL,
     rol               ENUM('apicultor','admin') NOT NULL DEFAULT 'apicultor',
+    plan              VARCHAR(10) NOT NULL DEFAULT 'gratis',  -- gratis | premium (lo cambia el administrador)
+    usos_ia           SMALLINT UNSIGNED NOT NULL DEFAULT 0,   -- usos de MaIA gastados en la cuenta gratuita
     tareas_automaticas BOOLEAN NOT NULL DEFAULT FALSE,  -- MaIA propone tareas cada semana
     created_at        TIMESTAMP NULL,
     updated_at        TIMESTAMP NULL
@@ -95,6 +97,7 @@ CREATE TABLE revisiones (
     temperamento   ENUM('tranquila','normal','agresiva') NULL,
     estado_general ENUM('bueno','regular','malo') NOT NULL DEFAULT 'bueno',
     observaciones  TEXT NULL,
+    dictada        BOOLEAN NOT NULL DEFAULT FALSE,   -- revisión dictada por voz en MaIA
     created_at     TIMESTAMP NULL,
     updated_at     TIMESTAMP NULL,
     CONSTRAINT fk_revisiones_colmena FOREIGN KEY (colmena_id)
