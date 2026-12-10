@@ -356,7 +356,6 @@ function Consultas() {
       {anteriores.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-4 text-xl">Consultas anteriores</h2>
-          <p className="mb-1 text-sm text-gris">Se muestran las últimas 10 consultas.</p>
           <ul className="grid gap-3">
             {anteriores.map((consulta, i) => (
               <li key={consulta.id} className="flex items-start gap-2 rounded-xl bg-white p-4 shadow-sm">

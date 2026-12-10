@@ -199,10 +199,8 @@ export default function RevisionPorVoz() {
         <AvisoNavegador conEscribir={false} />
 
         {/* Lo dictado se ve y se puede corregir antes de enviarlo; sin micrófono, se escribe aquí */}
+        {/* La etiqueta va debajo del cuadro; htmlFor la sigue uniendo a él para el lector de pantalla */}
         <div>
-          <label htmlFor="dictado" className="block text-base font-bold text-gris">
-            {disponible ? 'Lo que has dictado (puedes corregirlo):' : 'Escribe la revisión:'}
-          </label>
           <textarea
             id="dictado"
             ref={cuadroDictado}
@@ -211,8 +209,11 @@ export default function RevisionPorVoz() {
             required
             maxLength={300}
             rows={3}
-            className="mt-1 block w-full rounded-lg border border-borde-control bg-white p-3 text-lg text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra"
+            className="block w-full rounded-lg border border-borde-control bg-white p-3 text-lg text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra"
           />
+          <label htmlFor="dictado" className="mt-1 block text-base font-bold text-gris">
+            {disponible ? 'Lo que has dictado (puedes corregirlo):' : 'Escribe la revisión:'}
+          </label>
         </div>
         <button
           type="submit"
