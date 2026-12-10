@@ -201,15 +201,15 @@ El último administrador no puede borrar su propia cuenta desde Perfil: antes ha
 | `LOG_LEVEL` | `debug` | `notice` | Qué se guarda en el log. `notice` y no `error`: así queda anotado qué administrador borró cada cuenta |
 | `DB_*` | los de XAMPP | los pone Cloud | Conexión a la base de datos |
 | `OPENROUTER_API_KEY` | opcional | obligatoria | Clave del servicio de IA |
-| `OPENROUTER_MODEL` | `openrouter/free` | `baidu/ernie-5.5-flash-preview:free` | Modelo de IA que usa MaIA. Cada respuesta debe llegar en menos de 19 s; si el modelo tarda más, probar uno más rápido. Con `nvidia/nemotron-3-ultra-550b-a55b:free` «Pedir tareas» no llegaba a tiempo |
+| `OPENROUTER_MODEL` | `anthropic/claude-haiku-5.5` | `anthropic/claude-haiku-5.5` | Modelo de IA que usa MaIA: Claude Haiku 5.5, de Anthropic, a través de OpenRouter. Es de pago por uso (0,10 $ por millón de tokens de entrada y 0,50 $ por millón de salida; medido el 10/12/2026: unos 0,0005 $ por petición de «Pedir tareas» con 17 colmenas, de 8 a 13 s) y cada respuesta debe llegar en menos de 19 s |
 
 **Sobre la clave de IA:**
-- Se consigue gratis en https://openrouter.ai, en **Keys**. Conviene ponerle un límite de gasto.
+- Se consigue en https://openrouter.ai, en **Keys**. El modelo es de pago: hay que cargar créditos antes en **Settings → Credits** (sin saldo, OpenRouter responde 402 y MaIA dice que no está disponible). Conviene ponerle a la clave un límite de gasto.
 - Va **solo** en el `.env` o en el panel de Cloud: nunca en el código ni en un commit. El `.env` está en el `.gitignore`.
 - Sin clave, el resto de la aplicación funciona igual, pero MaIA no llama a la IA:
   - **En local**, contesta con un mensaje de «modo prueba» que repite la pregunta. Así se puede probar la pantalla sin clave.
   - **En producción** (`APP_ENV=production`), responde «El asistente no está disponible ahora mismo» y anota `Falta OPENROUTER_API_KEY` en el log. No guarda la consulta.
-- Los modelos gratuitos a veces tienen cola: el backend espera hasta 19 segundos la respuesta, porque el nginx de Laravel Cloud corta las peticiones a los 20 s con un error 504 (comprobado en sus logs). Si la IA no contesta a tiempo, MaIA muestra su mensaje de error y devuelve el uso.
+- El backend espera hasta 19 segundos la respuesta, porque el nginx de Laravel Cloud corta las peticiones a los 20 s con un error 504 (comprobado en sus logs). Si la IA no contesta a tiempo, MaIA muestra su mensaje de error y devuelve el uso.
 
 ### Frontend (`frontend/.env`)
 
@@ -369,7 +369,7 @@ Además, axe-core 4.14 (normas WCAG 2.0, 2.1 y 2.2, niveles A y AA) no encuentra
 | La versión compilada llama a `C:/Program Files/Git/api` | Se compiló desde Git Bash | Compilar desde PowerShell |
 | Error «No application encryption key has been specified» | Falta `APP_KEY` | `php artisan key:generate` |
 | En local, MaIA contesta «Modo prueba…» | No hay `OPENROUTER_API_KEY` en el `.env` | Añadir la clave al `.env` |
-| En producción, MaIA dice «no está disponible» siempre | Falta la clave (el log dice `Falta OPENROUTER_API_KEY`), la clave es incorrecta (401) o el modelo ya no existe (404) | Revisar en **Logs** de Cloud el mensaje `Asistente IA:`, corregir la variable y volver a desplegar |
-| MaIA tarda mucho o da error de tiempo | Cola del modelo gratuito | Volver a preguntar pasado un rato, o cambiar `OPENROUTER_MODEL` |
+| En producción, MaIA dice «no está disponible» siempre | Falta la clave (el log dice `Falta OPENROUTER_API_KEY`), la clave es incorrecta (401), no quedan créditos (402) o el modelo ya no existe (404) | Revisar en **Logs** de Cloud el mensaje `Asistente IA:`, corregir la variable y volver a desplegar |
+| MaIA tarda mucho o da error de tiempo | El modelo está saturado o es demasiado lento | Volver a preguntar pasado un rato, o cambiar `OPENROUTER_MODEL` por uno más rápido |
 | Demasiados intentos al iniciar sesión | Límite de 6 intentos por minuto | Esperar un minuto |
 | El dictado por voz no aparece | El navegador no lo admite | Usar Chrome o Edge |

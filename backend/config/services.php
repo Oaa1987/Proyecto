@@ -38,8 +38,8 @@ return [
     // IA del asistente. La clave solo vive en el .env del backend, nunca en el frontend
     'openrouter' => [
         'key' => env('OPENROUTER_API_KEY'),
-        // Si no se indica modelo, openrouter/free elige uno gratuito que esté disponible
-        'model' => env('OPENROUTER_MODEL', 'openrouter/free'),
+        // Claude Haiku 5.5 (Anthropic): responde dentro del límite de 19 s de Laravel Cloud
+        'model' => env('OPENROUTER_MODEL', 'anthropic/claude-haiku-5.5'),
         'url' => 'https://openrouter.ai/api/v1/chat/completions',
     ],
 

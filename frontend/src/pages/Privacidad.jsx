@@ -105,9 +105,8 @@ export default function Privacidad() {
         Cuando usas el asistente, estás hablando con un sistema de inteligencia artificial, no con una
         persona. Para responder, Nectara envía tu pregunta y los datos de tus apiarios y colmenas,{' '}
         <strong>nunca tu nombre, tu email ni la ubicación de tus apiarios</strong>, a OpenRouter, un
-        intermediario que la reenvía al modelo de IA que genera la respuesta. Con los modelos gratuitos, el
-        proveedor del modelo puede guardar las preguntas y usarlas para mejorar sus servicios: no escribas en
-        el asistente datos personales.
+        intermediario que la reenvía al modelo de IA que genera la respuesta: Claude Haiku 5.5, de Anthropic.
+        No escribas en el asistente datos personales.
       </p>
       <p>
         Si enciendes <strong>Crear tareas automáticamente cada lunes</strong>, Nectara envía esos mismos datos
@@ -139,6 +138,11 @@ export default function Privacidad() {
             <tr>
               <td>OpenRouter, Inc.</td>
               <td>Intermediario del servicio de IA del asistente</td>
+              <td>Estados Unidos (transferencia internacional de datos)</td>
+            </tr>
+            <tr>
+              <td>Anthropic, PBC</td>
+              <td>Modelo de IA del asistente (Claude Haiku 5.5)</td>
               <td>Estados Unidos (transferencia internacional de datos)</td>
             </tr>
           </tbody>
