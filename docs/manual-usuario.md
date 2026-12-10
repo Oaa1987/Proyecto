@@ -309,7 +309,7 @@ Al acabarlos, MaIA deja de responder y avisa de que pidas al administrador que p
 
 Cada tarea tiene un título y, si MaIA los da, una explicación, una fecha y la colmena a la que se refiere. Pulsa la colmena para ir a su ficha. Si la fecha ya ha pasado y la tarea sigue pendiente, sale en rojo como **Atrasada**.
 
-Las pendientes salen **ordenadas por apiario y colmena** (por nombre y código); las que no son de ninguna colmena, al final. Dentro de una misma colmena, primero la de fecha más cercana.
+Las pendientes salen **agrupadas por apiario**, cada grupo con el nombre del apiario como título, y dentro de él ordenadas por colmena (por código). Las que no son de ninguna colmena van al final, bajo **Sin colmena**. Dentro de una misma colmena, primero la de fecha más cercana.
 
 **Marcar y borrar**
 
@@ -380,9 +380,9 @@ Para borrar una, pulsa la **papelera** de su derecha. La consulta desaparece y d
 
 La página muestra los **datos de tu cuenta**: nombre, email, fecha de alta, tipo de cuenta (gratuita o premium) y, en la gratuita, los usos de MaIA que te quedan. Para cambiarlos, pulsa **Editar perfil**, arriba a la derecha. Se despliega un menú con tres opciones, y cada una se abre en una ficha emergente:
 
-- **Cambiar nombre o email:** pide también tu **contraseña**, para confirmar que eres tú. Así nadie puede cambiarte el email si te dejas la sesión abierta.
+- **Cambiar nombre o email:** pide también tu **contraseña**, para confirmar que eres tú. Así nadie puede cambiarte el email si te dejas la sesión abierta; por eso el navegador no la rellena solo: hay que escribirla.
 - **Cambiar contraseña:** pide la contraseña actual y la nueva dos veces (al menos 8 caracteres, distinta de la actual y que no haya aparecido en filtraciones de datos). Al cambiarla, se cierran las sesiones abiertas en tus otros dispositivos.
-- **Eliminar mi cuenta** (en rojo, separada del resto): pide tu contraseña. Se borran tu cuenta y **todos** tus apiarios, colmenas e historial. No se puede deshacer.
+- **Eliminar mi cuenta** (en rojo, separada del resto): pide tu contraseña, que también hay que escribir a mano. Se borran tu cuenta y **todos** tus apiarios, colmenas e historial. No se puede deshacer.
 
 Al guardar, la ficha se cierra y un aviso bajo el título confirma el cambio. Si haces más de seis intentos en un minuto, Nectara te hará esperar un poco antes de volver a probar: es una protección contra quien intente adivinar tu contraseña.
 

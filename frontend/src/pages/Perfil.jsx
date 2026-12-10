@@ -122,7 +122,9 @@ function EditarPerfil({ onHecho, onCancelar }) {
         etiqueta="Contraseña"
         type="password"
         required
-        autoComplete="current-password"
+        // Es para confirmar que eres tú: si el navegador la rellenara, cualquiera con la sesión abierta podría
+        // cambiar el email. Chrome y Firefox no hacen caso de "off" en contraseñas; "new-password" sí lo evita
+        autoComplete="new-password"
         ayuda="Para confirmar que eres tú."
         value={datos.current_password}
         onChange={cambiar}
@@ -253,7 +255,8 @@ function EliminarCuenta({ onCancelar }) {
         etiqueta="Contraseña"
         type="password"
         required
-        autoComplete="current-password"
+        // Igual que al cambiar el email: borrar la cuenta exige escribir la contraseña, no que la ponga el navegador
+        autoComplete="new-password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />

@@ -8,6 +8,23 @@ import ListaTareas from './ListaTareas'
 // Segundos que se puede deshacer un borrado antes de que llegue al servidor
 const PLAZO_DESHACER_MS = 6000
 
+// Agrupa las pendientes por apiario. Llegan ya ordenadas del servidor, así que basta con respetar
+// el orden. Map y no grupos seguidos: una tarea que vuelve de "Hechas" se añade al final de la lista
+// y debe caer en el grupo de su apiario. Las generales (sin colmena), en el último grupo
+// Por id y no por nombre: dos apiarios pueden llamarse igual
+function porApiario(tareas) {
+  const grupos = new Map()
+  for (const tarea of tareas) {
+    const apiario = tarea.colmena?.apiario ?? null
+    const id = apiario?.id ?? null
+    if (!grupos.has(id)) grupos.set(id, { nombre: apiario?.nombre ?? 'Sin colmena', tareas: [] })
+    grupos.get(id).tareas.push(tarea)
+  }
+  const generales = grupos.get(null)
+  grupos.delete(null)
+  return generales ? [...grupos, [null, generales]] : [...grupos]
+}
+
 // Tareas que propone MaIA a partir de las colmenas del apicultor. Se guardan, y cada una
 // se marca como hecha con su casilla o se borra si no interesa
 export default function TareasMaIA() {
@@ -253,7 +270,12 @@ export default function TareasMaIA() {
             {tareas.pendientes.length === 0 ? (
               <p className="text-gris">No tienes tareas pendientes. Pide a MaIA que revise tus colmenas.</p>
             ) : (
-              <ListaTareas tareas={tareas.pendientes} onMarcar={marcar} onBorrar={borrar} />
+              porApiario(tareas.pendientes).map(([id, grupo]) => (
+                <div key={id ?? 'generales'} className="mb-5 last:mb-0">
+                  <h3 className="mb-2 text-lg">{grupo.nombre}</h3>
+                  <ListaTareas tareas={grupo.tareas} onMarcar={marcar} onBorrar={borrar} />
+                </div>
+              ))
             )}
           </section>
 
