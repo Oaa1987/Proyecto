@@ -226,13 +226,13 @@ cd backend
 php artisan test
 ```
 
-Son pruebas de PHPUnit (203, en 24 archivos) que comprueban la API: registro e inicio de sesión, que cada usuario solo ve sus propios apiarios y colmenas, corregir y borrar el historial, validaciones, el asistente, el resumen del panel, la cabecera HSTS, etc.
+Son pruebas de PHPUnit (205, en 24 archivos) que comprueban la API: registro e inicio de sesión, que cada usuario solo ve sus propios apiarios y colmenas, corregir y borrar el historial, validaciones, el asistente, el resumen del panel, la cabecera HSTS, etc.
 
 Los tests usan una base de datos SQLite en memoria (lo indica `backend/phpunit.xml`): **no tocan** la base de datos de MySQL.
 
 ## 7. Despliegue en Laravel Cloud
 
-La aplicación se publica como **una sola app** de Laravel Cloud: Laravel sirve la API y también la web de React ya compilada. Cualquier dirección que no empiece por `/api` devuelve el `index.html` de React, guardado como `backend/resources/spa.html` (ruta de `backend/routes/web.php`), así funcionan las recargas y los enlaces directos.
+La aplicación se publica como **una sola app** de Laravel Cloud: Laravel sirve la API y también la web de React ya compilada. Cualquier dirección que no sea de `/api` ni de `/assets` devuelve el `index.html` de React, guardado como `backend/resources/spa.html` (ruta de `backend/routes/web.php`), así funcionan las recargas y los enlaces directos. Esa página sale con `Cache-Control: no-cache` y sin `Last-Modified`, para que el navegador pida siempre la última versión después de un despliegue.
 
 ### 7.1. Crear la aplicación
 
@@ -315,6 +315,8 @@ Cloud pone el certificado HTTPS y redirige `http` a `https` sin configurar nada 
 | Recargar (F5) en `/apiarios` | La misma página, no un error 404 |
 | Abrir `/api/user` sin sesión | `{"message":"Unauthenticated."}` (401) |
 | Abrir `/api/no-existe` | Error 404 en JSON, **sin** código ni rutas de archivos (eso indicaría `APP_DEBUG=true`) |
+| Abrir `/assets/no-existe.js` | Error 404, **no** la página de inicio |
+| Ejecutar `curl.exe -I https://nectara.es` | `Cache-Control` con `no-cache` y sin `Last-Modified` |
 | Abrir `/.well-known/security.txt` | Texto plano con `Contact:` (a quién avisar de un fallo de seguridad) |
 | Preguntar algo a MaIA | Respuesta de la IA, no «El asistente no está disponible» |
 | Dictar o escribir una revisión en MaIA → Revisión | Sale la ficha «Revisión entendida por MaIA»; al guardarla aparece en «Revisiones dictadas» |

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import ErrorDeCarga from './components/ErrorDeCarga'
 import EstructuraApp from './components/EstructuraApp'
 import RutaPrivada from './components/RutaPrivada'
 import { AuthProvider } from './context/AuthProvider'
@@ -60,9 +61,11 @@ function App() {
             <Route
               path="/asistente-ia"
               element={
-                <Suspense fallback={<p className="text-gris">Cargando...</p>}>
-                  <AsistenteIA />
-                </Suspense>
+                <ErrorDeCarga>
+                  <Suspense fallback={<p className="text-gris">Cargando...</p>}>
+                    <AsistenteIA />
+                  </Suspense>
+                </ErrorDeCarga>
               }
             />
             <Route path="/perfil" element={<Perfil />} />

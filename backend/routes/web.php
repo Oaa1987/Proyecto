@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -10,6 +11,12 @@ use Illuminate\Support\Facades\Route;
  * el servidor web sin pasar por Laravel, y la página saldría sin las cabeceras de SecurityHeaders (CSP, HSTS...).
  */
 // El tipo se indica a mano: Laravel lo adivina por el contenido y podría servirlo como texto plano
-Route::get('/{ruta?}', fn () => response()->file(resource_path('spa.html'), ['Content-Type' => 'text/html; charset=UTF-8']))
-    // Todo menos "api" y "api/...": /apiarios sí es de la app. Sin ^ ni $, que ya los pone Laravel
-    ->where('ruta', '(?!api(?:/|$)).*');
+// no-cache: el navegador pregunta siempre si hay versión nueva. Con response()->file() no bastaría: añade
+// Last-Modified, que en Laravel Cloud es siempre 1980, y tras un despliegue respondería 304 (no ha cambiado)
+Route::get('/{ruta?}', fn () => response(File::get(resource_path('spa.html')), 200, [
+    'Content-Type' => 'text/html; charset=UTF-8',
+    'Cache-Control' => 'no-cache',
+]))
+    // Todo menos "api" y "assets", solos o con algo detrás: /apiarios sí es de la app. Un JS que ya no
+    // existe debe dar 404, no esta página. Sin ^ ni $, que ya los pone Laravel
+    ->where('ruta', '(?!(?:api|assets)(?:/|$)).*');

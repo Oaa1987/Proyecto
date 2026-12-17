@@ -405,6 +405,9 @@ La sesión ha terminado: ha caducado, o se han borrado los datos de navegación 
 **Me sale «No se pudo conectar con el servidor».**
 Comprueba tu conexión a internet y vuelve a intentarlo.
 
+**Me sale «No se pudo cargar esta página» al abrir MaIA.**
+Suele pasar cuando se acaba de publicar una versión nueva de Nectara o falla la conexión. Pulsa **Recargar la página**; si sigue igual, borra la caché del navegador.
+
 **No veo el botón del micrófono en MaIA.**
 Tu navegador no admite el dictado por voz. Usa Chrome o Edge, o escribe la pregunta o la revisión. Si no usas Chrome ni Edge, MaIA lo avisa con una alerta amarilla en las pestañas Consultas y Revisión: algunos navegadores lo traen desactivado y se puede activar en su configuración.
 

@@ -37,12 +37,26 @@ class SpaTest extends TestCase
     {
         // /apiarios empieza por "api" pero es de la app: no puede confundirse con la API
         foreach (['/', '/perfil', '/apiarios', '/apiarios/3/tratamientos'] as $ruta) {
-            // response()->file() envía el archivo tal cual (sin contenido que leer en el test):
-            // se comprueba que es el index.html de React y que llega como HTML
             $respuesta = $this->get($ruta)->assertOk();
-            $this->assertSame($this->indice, $respuesta->baseResponse->getFile()->getPathname());
+            $this->assertSame(File::get($this->indice), $respuesta->getContent());
             $this->assertStringStartsWith('text/html', $respuesta->headers->get('Content-Type'));
         }
+    }
+
+    public function test_el_navegador_pregunta_siempre_si_hay_una_version_nueva_de_la_pagina(): void
+    {
+        // En Laravel Cloud todos los archivos llevan fecha de 1980: con Last-Modified, el servidor
+        // respondería 304 ("no ha cambiado") después de cada despliegue
+        $respuesta = $this->get('/', ['If-Modified-Since' => 'Tue, 01 Jan 1980 00:00:01 GMT'])
+            ->assertOk()
+            ->assertHeaderMissing('Last-Modified');
+
+        $this->assertStringContainsString('no-cache', $respuesta->headers->get('Cache-Control'));
+    }
+
+    public function test_un_archivo_de_assets_que_no_existe_da_404_y_no_la_pagina(): void
+    {
+        $this->get('/assets/Asistente_IA-viejo.js')->assertNotFound();
     }
 
     public function test_la_pagina_de_inicio_lleva_las_cabeceras_de_seguridad(): void
