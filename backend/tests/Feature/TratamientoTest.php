@@ -112,7 +112,7 @@ class TratamientoTest extends TestCase
 
     public function test_si_una_colmena_ya_lo_tiene_en_curso_no_se_guarda_ninguno(): void
     {
-        $libre = Colmena::factory()->create();
+        $libre = Colmena::factory()->create(['codigo' => 'C-01']);
         $ocupada = Colmena::factory()->for($libre->apiario)->create(['codigo' => 'C-07']);
         $ocupada->tratamientos()->create($this->apivar);
 
