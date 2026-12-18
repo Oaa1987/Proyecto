@@ -230,9 +230,11 @@ cd backend
 php artisan test
 ```
 
-Son pruebas de PHPUnit (230, en 27 archivos) que comprueban la API: registro e inicio de sesión, recuperar la contraseña, que cada usuario solo ve sus propios apiarios y colmenas, corregir y borrar el historial, validaciones, el asistente, el resumen del panel, la cabecera HSTS, etc.
+Son pruebas de PHPUnit (232, en 27 archivos) que comprueban la API: registro e inicio de sesión, recuperar la contraseña, que cada usuario solo ve sus propios apiarios y colmenas, corregir y borrar el historial, validaciones, el asistente, el resumen del panel, la cabecera HSTS, etc.
 
 Los tests usan una base de datos SQLite en memoria (lo indica `backend/phpunit.xml`): **no tocan** la base de datos de MySQL.
+
+GitHub repite las comprobaciones en cada push a `main` y en cada *pull request* (`.github/workflows/pruebas.yml`): Pint y las pruebas de la API con PHP 8.2 y 8.5, y ESLint, las pruebas de JavaScript y la compilación del frontend. El resultado se ve en la pestaña **Actions** del repositorio. Solo avisa: no impide que Laravel Cloud despliegue ese push.
 
 ## 7. Despliegue en Laravel Cloud
 
