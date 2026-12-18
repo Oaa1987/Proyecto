@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { CircleUser, Hexagon, House, LogOut, ShieldCheck, Sparkles } from 'lucide-react'
+import { usePendientes } from '../api/usePendientes'
 import { useAuth } from '../context/useAuth'
 import icono from '../assets/nectara-icono.webp'
 import fondoApiarios from '../assets/fondo-apiarios.svg'
@@ -8,6 +10,8 @@ import fondoAsistente from '../assets/fondo-asistente.svg'
 import fondoPerfil from '../assets/fondo-perfil.svg'
 import fondoFichaApiario from '../assets/fondo-ficha-apiario.svg'
 import fondoFichaColmena from '../assets/fondo-ficha-colmena.svg'
+import AvisoSinConexion from './AvisoSinConexion'
+import Modal from './Modal'
 import PieLegal from './PieLegal'
 // La versión sale de package.json: al subirla allí, el pie se actualiza solo
 import { version } from '../../package.json'
@@ -41,6 +45,8 @@ const sinFondoEnMovil = ['/asistente-ia']
 export default function EstructuraApp() {
   const { user, logout } = useAuth()
   const { pathname } = useLocation()
+  const pendientes = usePendientes(user.id)
+  const [confirmarSalida, setConfirmarSalida] = useState(false)
   const esAdmin = user.rol === 'admin'
 
   // La cuenta admin es para administrar, no para llevar colmenas: fuera de su zona y su perfil
@@ -65,6 +71,12 @@ export default function EstructuraApp() {
     esFichaApiario || esFichaColmena
       ? 'bg-cover bg-bottom lg:bg-top'
       : 'bg-[length:max(100%,1100px)_auto] bg-right-bottom md:bg-[length:max(100%,900px)_auto]'
+
+  // Con algo sin enviar, se avisa antes de salir: se queda en este dispositivo
+  function salir() {
+    if (pendientes.length > 0) setConfirmarSalida(true)
+    else logout()
+  }
 
   return (
     // Alto fijo de pantalla: la cabecera y el menú no se mueven y solo hace scroll el <main>,
@@ -94,7 +106,7 @@ export default function EstructuraApp() {
           <span className="truncate">{user.name}</span>
           <button
             type="button"
-            onClick={logout}
+            onClick={salir}
             className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 font-semibold hover:bg-white/10"
           >
             <LogOut size={20} aria-hidden="true" />
@@ -152,7 +164,7 @@ export default function EstructuraApp() {
             {/* shrink-0: lo que se corta es el nombre, nunca el botón */}
             <button
               type="button"
-              onClick={logout}
+              onClick={salir}
               className="flex min-h-[52px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg text-sm font-semibold text-gris hover:bg-pizarra/5 hover:text-pizarra lg:min-h-11 lg:flex-row lg:gap-2 lg:px-3"
             >
               <LogOut size={22} aria-hidden="true" />
@@ -163,6 +175,7 @@ export default function EstructuraApp() {
 
         {/* min-w-0: sin él, una tabla ancha estira esta columna y toda la página hace scroll lateral */}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <AvisoSinConexion userId={user.id} pendientes={pendientes} />
           {/* scrollbar-gutter: el hueco de la barra siempre reservado, para que el contenido no salte.
               relative: lo sr-only (position absolute) se queda dentro del <main>; sin él se coloca respecto a la
               ventana, alarga la página y el scroll se lleva la cabecera */}
@@ -201,6 +214,32 @@ export default function EstructuraApp() {
           </footer>
         </div>
       </div>
+
+      {confirmarSalida && (
+        <Modal titulo="Hay registros sin enviar" onCerrar={() => setConfirmarSalida(false)}>
+          <p>
+            Lo que anotaste sin conexión y no ha llegado a Nectara se queda guardado en este dispositivo, sin
+            cifrar. Se enviará cuando vuelvas a iniciar sesión aquí con tu cuenta.
+          </p>
+          <p className="mt-2">Si el dispositivo no es tuyo, espera a tener conexión y a que se envíe.</p>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => setConfirmarSalida(false)}
+              className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold hover:bg-pizarra/5"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={logout}
+              className="min-h-12 rounded-lg bg-miel px-4 font-bold hover:brightness-95"
+            >
+              Cerrar sesión
+            </button>
+          </div>
+        </Modal>
+      )}
     </div>
   )
 }

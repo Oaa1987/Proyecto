@@ -27,6 +27,9 @@ api.interceptors.request.use((config) => {
 const cambiaLaCopia = /^\/(apiarios|colmenas|revisiones|tratamientos|alimentaciones|reinas)\b/
 let descargaPendiente
 
+// Para el aviso de AvisoSinConexion: si lo que se ve ha venido de la copia o del servidor
+const avisarCopia = (deCopia) => window.dispatchEvent(new CustomEvent('copia', { detail: deCopia }))
+
 // Si el token ya no vale o ya no está (401), cerramos sesión y volvemos al login.
 // No se mira si queda token: si el usuario borra los datos del sitio con la página abierta,
 // el token desaparece pero React sigue mostrando la sesión. El login fallido da 422, no 401
@@ -39,6 +42,8 @@ api.interceptors.response.use(
     }
     if (response.config.method === 'get') {
       response.data = conPendientes(leerSesion().user?.id, response.config.url, response.data)
+      // GET /copia se pide por detrás: no cambia lo que ya está en pantalla
+      if (response.config.url !== '/copia') avisarCopia(false)
       enviarPendientes() // el servidor contesta: buen momento para mandarle lo anotado sin conexión
     }
     return response
@@ -48,11 +53,16 @@ api.interceptors.response.use(
       await borrarSesion()
       window.location.href = '/login'
     }
-    // Sin respuesta = sin red o demasiado lenta: se contesta con la copia, y las páginas no notan la diferencia
+    // Un 404 o un 500 también demuestran que hay conexión
+    if (error.response && error.config.method === 'get' && error.config.url !== '/copia') avisarCopia(false)
+    // Sin respuesta = sin red o demasiado lenta: se contesta con la copia. Las páginas no notan la diferencia
     if (!error.response && error.config?.method === 'get') {
       const userId = leerSesion().user?.id
       const data = await leerDeCopia(userId, error.config.url).catch(() => undefined)
-      if (data) return { data: conPendientes(userId, error.config.url, data) }
+      if (data) {
+        avisarCopia(true)
+        return { data: conPendientes(userId, error.config.url, data) }
+      }
     }
     const data = guardarParaDespues(error)
     if (data) return { data }

@@ -4,7 +4,7 @@ import PaginaLegal from '../components/PaginaLegal'
 // Política de privacidad: información de los artículos 13 del RGPD y 11 de la LOPDGDD
 export default function Privacidad() {
   return (
-    <PaginaLegal titulo="Política de privacidad" actualizada="23/11/2026">
+    <PaginaLegal titulo="Política de privacidad" actualizada="18/12/2026">
       <p>
         Esta política explica qué datos personales trata Nectara, para qué y cómo puedes ejercer tus derechos,
         según el Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica 3/2018 de Protección de Datos Personales y
@@ -158,13 +158,21 @@ export default function Privacidad() {
       <h2>6. Cuánto tiempo los conservamos</h2>
       <p>
         Mientras tu cuenta exista. Al eliminarla se borran tu cuenta y todos sus apiarios, colmenas, historial
-        y consultas. Pueden permanecer en las copias de seguridad hasta que estas se renueven en su ciclo
-        habitual, sin que se usen para nada más.
+        y consultas, también lo que quedara por enviar en el dispositivo desde el que la eliminas. Pueden
+        permanecer en las copias de seguridad hasta que estas se renueven en su ciclo habitual, sin que se
+        usen para nada más.
       </p>
       <p>
         Lo mismo ocurre si el administrador elimina tu cuenta por incumplir las condiciones de uso. De ese
         borrado solo queda anotado en el registro interno qué cuenta se eliminó y cuándo, sin tu nombre ni tu
         email.
+      </p>
+
+      <p>
+        Si inicias sesión con <strong>Recuérdame en este dispositivo</strong>, tu navegador guarda una copia
+        de tus apiarios y colmenas, que se borra al cerrar sesión, y lo que anotas sin conexión, hasta que se
+        envía o lo descartas. Está en tu dispositivo y sin cifrar; el detalle, en la{' '}
+        <Link to="/cookies">política de cookies</Link>.
       </p>
 
       <h2>7. Tus derechos</h2>

@@ -54,6 +54,8 @@ Si fallas la contraseña varias veces seguidas, Nectara te hará esperar un minu
 
 Pulsa **Salir**: en el ordenador está abajo del menú lateral, junto a tu nombre; en el móvil, arriba a la derecha.
 
+Si queda algo anotado sin conexión por enviar, Nectara te avisa antes de salir: se conserva en el dispositivo, sin cifrar, y se envía cuando vuelvas a iniciar sesión en él con tu cuenta.
+
 ## 3. Cómo se mueve uno por Nectara
 
 El menú tiene cuatro apartados:
@@ -405,8 +407,15 @@ La sesión ha terminado: ha caducado, o se han borrado los datos de navegación 
 **Me sale «No se pudo conectar con el servidor».**
 Comprueba tu conexión a internet y vuelve a intentarlo. Sin conexión solo se pueden ver los apiarios y las colmenas y anotar revisiones, tratamientos y alimentaciones en la ficha de una colmena, y solo si entraste con **Recuérdame** marcado. Para guardar otros cambios (también tratar o alimentar varias colmenas a la vez, o finalizar un tratamiento), ver el panel o usar MaIA hace falta internet.
 
+**Sale una franja amarilla encima de la página.**
+Avisa de una o varias de estas cosas:
+
+- **«No se pudo conectar con Nectara»:** los apiarios y las colmenas que ves son los de la última copia guardada en el dispositivo. Cuando tengas conexión, pulsa **Volver a intentarlo**.
+- **«2 registros por enviar»:** lo que has anotado sin conexión y aún no ha llegado a Nectara.
+- **«1 registro sin poder enviarse»:** Nectara lo ha rechazado. Pulsa **Revisar** para ver sus datos y el motivo. Si lo necesitas, anótalo otra vez corregido en la ficha de la colmena y después pulsa **Descartar**; al descartarlo se borra y no se puede recuperar.
+
 **Una revisión, un tratamiento o una alimentación pone «Pendiente de enviar».**
-Se anotó sin conexión. Está guardado en ese dispositivo y se envía sola al recuperar la conexión con Nectara abierta. Hasta entonces no se puede corregir ni borrar, y no se ve en otros dispositivos. No borres los datos del navegador, o se perderá. Si pone «No se pudo enviar», al lado aparece el motivo; vuelve a anotarlo con los datos corregidos.
+Se anotó sin conexión. Está guardado en ese dispositivo y se envía sola al recuperar la conexión con Nectara abierta. Hasta entonces no se puede corregir ni borrar, y no se ve en otros dispositivos. No borres los datos del navegador, o se perderá. Si pone «No se pudo enviar», al lado aparece el motivo: vuelve a anotarlo con los datos corregidos y descarta el anterior con el botón **Revisar** de la franja amarilla.
 
 **Me sale «No se pudo cargar esta página» al abrir MaIA.**
 Suele pasar cuando se acaba de publicar una versión nueva de Nectara o falla la conexión. Pulsa **Recargar la página**; si sigue igual, borra la caché del navegador.

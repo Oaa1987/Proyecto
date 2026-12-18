@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict'
 import test, { beforeEach } from 'node:test'
-import { borrarCola, conPendientes, encolar, enviarCola, seEncola } from './cola.js'
+import {
+  alCambiarCola,
+  borrarCola,
+  conPendientes,
+  encolar,
+  enviarCola,
+  quitarDeCola,
+  registrosDeCola,
+  seEncola,
+  textoDeCola,
+} from './cola.js'
 
 // localStorage de mentira, en memoria
 beforeEach(() => {
@@ -116,6 +126,27 @@ test('lo rechazado se conserva con su motivo, no se repite y no frena al resto',
   const repetidos = []
   await enviarCola(1, async ({ datos }) => void repetidos.push(datos.envio_id))
   assert.deepEqual(repetidos, ['c'])
+})
+
+test('descartar quita solo ese registro y avisa a quien muestra la cola', () => {
+  globalThis.window = new EventTarget()
+  encolar(1, ruta, { envio_id: 'a' })
+  encolar(1, '/colmenas/8/tratamientos', { envio_id: 'b' })
+  let avisos = 0
+  const dejarDeEscuchar = alCambiarCola(() => avisos++)
+
+  quitarDeCola(1, 'a')
+  const quedan = registrosDeCola(textoDeCola(1))
+  assert.deepEqual(
+    quedan.map(({ colmenaId, lista, registro }) => [colmenaId, lista, registro.id]),
+    [['8', 'tratamientos', 'b']],
+  )
+  assert.equal(avisos, 1)
+
+  dejarDeEscuchar()
+  quitarDeCola(1, 'b')
+  assert.equal(avisos, 1)
+  assert.deepEqual(registrosDeCola(textoDeCola(1)), [])
 })
 
 test('al eliminar la cuenta se borra su cola', () => {
