@@ -50,6 +50,15 @@ Para usar Nectara en https://nectara.es, crea tu cuenta como se explica en el ap
 
 Si fallas la contraseña varias veces seguidas, Nectara te hará esperar un minuto antes de volver a intentarlo. Es una protección contra quien intente adivinarla.
 
+### Recuperar la contraseña
+
+1. En la pantalla de inicio de sesión, pulsa **¿Has olvidado la contraseña?**
+2. Escribe el email de tu cuenta y pulsa **Enviar enlace**. Nectara responde siempre lo mismo, exista o no la cuenta, para que nadie pueda averiguar qué emails están registrados.
+3. Abre el correo y pulsa **Cambiar la contraseña**. El enlace caduca a los 60 minutos y solo sirve una vez. Si no lo ves, mira en la carpeta de spam.
+4. Escribe la contraseña nueva dos veces (al menos 8 caracteres y que no haya aparecido en filtraciones de datos) y pulsa **Cambiar contraseña**.
+
+Al cambiarla se cierran las sesiones abiertas en todos tus dispositivos: entra de nuevo con la contraseña nueva.
+
 ### Cerrar sesión
 
 Pulsa **Salir**: en el ordenador está abajo del menú lateral, junto a tu nombre; en el móvil, arriba a la derecha.
@@ -399,7 +408,7 @@ Sí. La aplicación se adapta a la pantalla: el menú pasa abajo y los botones s
 No. Cada usuario solo ve y modifica sus propios apiarios y colmenas.
 
 **He olvidado la contraseña.**
-De momento Nectara no tiene recuperación de contraseña por email. Escribe a la dirección de contacto que aparece en el **Aviso legal**.
+Pulsa **¿Has olvidado la contraseña?** en la pantalla de inicio de sesión y te enviaremos un enlace para elegir una nueva (ver «Recuperar la contraseña» en el apartado 2). Si ya no tienes acceso a ese email, escribe a la dirección de contacto que aparece en el **Aviso legal**.
 
 **Nectara me ha llevado a la pantalla de inicio de sesión.**
 La sesión ha terminado: ha caducado, o se han borrado los datos de navegación (caché y cookies) del navegador. Vuelve a iniciar sesión; tus datos siguen guardados.

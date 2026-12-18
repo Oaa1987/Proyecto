@@ -32,7 +32,9 @@ const avisarCopia = (deCopia) => window.dispatchEvent(new CustomEvent('copia', {
 
 // Si el token ya no vale o ya no está (401), cerramos sesión y volvemos al login.
 // No se mira si queda token: si el usuario borra los datos del sitio con la página abierta,
-// el token desaparece pero React sigue mostrando la sesión. El login fallido da 422, no 401
+// el token desaparece pero React sigue mostrando la sesión. El login fallido da 422, no 401.
+// Al elegir contraseña nueva tampoco se redirige: con una sesión caducada se perdería el enlace del correo
+const sinRedirigir = ['/login', '/restablecer-contrasena']
 api.interceptors.response.use(
   (response) => {
     if (response.config.method !== 'get' && cambiaLaCopia.test(response.config.url)) {
@@ -49,7 +51,7 @@ api.interceptors.response.use(
     return response
   },
   async (error) => {
-    if (error.response?.status === 401 && window.location.pathname !== '/login') {
+    if (error.response?.status === 401 && !sinRedirigir.includes(window.location.pathname)) {
       await borrarSesion()
       window.location.href = '/login'
     }

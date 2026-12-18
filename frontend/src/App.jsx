@@ -12,6 +12,7 @@ import FichaApiario from './pages/FichaApiario'
 import FichaColmena from './pages/FichaColmena'
 import Login from './pages/Login'
 import NoEncontrada from './pages/NoEncontrada'
+import OlvidarContrasena from './pages/OlvidarContrasena'
 import Panel from './pages/Panel'
 // MaIA se carga aparte, solo al abrirla: arrastra react-markdown y remark-gfm, que nadie más usa
 const AsistenteIA = lazy(() => import('./pages/Asistente_IA'))
@@ -19,6 +20,7 @@ import Perfil from './pages/Perfil'
 import Privacidad from './pages/Privacidad'
 import Registro from './pages/Registro'
 import RegistroTratamientos from './pages/RegistroTratamientos'
+import RestablecerContrasena from './pages/RestablecerContrasena'
 
 // La URL canónica sigue a la página: con la fija de index.html ("/"), Google tomaba /login,
 // /registro y las legales por copias de la portada y no las indexaba
@@ -38,6 +40,9 @@ function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/registro" element={<Registro />} />
+          <Route path="/contrasena-olvidada" element={<OlvidarContrasena />} />
+          {/* Esta dirección es la del enlace del correo (AppServiceProvider) */}
+          <Route path="/restablecer-contrasena" element={<RestablecerContrasena />} />
 
           {/* Páginas legales: públicas, con o sin sesión */}
           <Route path="/aviso-legal" element={<AvisoLegal />} />

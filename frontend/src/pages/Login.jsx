@@ -107,6 +107,12 @@ export default function Login() {
       </form>
 
       <p className="text-center">
+        <Link to="/contrasena-olvidada" className="font-bold text-miel-oscuro underline">
+          ¿Has olvidado la contraseña?
+        </Link>
+      </p>
+
+      <p className="text-center">
         ¿No tienes cuenta?{' '}
         <Link to="/registro" className="font-bold text-miel-oscuro underline">
           Regístrate
