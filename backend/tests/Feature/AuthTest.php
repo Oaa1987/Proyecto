@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Notifications\Bienvenida;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -25,8 +27,40 @@ class AuthTest extends TestCase
         $this->assertDatabaseHas('users', ['email' => 'ana@example.com', 'plan' => 'gratis', 'rol' => 'apicultor']);
     }
 
+    public function test_al_registrarse_recibe_un_correo_de_bienvenida_con_el_enlace_a_la_web(): void
+    {
+        Notification::fake();
+        config(['app.url' => 'https://nectara.es']);
+
+        // Una cabecera Host falsa no puede cambiar a qué web lleva el enlace
+        $this->postJson('http://web-falsa.test/api/register', [
+            'name' => 'Ana',
+            'email' => 'ana@example.com',
+            'password' => 'colmena123',
+            'password_confirmation' => 'colmena123',
+            'acepta_privacidad' => true,
+        ])->assertCreated();
+
+        $user = User::sole();
+        Notification::assertSentToTimes($user, Bienvenida::class, 1);
+
+        $correo = (new Bienvenida)->toMail($user);
+        $this->assertSame('https://nectara.es/login', $correo->actionUrl);
+        $this->assertStringContainsString('a la colmena, Ana!', (string) $correo->render());
+    }
+
+    public function test_el_correo_de_bienvenida_no_lleva_un_nombre_con_enlaces(): void
+    {
+        foreach (['Premio en estafa.example', '[Cobrar](https://estafa.example)'] as $nombre) {
+            $correo = (new Bienvenida)->toMail(User::factory()->make(['name' => $nombre]));
+
+            $this->assertStringNotContainsString('estafa', (string) $correo->render());
+        }
+    }
+
     public function test_no_se_registra_con_una_contrasena_filtrada(): void
     {
+        Notification::fake();
         $this->contrasenaFiltrada('colmena123');
 
         $this->postJson('/api/register', [
@@ -40,6 +74,7 @@ class AuthTest extends TestCase
             ->assertJsonValidationErrors(['password' => 'filtración']);
 
         $this->assertDatabaseCount('users', 0);
+        Notification::assertNothingSent();
     }
 
     public function test_un_bot_que_rellena_el_campo_trampa_no_se_registra(): void

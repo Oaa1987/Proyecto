@@ -115,4 +115,9 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    // Colores de los correos: resources/views/mail/nectara.blade.php
+    'markdown' => [
+        'theme' => 'nectara',
+    ],
+
 ];

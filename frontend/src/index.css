@@ -1,5 +1,13 @@
 @import 'tailwindcss';
 
+/* Portada al lado del formulario de acceso: en el ordenador y en pantallas apaisadas desde 640 px.
+   Por debajo no: con el teclado abierto, un móvil en vertical también cuenta como apaisado */
+@custom-variant dos-columnas {
+  @media (width >= 64rem) or ((width >= 40rem) and (orientation: landscape)) {
+    @slot;
+  }
+}
+
 /* Guía de estilo de Nectara: se usan como bg-miel, text-pizarra, font-titulo, etc. */
 @theme {
   --color-pizarra: #2a3737;

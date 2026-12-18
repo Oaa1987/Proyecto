@@ -4,6 +4,7 @@ import ErrorDeCarga from './components/ErrorDeCarga'
 import EstructuraApp from './components/EstructuraApp'
 import RutaPrivada from './components/RutaPrivada'
 import { AuthProvider } from './context/AuthProvider'
+import { recordarAcceso } from './datos/ultimoAcceso'
 import Admin from './pages/Admin'
 import Apiarios from './pages/Apiarios'
 import AvisoLegal from './pages/AvisoLegal'
@@ -24,10 +25,12 @@ import RestablecerContrasena from './pages/RestablecerContrasena'
 
 // La URL canónica sigue a la página: con la fija de index.html ("/"), Google tomaba /login,
 // /registro y las legales por copias de la portada y no las indexaba
-function UrlCanonica() {
+// También anota si se pasa por el login o el registro, para la flecha de volver de las páginas legales
+function SeguirRuta() {
   const { pathname } = useLocation()
   useEffect(() => {
     document.querySelector('link[rel="canonical"]').href = `https://nectara.es${pathname}`
+    recordarAcceso(pathname)
   }, [pathname])
   return null
 }
@@ -36,7 +39,7 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <UrlCanonica />
+        <SeguirRuta />
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/registro" element={<Registro />} />

@@ -57,8 +57,8 @@ export default function Privacidad() {
           <tbody>
             <tr>
               <td>
-                Crear y gestionar tu cuenta, enviarte un correo si pides recuperar la contraseña y guardar los
-                datos de tus apiarios y colmenas
+                Crear y gestionar tu cuenta, enviarte un correo al crearla y otro si pides recuperar la
+                contraseña, y guardar los datos de tus apiarios y colmenas
               </td>
               <td>Ejecución del contrato: las condiciones que aceptas al registrarte (6.1.b)</td>
             </tr>
@@ -151,7 +151,10 @@ export default function Privacidad() {
             </tr>
             <tr>
               <td>Plus Five Five, Inc. (Resend)</td>
-              <td>Envío del correo para recuperar la contraseña: recibe tu email y el mensaje</td>
+              <td>
+                Envío de los correos de bienvenida y para recuperar la contraseña: recibe tu email y el
+                mensaje
+              </td>
               <td>Estados Unidos (transferencia internacional de datos)</td>
             </tr>
           </tbody>

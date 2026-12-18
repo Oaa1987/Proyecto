@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 190" width="260" height="190">
+  <defs>
+    <clipPath id="cuerpo">
+      <path d="M99 101c0-19 13-29 29-29s29 10 29 29c0 27-13 52-29 69-16-17-29-42-29-69z" />
+    </clipPath>
+  </defs>
+  <g transform="rotate(8 128 110)">
+    <!-- Alas -->
+    <g fill="#fbe3ae">
+      <ellipse cx="78" cy="98" rx="36" ry="20" transform="rotate(18 78 98)" />
+      <ellipse cx="178" cy="98" rx="36" ry="20" transform="rotate(-18 178 98)" />
+    </g>
+    <!-- Cuerpo a rayas -->
+    <g clip-path="url(#cuerpo)">
+      <path fill="#2a3737" d="M90 65h80v110H90z" />
+      <path fill="#feb520" d="M90 93q38 12 80 0v15q-42 12-80 0zM90 123q38 12 80 0v14q-42 12-80 0z" />
+    </g>
+    <!-- Antenas -->
+    <g fill="none" stroke="#2a3737" stroke-width="5" stroke-linecap="round">
+      <path d="M118 36c0-11-5-17-13-19" />
+      <path d="M138 36c0-11 5-17 13-19" />
+    </g>
+    <circle cx="104" cy="17" r="5" fill="#2a3737" />
+    <circle cx="152" cy="17" r="5" fill="#2a3737" />
+    <!-- Cabeza, con los ojos mirando hacia arriba -->
+    <circle cx="128" cy="55" r="26" fill="#2a3737" />
+    <g fill="#fcf6e4">
+      <circle cx="118" cy="51" r="7.5" />
+      <circle cx="139" cy="51" r="7.5" />
+    </g>
+    <g fill="#2a3737">
+      <circle cx="120.5" cy="47.5" r="3.5" />
+      <circle cx="141.5" cy="47.5" r="3.5" />
+    </g>
+    <path d="M124 68q5-4 10-1" fill="none" stroke="#fcf6e4" stroke-width="2.5" stroke-linecap="round" />
+    <!-- Pata en la barbilla -->
+    <path d="M153 102q15-8 6-18-5-5-15-5" fill="none" stroke="#fcf6e4" stroke-width="10" stroke-linecap="round" />
+    <path d="M153 102q15-8 6-18-5-5-15-5" fill="none" stroke="#2a3737" stroke-width="6" stroke-linecap="round" />
+  </g>
+  <!-- Interrogantes: trazos y no texto, porque una imagen no puede usar la fuente de la web -->
+  <g fill="none" stroke="#feb520" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="8" d="M196 34c0-11 8-17 17-17s17 6 17 16c0 12-16 13-16 26M214 75v.1" />
+    <path stroke-width="10" transform="translate(-101 11) rotate(-14 136 46) scale(.68)" d="M196 34c0-11 8-17 17-17s17 6 17 16c0 12-16 13-16 26M214 75v.1" />
+    <path stroke-width="11" transform="translate(124 90) rotate(12 120 30) scale(.5)" d="M196 34c0-11 8-17 17-17s17 6 17 16c0 12-16 13-16 26M214 75v.1" />
+  </g>
+</svg>

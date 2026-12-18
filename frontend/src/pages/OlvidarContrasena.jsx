@@ -5,6 +5,7 @@ import { mensajeDeError } from '../api/errores'
 import { leerEmailRecordado } from '../api/sesion'
 import Campo from '../components/Campo'
 import PantallaAcceso from '../components/PantallaAcceso'
+import abeja from '../assets/abeja-duda.svg'
 
 // Pide el correo con el enlace para elegir una contraseña nueva
 export default function OlvidarContrasena() {
@@ -36,6 +37,8 @@ export default function OlvidarContrasena() {
   return (
     <PantallaAcceso>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        {/* Decorativa: alt vacío; width/height evitan saltos */}
+        <img src={abeja} alt="" width="260" height="190" className="mx-auto w-44 md:w-52" />
         <h1 className="text-[28px]">Recupera tu contraseña</h1>
         <p>Escribe el email de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva.</p>
 

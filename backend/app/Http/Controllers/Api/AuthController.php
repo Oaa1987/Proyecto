@@ -11,6 +11,7 @@ use App\Http\Requests\RestablecerPasswordRequest;
 use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
+use App\Notifications\Bienvenida;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -36,6 +37,9 @@ class AuthController extends Controller
             'email' => $datos['email'],
             'password' => $datos['password'],
         ]);
+
+        // Después de responder: si el correo falla, la cuenta ya está creada y el fallo queda en el log
+        defer(fn () => $user->notify(new Bienvenida));
 
         return response()->json([
             'user' => $user,

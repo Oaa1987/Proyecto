@@ -54,7 +54,7 @@ Los dos pueden gestionar su propia cuenta.
 
 | Método | Ruta | Límite | Qué hace |
 |---|---|---|---|
-| POST | `/register` | `acceso` | Crea una cuenta de apicultor y devuelve su token. Rechaza contraseñas filtradas y lleva honeypot contra bots |
+| POST | `/register` | `acceso` | Crea una cuenta de apicultor y devuelve su token. Envía un correo de bienvenida. Rechaza contraseñas filtradas y lleva honeypot contra bots |
 | POST | `/login` | `acceso` | Comprueba email y contraseña y devuelve un token nuevo (`recordar` para 30 días) |
 | POST | `/password/olvidada` | `recuperar` | Envía por correo el enlace para cambiar la contraseña. Responde siempre 204, exista o no la cuenta |
 | POST | `/password/restablecer` | `recuperar` | Cambia la contraseña con el `token` del correo (60 minutos, un solo uso), el `email`, `password` y `password_confirmation`. Cierra todas las sesiones |

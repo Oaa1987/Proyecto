@@ -34,7 +34,7 @@ Para usar Nectara en https://nectara.es, crea tu cuenta como se explica en el ap
 1. En la pantalla de inicio, pulsa **Regístrate**.
 2. Escribe tu nombre, tu email y una contraseña de **al menos 8 caracteres**, y repítela. Nectara rechaza las contraseñas que han aparecido en filtraciones de datos de otras webs (como `password123`): si te sale ese aviso, elige otra. Para comprobarlo, tu contraseña nunca sale de Nectara.
 3. Marca la casilla para aceptar el aviso legal y la política de privacidad. Los dos enlaces abren su página; para volver, pulsa «Volver al registro» arriba de la página (lo que hubieras escrito en el formulario se pierde).
-4. Pulsa **Crear cuenta**. Entrarás directamente en el panel.
+4. Pulsa **Crear cuenta**. Entrarás directamente en el panel y recibirás un correo de bienvenida que confirma que la cuenta se ha creado. No hay que pulsar nada en él para usar Nectara. Si no lo ves, mira en la carpeta de spam.
 
 ![Pantalla de registro](img/manual/registro.png)
 
@@ -439,4 +439,4 @@ Pedir tareas suele tardar menos de 20 segundos. Si sale «MaIA no ha podido prep
 En la ficha de la colmena, pulsa el título del panal del historial (Revisiones, Tratamientos, Alimentación o Reinas) y elige **Corregir** o **Borrar** ([apartado 6.6](#66-historial)).
 
 **¿Dónde están el aviso legal, la privacidad y las cookies?**
-Los enlaces están en el pie de todas las páginas.
+Los enlaces están en el pie de todas las páginas. Para volver, pulsa la flecha de arriba: sin sesión iniciada lleva al inicio de sesión o al registro, el último que hayas visitado (si recargas la página, al inicio de sesión); con la sesión iniciada, a la aplicación.
