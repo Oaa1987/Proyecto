@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DestroyUserRequest;
 use App\Http\Requests\LoginRequest;
+use App\Http\Requests\OlvidarPasswordRequest;
 use App\Http\Requests\RegisterRequest;
+use App\Http\Requests\RestablecerPasswordRequest;
 use App\Http\Requests\UpdatePasswordRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
@@ -14,7 +16,10 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
+
+use function Illuminate\Support\defer;
 
 class AuthController extends Controller
 {
@@ -60,6 +65,45 @@ class AuthController extends Controller
             'user' => $user,
             'token' => $user->createToken('nectara', ['*'], $caduca)->plainTextToken,
         ]);
+    }
+
+    /**
+     * Envía por correo el enlace para elegir una contraseña nueva.
+     * Responde lo mismo exista o no la cuenta, para no revelar qué emails están registrados.
+     */
+    public function olvidarPassword(OlvidarPasswordRequest $request): Response
+    {
+        $credenciales = $request->safe()->only('email');
+
+        // defer: el correo se envía después de responder. Así ni lo que tarda ni un fallo
+        // del proveedor delatan que la cuenta existe (el fallo queda en el log)
+        defer(fn () => Password::sendResetLink($credenciales));
+
+        return response()->noContent();
+    }
+
+    /**
+     * Cambia la contraseña con el token del correo y cierra todas las sesiones.
+     */
+    public function restablecerPassword(RestablecerPasswordRequest $request): Response
+    {
+        // El broker comprueba el token (caduca a los 60 minutos) y lo borra al usarlo
+        $estado = Password::reset($request->validated(), function (User $user, string $password) {
+            DB::transaction(function () use ($user, $password) {
+                $user->update(['password' => $password]);
+                // Todas, porque puede que otra persona hubiera entrado en la cuenta
+                $user->tokens()->delete();
+            });
+        });
+
+        // El mismo error para un token falso, caducado o de un email sin cuenta
+        if ($estado !== Password::PasswordReset) {
+            throw ValidationException::withMessages([
+                'token' => ['El enlace no es válido o ha caducado. Pide uno nuevo.'],
+            ]);
+        }
+
+        return response()->noContent();
     }
 
     /**

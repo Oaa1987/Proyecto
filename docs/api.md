@@ -28,6 +28,7 @@ Los dos pueden gestionar su propia cuenta.
 | Nombre | Límite | Rutas |
 |---|---|---|
 | `acceso` | 6 por minuto | registro e inicio de sesión |
+| `recuperar` | 6 por minuto | pedir el enlace para cambiar la contraseña y usarlo |
 | `cuenta` | 6 por minuto | cambiar los datos, la contraseña o borrar la cuenta (piden la contraseña) |
 | `ia` | 10 por minuto | preguntar a MaIA, interpretar revisiones dictadas y generar tareas (cada llamada cuesta dinero) |
 | `borrar-apiario` | 6 por minuto | borrar un apiario (pide la contraseña) |
@@ -55,6 +56,8 @@ Los dos pueden gestionar su propia cuenta.
 |---|---|---|---|
 | POST | `/register` | `acceso` | Crea una cuenta de apicultor y devuelve su token. Rechaza contraseñas filtradas y lleva honeypot contra bots |
 | POST | `/login` | `acceso` | Comprueba email y contraseña y devuelve un token nuevo (`recordar` para 30 días) |
+| POST | `/password/olvidada` | `recuperar` | Envía por correo el enlace para cambiar la contraseña. Responde siempre 204, exista o no la cuenta |
+| POST | `/password/restablecer` | `recuperar` | Cambia la contraseña con el `token` del correo (60 minutos, un solo uso), el `email`, `password` y `password_confirmation`. Cierra todas las sesiones |
 
 ## Cuenta propia (cualquier usuario con sesión)
 

@@ -25,6 +25,12 @@ Route::middleware('throttle:6,1,acceso')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 });
 
+// Recuperar la contraseña: con su propio contador, para que fallar el login no impida pedir el enlace
+Route::middleware('throttle:6,1,recuperar')->prefix('password')->group(function () {
+    Route::post('/olvidada', [AuthController::class, 'olvidarPassword']);
+    Route::post('/restablecer', [AuthController::class, 'restablecerPassword']);
+});
+
 // Rutas que requieren token (cabecera Authorization: Bearer <token>)
 Route::middleware('auth:sanctum')->group(function () {
     // La cuenta propia: para apicultores y administradores

@@ -198,7 +198,7 @@ El último administrador no puede borrar su propia cuenta desde Perfil: antes ha
 | `APP_KEY` | la crea `key:generate` | la crea Cloud | Cifrado de Laravel |
 | `APP_ENV` | `local` | `production` | En `production` se envía la cabecera HSTS |
 | `APP_DEBUG` | `true` | `false` | Con `true`, los errores muestran el código: **nunca en producción** |
-| `APP_URL` | `http://localhost` | `https://nectara.es` | Dirección pública |
+| `APP_URL` | `http://localhost:5173` | `https://nectara.es` | Dirección pública de la web. Con ella se forma el enlace del correo para recuperar la contraseña |
 | `LOG_LEVEL` | `debug` | `notice` | Qué se guarda en el log. `notice` y no `error`: así queda anotado qué administrador borró cada cuenta |
 | `DB_*` | los de XAMPP | los pone Cloud | Conexión a la base de datos |
 | `OPENROUTER_API_KEY` | opcional | obligatoria | Clave del servicio de IA |
