@@ -1,0 +1,31 @@
+# Una revisión al mes. Las versiones menores van juntas en un pull request; cada salto de versión mayor, en el suyo.
+# Aceptar un pull request despliega en producción.
+# Los avisos de seguridad no esperan al mes; se activan aparte, en los ajustes del repositorio.
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /backend
+    schedule:
+      interval: monthly
+      timezone: Europe/Madrid
+    groups:
+      backend:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: monthly
+      timezone: Europe/Madrid
+    groups:
+      frontend:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      timezone: Europe/Madrid
+    groups:
+      acciones:
+        patterns: ['*']
