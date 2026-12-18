@@ -121,7 +121,10 @@ export default function Admin() {
   return (
     <>
       <h1 className="text-[28px]">Administración</h1>
-      <p className="mt-2 text-gris">Cuentas de Nectara. Desde aquí puedes cambiar el plan de un apicultor (gratuita o premium) o borrar su cuenta.</p>
+      <p className="mt-2 text-gris">
+        Cuentas de Nectara. Desde aquí puedes cambiar el plan de un apicultor (gratuita o premium) o borrar su
+        cuenta.
+      </p>
 
       {error && (
         <p role="alert" className="mt-4 rounded-lg bg-rojo-claro px-3 py-2 text-sm font-semibold text-rojo">
@@ -210,7 +213,11 @@ export default function Admin() {
                       )}
                     </td>
                     <td className="p-3 whitespace-nowrap">
-                      {cuenta.rol !== 'apicultor' ? '—' : cuenta.plan === 'gratis' ? `${cuenta.usos_ia} de 10` : 'Sin límite'}
+                      {cuenta.rol !== 'apicultor'
+                        ? '—'
+                        : cuenta.plan === 'gratis'
+                          ? `${cuenta.usos_ia} de 10`
+                          : 'Sin límite'}
                     </td>
                     <td className="px-3 py-1 text-right">
                       {/* Los administradores no se borran desde aquí (tampoco lo deja la API) */}

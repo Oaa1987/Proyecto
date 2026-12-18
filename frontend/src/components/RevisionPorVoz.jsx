@@ -112,7 +112,10 @@ export default function RevisionPorVoz() {
       const colmena = colmenas.find((c) => c.id === colmenaId)
       // La guardada entra arriba del registro con su colmena, igual que las que manda el servidor
       setRegistro((anteriores) => [
-        { ...data, colmena: { id: colmena.id, codigo: colmena.codigo, apiario: { nombre: colmena.apiario } } },
+        {
+          ...data,
+          colmena: { id: colmena.id, codigo: colmena.codigo, apiario: { nombre: colmena.apiario } },
+        },
         ...anteriores,
       ])
       setPropuesta(null)
@@ -165,8 +168,8 @@ export default function RevisionPorVoz() {
           </li>
         </ul>
         <p className="pr-4 pb-4 pl-9 text-base text-gris">
-          Por ejemplo: «Colmena S-01: reina vista, hay puesta, seis cuadros de cría y tres de miel, varroa baja,
-          tranquila. Le falta espacio».
+          Por ejemplo: «Colmena S-01: reina vista, hay puesta, seis cuadros de cría y tres de miel, varroa
+          baja, tranquila. Le falta espacio».
         </p>
       </details>
 
@@ -227,7 +230,9 @@ export default function RevisionPorVoz() {
         {/* role="alert" hace que el lector de pantalla lea el error en cuanto aparece */}
         <p
           role="alert"
-          className={error ? 'rounded-lg bg-rojo-claro px-3 py-2 text-base font-semibold text-rojo' : 'sr-only'}
+          className={
+            error ? 'rounded-lg bg-rojo-claro px-3 py-2 text-base font-semibold text-rojo' : 'sr-only'
+          }
         >
           {error}
         </p>
@@ -238,13 +243,18 @@ export default function RevisionPorVoz() {
 
       {/* Ficha de confirmación: lo que ha entendido MaIA. Solo se guarda al pulsar Guardar */}
       {propuesta && (
-        <form onSubmit={guardar} className="mt-6 max-w-2xl rounded-xl bg-white p-4 shadow-sm" aria-labelledby="propuesta">
+        <form
+          onSubmit={guardar}
+          className="mt-6 max-w-2xl rounded-xl bg-white p-4 shadow-sm"
+          aria-labelledby="propuesta"
+        >
           {/* tabIndex -1: recibe el foco desde el código, pero no entra en el recorrido con Tab */}
           <h2 id="propuesta" ref={tituloPropuesta} tabIndex={-1} className="mb-1 text-lg outline-none">
             Revisión entendida por MaIA
           </h2>
           <p className="mb-4 text-base text-gris">
-            Generada por IA: compruébala antes de guardarla. Si algo no está bien, descártala y díctala otra vez.
+            Generada por IA: compruébala antes de guardarla. Si algo no está bien, descártala y díctala otra
+            vez.
           </p>
 
           <label htmlFor="colmena-dictada" className="block text-base font-bold text-gris">
@@ -318,7 +328,9 @@ export default function RevisionPorVoz() {
                   {revision.nivel_varroa && ` · Varroa: ${nivelesVarroa[revision.nivel_varroa]}`} · Estado:{' '}
                   {estadosGenerales[revision.estado_general]}
                 </p>
-                {revision.observaciones && <p className="mt-1 text-base text-gris">{revision.observaciones}</p>}
+                {revision.observaciones && (
+                  <p className="mt-1 text-base text-gris">{revision.observaciones}</p>
+                )}
               </li>
             ))}
           </ul>

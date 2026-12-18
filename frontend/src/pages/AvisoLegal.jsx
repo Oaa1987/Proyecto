@@ -21,7 +21,8 @@ export default function AvisoLegal() {
           <strong>Domicilio:</strong> Rúa Quiroga de Argentina n.º 12, 1.º C, 27320 Quiroga (Lugo)
         </li>
         <li>
-          <strong>Email de contacto:</strong> <a href="mailto:omaralvarezalvarez87@gmail.com">omaralvarezalvarez87@gmail.com</a>
+          <strong>Email de contacto:</strong>{' '}
+          <a href="mailto:omaralvarezalvarez87@gmail.com">omaralvarezalvarez87@gmail.com</a>
         </li>
       </ul>
 
@@ -45,14 +46,14 @@ export default function AvisoLegal() {
         <li>El titular puede bloquear o eliminar las cuentas que incumplan estas condiciones.</li>
         <li>El uso de Nectara es gratuito y no incluye pagos ni suscripciones.</li>
         <li>
-          Hay dos tipos de cuenta. La <strong>gratuita</strong>, con la que empiezan todas, permite 1 apiario y 20
-          colmenas e incluye 10 usos de prueba de MaIA (cada pregunta, cada petición de tareas y cada lista automática de
-          los lunes gasta uno). La <strong>premium</strong> no tiene esos límites. El paso a premium lo decide el administrador y, de
-          momento, no tiene ningún coste.
+          Hay dos tipos de cuenta. La <strong>gratuita</strong>, con la que empiezan todas, permite 1 apiario
+          y 20 colmenas e incluye 10 usos de prueba de MaIA (cada pregunta, cada petición de tareas y cada
+          lista automática de los lunes gasta uno). La <strong>premium</strong> no tiene esos límites. El paso
+          a premium lo decide el administrador y, de momento, no tiene ningún coste.
         </li>
         <li>
-          Puedes darte de baja cuando quieras desde Perfil → Editar perfil → Eliminar mi cuenta: se borran tu cuenta, tus
-          apiarios, colmenas, historiales y consultas a MaIA, y no se pueden recuperar.
+          Puedes darte de baja cuando quieras desde Perfil → Editar perfil → Eliminar mi cuenta: se borran tu
+          cuenta, tus apiarios, colmenas, historiales y consultas a MaIA, y no se pueden recuperar.
         </li>
         <li>
           Si estas condiciones cambian, se publicará la nueva versión con su fecha y, si el cambio es

@@ -14,7 +14,12 @@ export default function Modal({ titulo, onCerrar, children }) {
   // Pulsar en lo nublado (el ::backdrop) llega como clic en el propio <dialog>: se mira si fue fuera de la tarjeta
   function estaFuera(e) {
     const tarjeta = dialogo.current.getBoundingClientRect()
-    return e.clientX < tarjeta.left || e.clientX > tarjeta.right || e.clientY < tarjeta.top || e.clientY > tarjeta.bottom
+    return (
+      e.clientX < tarjeta.left ||
+      e.clientX > tarjeta.right ||
+      e.clientY < tarjeta.top ||
+      e.clientY > tarjeta.bottom
+    )
   }
 
   // Hay que empezar Y terminar fuera: así no se cierra al seleccionar texto de un campo y soltar el ratón fuera.

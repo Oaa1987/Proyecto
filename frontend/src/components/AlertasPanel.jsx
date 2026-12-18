@@ -169,7 +169,9 @@ export default function AlertasPanel() {
                   <td className="p-3 font-bold whitespace-nowrap">
                     {alerta.colmena ?? '—'}
                     {alerta.apiario && (
-                      <span className="block font-normal whitespace-normal text-gris sm:hidden">{alerta.apiario}</span>
+                      <span className="block font-normal whitespace-normal text-gris sm:hidden">
+                        {alerta.apiario}
+                      </span>
                     )}
                   </td>
                   <td className="p-3">

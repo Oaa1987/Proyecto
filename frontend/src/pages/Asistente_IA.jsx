@@ -20,7 +20,9 @@ const claseMarkdown =
   'space-y-3 [&_h3]:text-lg [&_h3]:font-bold [&_ol]:list-decimal [&_ol]:pl-5 [&_table]:block [&_table]:overflow-x-auto [&_table]:text-sm [&_td]:border [&_td]:border-borde-control [&_td]:p-2 [&_th]:border [&_th]:border-borde-control [&_th]:p-2 [&_th]:text-left [&_ul]:list-disc [&_ul]:pl-5'
 // Respuesta en rojo cuando MaIA se niega porque no es de apicultura (la frase fija la pide el prompt)
 const claseRespuesta = (texto) =>
-  texto.includes('solo puedo ayudarte con dudas de apicultura') ? `${claseMarkdown} font-semibold text-rojo` : claseMarkdown
+  texto.includes('solo puedo ayudarte con dudas de apicultura')
+    ? `${claseMarkdown} font-semibold text-rojo`
+    : claseMarkdown
 // Pestañas de la página: las tareas primero, porque es lo que se usa a diario
 const pestanas = [
   { id: 'tareas', texto: 'Tareas' },
@@ -46,7 +48,9 @@ export default function AsistenteIA() {
   // shortcut: hecho a mano y no con focusgroup, que solo tiene Chrome; con más pestañas, valorar su polyfill
   function teclaEnPestanas(e) {
     const actual = pestanas.findIndex((p) => p.id === activa)
-    const destino = { ArrowRight: actual + 1, ArrowLeft: actual - 1, Home: 0, End: pestanas.length - 1 }[e.key]
+    const destino = { ArrowRight: actual + 1, ArrowLeft: actual - 1, Home: 0, End: pestanas.length - 1 }[
+      e.key
+    ]
     if (destino === undefined) return
     e.preventDefault()
     const nueva = pestanas[(destino + pestanas.length) % pestanas.length]
@@ -59,9 +63,9 @@ export default function AsistenteIA() {
       <h1 className="mb-2 text-[28px]">MaIA, tu asistente de IA</h1>
       {/* Reglamento europeo de IA (art. 50): hay que avisar de que se habla con una IA */}
       <p className="mb-4 text-gris">
-        Pide a MaIA tus tareas, díctale tus revisiones o pregúntale sobre apicultura. Lo que propone lo genera una inteligencia
-        artificial y es orientativo. Para hacerlo, MaIA recibe los datos de tus apiarios y colmenas, pero nunca
-        tu nombre, tu email ni la ubicación de tus apiarios.
+        Pide a MaIA tus tareas, díctale tus revisiones o pregúntale sobre apicultura. Lo que propone lo genera
+        una inteligencia artificial y es orientativo. Para hacerlo, MaIA recibe los datos de tus apiarios y
+        colmenas, pero nunca tu nombre, tu email ni la ubicación de tus apiarios.
       </p>
 
       {/* Contador de la cuenta gratis (null en premium). role="status": el lector anuncia cuando baja */}
@@ -76,7 +80,12 @@ export default function AsistenteIA() {
         </p>
       )}
 
-      <div role="tablist" aria-label="MaIA" onKeyDown={teclaEnPestanas} className="mb-6 flex border-b border-borde">
+      <div
+        role="tablist"
+        aria-label="MaIA"
+        onKeyDown={teclaEnPestanas}
+        className="mb-6 flex border-b border-borde"
+      >
         {pestanas.map((pestana) => (
           <button
             key={pestana.id}
@@ -192,7 +201,11 @@ function Consultas() {
   }, [])
 
   // Al terminar de hablar se envía lo dictado (el micrófono está en useDictado, compartido con Revisión)
-  const { disponible, escuchando, dictar } = useDictado({ alOir: setPregunta, alTerminar: enviar, alFallar: setError })
+  const { disponible, escuchando, dictar } = useDictado({
+    alOir: setPregunta,
+    alTerminar: enviar,
+    alFallar: setError,
+  })
 
   function dictarPregunta() {
     // Cada dictado empieza con el cuadro vacío: no se mezcla con un intento anterior (p. ej. si falló la IA)

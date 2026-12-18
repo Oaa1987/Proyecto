@@ -19,7 +19,14 @@ function formularioVacio() {
 // Alta de una alimentación desde la ficha de su colmena (FU-09, RF-23)
 // Con inicial, corrige una alimentación ya guardada.
 // Con enviar y children, la ficha del apiario alimenta varias colmenas (children = las casillas)
-export default function FormularioAlimentacion({ colmenaId, inicial, onCreada, onCancelar, enviar, children }) {
+export default function FormularioAlimentacion({
+  colmenaId,
+  inicial,
+  onCreada,
+  onCancelar,
+  enviar,
+  children,
+}) {
   const [datos, setDatos] = useState(() => datosIniciales(formularioVacio(), inicial))
   const [errores, setErrores] = useState({})
   const [errorGeneral, setErrorGeneral] = useState('')

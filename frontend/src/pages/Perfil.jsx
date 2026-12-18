@@ -249,7 +249,9 @@ function EliminarCuenta({ onCancelar }) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <p className="text-gris">Se borrarán tu cuenta y todos tus apiarios, colmenas e historial. No se puede deshacer.</p>
+      <p className="text-gris">
+        Se borrarán tu cuenta y todos tus apiarios, colmenas e historial. No se puede deshacer.
+      </p>
       <Campo
         id="password-eliminar"
         etiqueta="Contraseña"

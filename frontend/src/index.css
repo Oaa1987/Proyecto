@@ -134,7 +134,12 @@
       )
       0 0 / 100% calc(var(--linea) * 2) repeat-y,
     /* línea roja del margen */
-    linear-gradient(to right, transparent var(--margen), #e3a39c var(--margen) calc(var(--margen) + 2px), transparent 0),
+    linear-gradient(
+        to right,
+        transparent var(--margen),
+        #e3a39c var(--margen) calc(var(--margen) + 2px),
+        transparent 0
+      ),
     /* renglones azules, uno al final de cada línea */
     repeating-linear-gradient(to bottom, transparent 0 calc(var(--linea) - 1px), #cddbea 0 var(--linea)),
     #fffdf7;

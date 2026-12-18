@@ -97,7 +97,7 @@ export default function Panel() {
               texto="Tratamientos en curso"
             />
           </div>
-          
+
           {/* Primero lo que hay que hacer hoy; debajo, las cifras */}
           <AlertasPanel />
         </>

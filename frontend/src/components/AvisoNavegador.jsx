@@ -16,8 +16,8 @@ export default function AvisoNavegador({ conEscribir = true }) {
     <div className="flex items-start gap-2 rounded-lg bg-miel-claro px-3 py-2 text-base text-miel-oscuro">
       <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
       <p>
-        El dictado por voz solo funciona en Chrome y Edge. En este navegador, revisa en su configuración si permite el
-        dictado y el micrófono{conEscribir ? ', o escribe el texto' : ''}.
+        El dictado por voz solo funciona en Chrome y Edge. En este navegador, revisa en su configuración si
+        permite el dictado y el micrófono{conEscribir ? ', o escribe el texto' : ''}.
       </p>
     </div>
   )

@@ -328,7 +328,11 @@ export default function FichaColmena() {
 
       {modal === 'alimentacion' && (
         <Modal titulo="Nueva alimentación" onCerrar={cerrarModal}>
-          <FormularioAlimentacion colmenaId={colmena.id} onCreada={anadirAlimentacion} onCancelar={cerrarModal} />
+          <FormularioAlimentacion
+            colmenaId={colmena.id}
+            onCreada={anadirAlimentacion}
+            onCancelar={cerrarModal}
+          />
         </Modal>
       )}
 
@@ -365,7 +369,11 @@ export default function FichaColmena() {
       {modal === 'corregir' && (
         <Modal titulo={`Corregir ${tiposRegistro[registro.tipo].nombre}`} onCerrar={cerrarModal}>
           {registro.tipo === 'revision' && (
-            <FormularioRevision inicial={registro.dato} onCreada={guardarCorreccion} onCancelar={cerrarModal} />
+            <FormularioRevision
+              inicial={registro.dato}
+              onCreada={guardarCorreccion}
+              onCancelar={cerrarModal}
+            />
           )}
           {registro.tipo === 'tratamiento' && (
             <FormularioTratamiento
@@ -376,7 +384,11 @@ export default function FichaColmena() {
             />
           )}
           {registro.tipo === 'alimentacion' && (
-            <FormularioAlimentacion inicial={registro.dato} onCreada={guardarCorreccion} onCancelar={cerrarModal} />
+            <FormularioAlimentacion
+              inicial={registro.dato}
+              onCreada={guardarCorreccion}
+              onCancelar={cerrarModal}
+            />
           )}
           {registro.tipo === 'reina' && (
             <FormularioReina inicial={registro.dato} onCreada={guardarCorreccion} onCancelar={cerrarModal} />

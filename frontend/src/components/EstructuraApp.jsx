@@ -61,9 +61,10 @@ export default function EstructuraApp() {
   const fondoEnMovil = fondo && !sinFondoEnMovil.includes(pathname)
   // Las fichas cubren todo, recortando lo que sobre: en pantallas grandes se anclan arriba para que el recorte
   // caiga abajo y no en el sol. Los paisajes de las demás páginas van al pie, a todo lo ancho
-  const tamanoFondo = esFichaApiario || esFichaColmena
-    ? 'bg-cover bg-bottom lg:bg-top'
-    : 'bg-[length:max(100%,1100px)_auto] bg-right-bottom md:bg-[length:max(100%,900px)_auto]'
+  const tamanoFondo =
+    esFichaApiario || esFichaColmena
+      ? 'bg-cover bg-bottom lg:bg-top'
+      : 'bg-[length:max(100%,1100px)_auto] bg-right-bottom md:bg-[length:max(100%,900px)_auto]'
 
   return (
     // Alto fijo de pantalla: la cabecera y el menú no se mueven y solo hace scroll el <main>,
