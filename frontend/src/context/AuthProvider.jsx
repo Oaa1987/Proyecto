@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import api, { descargarCopia } from '../api/client'
+import { borrarCola } from '../api/cola'
 import { actualizarUsuario, borrarSesion, guardarSesion, leerSesion } from '../api/sesion'
 import { AuthContext } from './authContext'
 
@@ -64,6 +65,7 @@ export function AuthProvider({ children }) {
   // Sin try/finally: si la contraseña es incorrecta, la sesión sigue y el error llega al formulario
   async function eliminarCuenta(password) {
     await api.delete('/user', { data: { password } })
+    borrarCola(user.id) // sin cuenta, lo que quedara por enviar ya no tiene destino
     borrarSesion()
     setUser(null)
   }

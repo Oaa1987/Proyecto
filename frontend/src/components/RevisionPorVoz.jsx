@@ -120,7 +120,11 @@ export default function RevisionPorVoz() {
       ])
       setPropuesta(null)
       setDictado('')
-      setAviso(`Revisión de ${colmena.codigo} guardada.`)
+      setAviso(
+        data.pendiente
+          ? `Sin conexión: la revisión de ${colmena.codigo} se enviará al recuperarla.`
+          : `Revisión de ${colmena.codigo} guardada.`,
+      )
     } catch (err) {
       setError(mensajeDeError(err))
     } finally {

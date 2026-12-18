@@ -8,11 +8,22 @@ import { tiposAlimentacion, unidadesAlimentacion } from '../datos/alimentaciones
 
 // Las tarjetas de cada tipo de registro en el historial de una colmena (HistorialColmena)
 
+// Marca lo anotado sin conexión que aún no está en el servidor, o que el servidor ha rechazado
+function AvisoPendiente({ registro }) {
+  if (!registro.pendiente) return null
+  return (
+    <p className={`text-sm font-bold ${registro.error ? 'text-rojo' : 'text-gris'}`}>
+      {registro.error ? `No se pudo enviar: ${registro.error}` : 'Pendiente de enviar'}
+    </p>
+  )
+}
+
 // Una revisión del historial. Solo muestra los datos que se anotaron
 export function TarjetaRevision({ revision }) {
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm">
       <p className="font-bold">{formatearFecha(revision.fecha)}</p>
+      <AvisoPendiente registro={revision} />
       <p className="text-sm text-gris">Estado general: {estadosGenerales[revision.estado_general]}</p>
 
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">

@@ -122,6 +122,18 @@ export default function FichaColmena() {
       .finally(() => setCargando(false))
   }, [id])
 
+  // Se ha enviado algo de lo anotado sin conexión: se vuelve a pedir la ficha, que trae ya su id de verdad
+  useEffect(() => {
+    function recargar() {
+      api
+        .get(`/colmenas/${id}`)
+        .then(({ data }) => setColmena(data))
+        .catch(() => {})
+    }
+    window.addEventListener('pendientes', recargar)
+    return () => window.removeEventListener('pendientes', recargar)
+  }, [id])
+
   async function borrarColmena(e) {
     e.preventDefault()
     setErrorBorrar('')

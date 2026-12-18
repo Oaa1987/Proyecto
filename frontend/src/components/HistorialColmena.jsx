@@ -125,13 +125,13 @@ export default function HistorialColmena({ colmena, onFinalizado, onCorregirOBor
 
       <div className="flex flex-col gap-8">
         {panales.map(({ tipo, titulo, vacio, datos, fecha, resumen, tarjeta }) => {
-          // Se elige entre lo que se ve en el panal (respeta los filtros de fechas)
-          const opciones = datos.map((dato) => ({
-            dato,
-            texto: `${formatearFecha(fecha(dato))} · ${resumen(dato)}`,
-          }))
+          // Se elige entre lo que se ve en el panal (respeta los filtros de fechas). Lo pendiente de enviar
+          // no se puede corregir ni borrar: en el servidor todavía no existe
+          const opciones = datos
+            .filter((dato) => !dato.pendiente)
+            .map((dato) => ({ dato, texto: `${formatearFecha(fecha(dato))} · ${resumen(dato)}` }))
           const titular = `${titulo} (${datos.length})`
-          const menu = datos.length > 0 && (
+          const menu = opciones.length > 0 && (
             <MenuAcciones
               texto={titular}
               claseBoton="-mx-2 flex min-h-11 items-center gap-2 rounded-lg px-2 font-bold text-pizarra hover:bg-pizarra/5 aria-expanded:bg-pizarra/5"

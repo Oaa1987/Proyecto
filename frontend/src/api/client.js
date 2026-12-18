@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { conPendientes, encolar, enviarCola, seEncola } from './cola'
 import { guardarCopia, leerDeCopia } from './copia'
 import { borrarSesion, leerSesion, sesionRecordada } from './sesion'
 
@@ -14,6 +15,10 @@ api.interceptors.request.use((config) => {
   const { token } = leerSesion()
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
+  }
+  // Un identificador por envío: si hay que repetirlo, el servidor sabe que es el mismo y no lo guarda dos veces
+  if (config.method === 'post' && seEncola(config.url)) {
+    config.data = { envio_id: crypto.randomUUID?.(), ...config.data }
   }
   return config
 })
@@ -32,6 +37,10 @@ api.interceptors.response.use(
       clearTimeout(descargaPendiente)
       descargaPendiente = setTimeout(descargarCopia, 2000)
     }
+    if (response.config.method === 'get') {
+      response.data = conPendientes(leerSesion().user?.id, response.config.url, response.data)
+      enviarPendientes() // el servidor contesta: buen momento para mandarle lo anotado sin conexión
+    }
     return response
   },
   async (error) => {
@@ -41,12 +50,44 @@ api.interceptors.response.use(
     }
     // Sin respuesta = sin red o demasiado lenta: se contesta con la copia, y las páginas no notan la diferencia
     if (!error.response && error.config?.method === 'get') {
-      const data = await leerDeCopia(leerSesion().user?.id, error.config.url).catch(() => undefined)
-      if (data) return { data }
+      const userId = leerSesion().user?.id
+      const data = await leerDeCopia(userId, error.config.url).catch(() => undefined)
+      if (data) return { data: conPendientes(userId, error.config.url, data) }
     }
+    const data = guardarParaDespues(error)
+    if (data) return { data }
     return Promise.reject(error)
   },
 )
+
+// Un alta que no ha llegado al servidor (o no se sabe) se guarda en la cola, y la página recibe el registro como
+// si se hubiera guardado. Como la copia, solo con "Recuérdame"; sin él, sigue saliendo el error de siempre
+function guardarParaDespues({ config, response }) {
+  const sinServidor = !response || [502, 503, 504].includes(response.status)
+  if (!sinServidor || config?.method !== 'post' || config.reenvio || !seEncola(config.url)) return undefined
+
+  const datos = JSON.parse(config.data)
+  if (!sesionRecordada() || !datos.envio_id) return undefined
+  try {
+    return encolar(leerSesion().user.id, config.url, datos)
+  } catch {
+    return undefined // sin sitio en el navegador: que se vea el error y no se pierda el formulario
+  }
+}
+
+// Manda lo que se anotó sin conexión y avisa con el evento 'pendientes' si algo ha cambiado.
+// Se llama cuando el servidor contesta a cualquier consulta y cuando el navegador recupera la red
+async function enviarPendientes() {
+  const { token, user } = leerSesion()
+  if (!user) return
+  const haCambiado = await enviarCola(user.id, async ({ ruta, datos }) => {
+    // Si mientras tanto ha entrado otra cuenta, lo de esta no se envía con su token
+    if (leerSesion().token !== token) throw new Error('La sesión ha cambiado')
+    await api.post(ruta, datos, { reenvio: true })
+  })
+  if (haCambiado) window.dispatchEvent(new Event('pendientes'))
+}
+window.addEventListener('online', enviarPendientes)
 
 // Guarda en el navegador los apiarios y colmenas del usuario, para verlos sin conexión.
 // Si falla no se avisa: se queda la copia anterior y se repite al abrir la app o en el próximo cambio

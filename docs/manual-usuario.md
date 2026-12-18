@@ -42,7 +42,7 @@ Para usar Nectara en https://nectara.es, crea tu cuenta como se explica en el ap
 
 1. Escribe tu email y tu contraseña.
 2. Si estás en **tu** dispositivo, marca **Recuérdame en este dispositivo**:
-   - **Marcada:** la sesión dura 30 días aunque cierres el navegador, y la próxima vez el email ya aparece escrito. Además, podrás **ver** tus apiarios y colmenas sin conexión: se guarda una copia en el dispositivo, que se borra al cerrar sesión.
+   - **Marcada:** la sesión dura 30 días aunque cierres el navegador, y la próxima vez el email ya aparece escrito. Además, podrás **ver** tus apiarios y colmenas y **anotar revisiones** sin conexión. Para ello se guarda en el dispositivo una copia de tus datos, que se borra al cerrar sesión, y las revisiones que falten por enviar, que se conservan hasta que se envíen.
    - **Sin marcar:** la sesión se cierra al cerrar la pestaña y como mucho dura 8 horas. Úsala en ordenadores compartidos.
 3. Pulsa **Entrar**.
 
@@ -403,7 +403,10 @@ De momento Nectara no tiene recuperación de contraseña por email. Escribe a la
 La sesión ha terminado: ha caducado, o se han borrado los datos de navegación (caché y cookies) del navegador. Vuelve a iniciar sesión; tus datos siguen guardados.
 
 **Me sale «No se pudo conectar con el servidor».**
-Comprueba tu conexión a internet y vuelve a intentarlo. Sin conexión solo se pueden ver los apiarios y las colmenas, y solo si entraste con **Recuérdame** marcado. Para guardar cambios, ver el panel o usar MaIA hace falta internet.
+Comprueba tu conexión a internet y vuelve a intentarlo. Sin conexión solo se pueden ver los apiarios y las colmenas y anotar revisiones, y solo si entraste con **Recuérdame** marcado. Para guardar otros cambios, ver el panel o usar MaIA hace falta internet.
+
+**Una revisión pone «Pendiente de enviar».**
+La anotaste sin conexión. Está guardada en ese dispositivo y se envía sola al recuperar la conexión con Nectara abierta. Hasta entonces no se puede corregir ni borrar, y no se ve en otros dispositivos. No borres los datos del navegador, o se perderá. Si pone «No se pudo enviar», al lado aparece el motivo; vuelve a anotarla con los datos corregidos.
 
 **Me sale «No se pudo cargar esta página» al abrir MaIA.**
 Suele pasar cuando se acaba de publicar una versión nueva de Nectara o falla la conexión. Pulsa **Recargar la página**; si sigue igual, borra la caché del navegador.

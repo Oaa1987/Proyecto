@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict'
+import test, { beforeEach } from 'node:test'
+import { borrarCola, conPendientes, encolar, enviarCola, seEncola } from './cola.js'
+
+// localStorage de mentira, en memoria
+beforeEach(() => {
+  const guardado = new Map()
+  globalThis.localStorage = {
+    getItem: (clave) => guardado.get(clave) ?? null,
+    setItem: (clave, valor) => void guardado.set(clave, valor),
+    removeItem: (clave) => void guardado.delete(clave),
+  }
+})
+
+const ruta = '/colmenas/7/revisiones'
+const ficha = { id: 7, revisiones: [{ id: 1 }] }
+const ids = (userId) => conPendientes(userId, '/colmenas/7', ficha).revisiones.map(({ id }) => id)
+const fallo = (status, data) => Object.assign(new Error(), { response: status && { status, data } })
+
+test('solo se encolan las revisiones nuevas', () => {
+  assert.equal(seEncola(ruta), true)
+  for (const otra of ['/revisiones/3', '/colmenas/7', '/colmenas/7/reinas', '/asistente/revision']) {
+    assert.equal(seEncola(otra), false, otra)
+  }
+})
+
+test('lo encolado sale en la ficha de su colmena, y solo a su usuario', () => {
+  const registro = encolar(1, ruta, { envio_id: 'a', fecha: '2026-12-18', cuadros_cria: '' })
+  assert.equal(registro.pendiente, true)
+  assert.equal(registro.cuadros_cria, null)
+
+  assert.deepEqual(ids(1), ['a', 1])
+  assert.deepEqual(ids(2), [1])
+  const otra = { id: 8, revisiones: [] }
+  assert.deepEqual(conPendientes(1, '/colmenas/8', otra), otra)
+  assert.deepEqual(conPendientes(1, '/apiarios', [ficha]), [ficha])
+})
+
+test('se envía en orden y sale de la cola, sin perder lo anotado mientras tanto', async () => {
+  encolar(1, ruta, { envio_id: 'a' })
+  encolar(1, ruta, { envio_id: 'b' })
+  const enviados = []
+  const cambio = await enviarCola(1, async ({ datos }) => {
+    if (enviados.length === 0) encolar(1, ruta, { envio_id: 'c' })
+    enviados.push(datos.envio_id)
+  })
+  assert.equal(cambio, true)
+  assert.deepEqual(enviados, ['a', 'b'])
+  assert.deepEqual(ids(1), ['c', 1])
+})
+
+test('dos envíos a la vez no mandan lo mismo dos veces', async () => {
+  encolar(1, ruta, { envio_id: 'a' })
+  let veces = 0
+  const enviar = async () => void veces++
+  await Promise.all([enviarCola(1, enviar), enviarCola(1, enviar)])
+  assert.equal(veces, 1)
+})
+
+test('sin red, con la sesión caducada o con demasiadas peticiones se para y no se pierde nada', async () => {
+  encolar(1, ruta, { envio_id: 'a' })
+  encolar(1, ruta, { envio_id: 'b' })
+  for (const status of [undefined, 401, 403, 429]) {
+    let veces = 0
+    const cambio = await enviarCola(1, async () => {
+      veces++
+      throw fallo(status)
+    })
+    assert.equal(cambio, false)
+    assert.equal(veces, 1, `status ${status}`)
+  }
+  assert.deepEqual(ids(1), ['b', 'a', 1])
+})
+
+test('lo rechazado se conserva con su motivo, no se repite y no frena al resto', async () => {
+  for (const id of ['a', 'b', 'c', 'd']) encolar(1, ruta, { envio_id: id })
+  const respuestas = {
+    a: fallo(422, { errors: { fecha: ['La fecha no es válida.'] } }),
+    b: fallo(404),
+    c: fallo(500),
+  }
+  await enviarCola(1, async ({ datos }) => {
+    if (respuestas[datos.envio_id]) throw respuestas[datos.envio_id]
+  })
+  const { revisiones } = conPendientes(1, '/colmenas/7', ficha)
+  assert.deepEqual(
+    revisiones.map(({ id, error }) => [id, error]),
+    [
+      ['c', undefined],
+      ['b', 'La colmena ya no existe.'],
+      ['a', 'La fecha no es válida.'],
+      [1, undefined],
+    ],
+  )
+
+  const repetidos = []
+  await enviarCola(1, async ({ datos }) => void repetidos.push(datos.envio_id))
+  assert.deepEqual(repetidos, ['c'])
+})
+
+test('al eliminar la cuenta se borra su cola', () => {
+  encolar(1, ruta, { envio_id: 'a' })
+  borrarCola(1)
+  assert.deepEqual(ids(1), [1])
+})
