@@ -98,10 +98,12 @@ CREATE TABLE revisiones (
     estado_general ENUM('bueno','regular','malo') NOT NULL DEFAULT 'bueno',
     observaciones  TEXT NULL,
     dictada        BOOLEAN NOT NULL DEFAULT FALSE,   -- revisión dictada por voz en MaIA
+    envio_id       CHAR(36) NULL,   -- UUID del navegador: evita duplicar un envío repetido
     created_at     TIMESTAMP NULL,
     updated_at     TIMESTAMP NULL,
     CONSTRAINT fk_revisiones_colmena FOREIGN KEY (colmena_id)
         REFERENCES colmenas(id) ON DELETE CASCADE,
+    UNIQUE KEY uq_revisiones_envio (colmena_id, envio_id),
     INDEX idx_revisiones_fecha (colmena_id, fecha)
 ) ENGINE=InnoDB;
 
@@ -118,10 +120,12 @@ CREATE TABLE tratamientos (
     fecha_inicio   DATE NOT NULL,
     fecha_fin      DATE NULL,                     -- NULL = tratamiento en curso
     observaciones  TEXT NULL,
+    envio_id       CHAR(36) NULL,   -- UUID del navegador: evita duplicar un envío repetido
     created_at     TIMESTAMP NULL,
     updated_at     TIMESTAMP NULL,
     CONSTRAINT fk_tratamientos_colmena FOREIGN KEY (colmena_id)
         REFERENCES colmenas(id) ON DELETE CASCADE,
+    UNIQUE KEY uq_tratamientos_envio (colmena_id, envio_id),
     INDEX idx_tratamientos_fecha (colmena_id, fecha_inicio)
 ) ENGINE=InnoDB;
 
@@ -136,10 +140,12 @@ CREATE TABLE alimentaciones (
     cantidad      DECIMAL(6,2) NOT NULL,
     unidad        ENUM('kg','l') NOT NULL DEFAULT 'kg',
     observaciones TEXT NULL,
+    envio_id      CHAR(36) NULL,   -- UUID del navegador: evita duplicar un envío repetido
     created_at    TIMESTAMP NULL,
     updated_at    TIMESTAMP NULL,
     CONSTRAINT fk_alimentaciones_colmena FOREIGN KEY (colmena_id)
         REFERENCES colmenas(id) ON DELETE CASCADE,
+    UNIQUE KEY uq_alimentaciones_envio (colmena_id, envio_id),
     INDEX idx_alimentaciones_fecha (colmena_id, fecha)
 ) ENGINE=InnoDB;
 

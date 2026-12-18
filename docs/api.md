@@ -105,6 +105,8 @@ Tipos de `/alertas`:
 
 Se crea desde la colmena y se corrige o borra por su id. En una colmena **muerta o vendida** no se pueden añadir tratamientos, alimentaciones ni reinas (403), pero sí corregir y borrar su historial.
 
+Los tres `POST /colmenas/{colmena}/…` de revisiones, tratamientos y alimentaciones admiten `envio_id` (opcional, un UUID que genera el cliente). Si se repite en la misma colmena no se guarda otra vez: se devuelve el registro que ya estaba, con 200 en lugar de 201.
+
 | Método | Ruta | Límite | Qué hace |
 |---|---|---|---|
 | GET | `/revisiones/dictadas` | — | Las 20 últimas revisiones dictadas por voz en MaIA (`dictada: true`) de las colmenas propias, con `colmena { id, codigo, apiario { id, nombre } }` |

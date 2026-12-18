@@ -28,6 +28,7 @@ class Revision extends Model
         'estado_general',
         'observaciones',
         'dictada',
+        'envio_id',
     ];
 
     /**

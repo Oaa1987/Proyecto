@@ -22,6 +22,7 @@ class Tratamiento extends Model
         'fecha_inicio',
         'fecha_fin',
         'observaciones',
+        'envio_id',
     ];
 
     /**

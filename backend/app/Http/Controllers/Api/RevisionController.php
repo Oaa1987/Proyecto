@@ -21,13 +21,12 @@ class RevisionController extends Controller
      */
     public function store(StoreRevisionRequest $request, Colmena $colmena): JsonResponse
     {
-        $datos = $request->validated();
+        // La relación pone el colmena_id. Si este envío ya se guardó, createOrFirst devuelve aquella revisión
+        $revision = $colmena->revisiones()->createOrFirst(['envio_id' => $request->validated('envio_id')], $request->validated());
 
-        // La relación pone el colmena_id
-        $revision = $colmena->revisiones()->create($datos);
-
-        // refresh() relee la fila para incluir los valores por defecto (reina_vista, estado_general...)
-        return RevisionResource::make($revision->refresh())->response()->setStatusCode(201);
+        // refresh() relee la fila para incluir los valores por defecto (reina_vista, estado_general...).
+        // El Resource responde 201 si la revisión se acaba de crear y 200 si ya estaba
+        return RevisionResource::make($revision->refresh())->response();
     }
 
     /**

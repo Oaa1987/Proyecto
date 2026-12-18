@@ -31,6 +31,8 @@ class StoreAlimentacionRequest extends FormRequest
             'cantidad' => ['required', 'numeric', 'gt:0', 'max:9999.99'],
             'unidad' => ['sometimes', Rule::in(['kg', 'l'])],
             'observaciones' => ['nullable', 'string', 'max:2000'],
+            // Solo al crear en una colmena: al corregir o en varias a la vez se descarta
+            'envio_id' => [Rule::excludeIf(! $this->route('colmena')), 'nullable', 'uuid'],
         ];
     }
 

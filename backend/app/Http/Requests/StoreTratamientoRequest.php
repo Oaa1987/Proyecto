@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Colmena;
+use App\Models\Tratamiento;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
@@ -43,8 +44,8 @@ class StoreTratamientoRequest extends FormRequest
                 Rule::unique('tratamientos')->where(fn (Builder $consulta) => $consulta
                     ->where('colmena_id', $this->colmena()->id)
                     ->where(fn (Builder $enCurso) => $enCurso->whereNull('fecha_fin')->orWhere('fecha_fin', '>', today())))
-                    // Al corregir un tratamiento, no choca consigo mismo (al crear no hay ninguno que ignorar)
-                    ->ignore($this->route('tratamiento')),
+                    // Ni al corregirlo ni al repetir su envío choca consigo mismo
+                    ->ignore($this->route('tratamiento') ?? $this->yaGuardado()),
             ],
             'materia_activa' => ['nullable', 'string', 'max:100'],
             // Los mismos valores que el enum de la migración
@@ -54,7 +55,20 @@ class StoreTratamientoRequest extends FormRequest
             // Sin fecha de fin o con un fin previsto futuro = en curso; no puede ser anterior al inicio
             'fecha_fin' => ['nullable', 'date', 'after_or_equal:fecha_inicio'],
             'observaciones' => ['nullable', 'string', 'max:2000'],
+            // Solo al crear en una colmena: al corregir o en varias a la vez se descarta
+            'envio_id' => [Rule::excludeIf(! $this->route('colmena')), 'nullable', 'uuid'],
         ];
+    }
+
+    /**
+     * El tratamiento que ya guardó este mismo envío, si se está repitiendo. Sin ignorarlo, la regla
+     * "ya hay uno en curso" rechazaría la repetición.
+     */
+    private function yaGuardado(): ?Tratamiento
+    {
+        return $this->filled('envio_id')
+            ? $this->route('colmena')?->tratamientos()->firstWhere('envio_id', $this->input('envio_id'))
+            : null;
     }
 
     /**

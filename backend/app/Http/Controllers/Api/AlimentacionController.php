@@ -19,9 +19,11 @@ class AlimentacionController extends Controller
 {
     public function store(StoreAlimentacionRequest $request, Colmena $colmena): JsonResponse
     {
-        $alimentacion = $colmena->alimentaciones()->create($request->validated());
+        // Si este envío ya se guardó, createOrFirst devuelve aquella alimentación
+        $alimentacion = $colmena->alimentaciones()->createOrFirst(['envio_id' => $request->validated('envio_id')], $request->validated());
 
-        return AlimentacionResource::make($alimentacion->refresh())->response()->setStatusCode(201);
+        // 201 si es nueva, 200 si ya estaba
+        return AlimentacionResource::make($alimentacion->refresh())->response();
     }
 
     /**

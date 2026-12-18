@@ -38,6 +38,8 @@ class StoreRevisionRequest extends FormRequest
             'observaciones' => ['nullable', 'string', 'max:2000'],
             // true cuando se guarda desde la pestaña Revisión de MaIA (dictada por voz)
             'dictada' => ['boolean'],
+            // Solo al crear en una colmena: al corregir o en varias a la vez se descarta
+            'envio_id' => [Rule::excludeIf(! $this->route('colmena')), 'nullable', 'uuid'],
         ];
     }
 

@@ -28,6 +28,7 @@ class Alimentacion extends Model
         'cantidad',
         'unidad',
         'observaciones',
+        'envio_id',
     ];
 
     /**

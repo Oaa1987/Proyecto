@@ -45,11 +45,11 @@ class TratamientoController extends Controller
      */
     public function store(StoreTratamientoRequest $request, Colmena $colmena): JsonResponse
     {
-        // La relación pone el colmena_id
-        $tratamiento = $colmena->tratamientos()->create($request->validated());
+        // La relación pone el colmena_id. Si este envío ya se guardó, createOrFirst devuelve aquel tratamiento
+        $tratamiento = $colmena->tratamientos()->createOrFirst(['envio_id' => $request->validated('envio_id')], $request->validated());
 
-        // refresh() relee la fila para incluir el valor por defecto de motivo
-        return TratamientoResource::make($tratamiento->refresh())->response()->setStatusCode(201);
+        // refresh() relee la fila para incluir el valor por defecto de motivo. 201 si es nuevo, 200 si ya estaba
+        return TratamientoResource::make($tratamiento->refresh())->response();
     }
 
     /**
