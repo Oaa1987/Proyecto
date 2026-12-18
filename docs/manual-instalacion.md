@@ -201,6 +201,9 @@ El último administrador no puede borrar su propia cuenta desde Perfil: antes ha
 | `APP_URL` | `http://localhost:5173` | `https://nectara.es` | Dirección pública de la web. Con ella se forma el enlace del correo para recuperar la contraseña |
 | `LOG_LEVEL` | `debug` | `notice` | Qué se guarda en el log. `notice` y no `error`: así queda anotado qué administrador borró cada cuenta |
 | `DB_*` | los de XAMPP | los pone Cloud | Conexión a la base de datos |
+| `MAIL_MAILER` | `log` | `resend` (la pone Cloud) | Cómo se envía el correo. Con `log` no se envía nada: el mensaje se escribe en `backend/storage/logs/laravel.log`, y de ahí se copia el enlace para probar |
+| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | las de `.env.example` | las pone Cloud | Dirección y nombre del remitente |
+| `RESEND_API_KEY` | no hace falta | la pone Cloud | Clave de Resend, el servicio que envía los correos ([apartado 7.10](#710-correo-resend)) |
 | `OPENROUTER_API_KEY` | opcional | obligatoria | Clave del servicio de IA |
 | `OPENROUTER_MODEL` | `anthropic/claude-haiku-5.5` | `anthropic/claude-haiku-5.5` | Modelo de IA que usa MaIA: Claude Haiku 5.5, de Anthropic, a través de OpenRouter. Es de pago por uso (0,10 $ por millón de tokens de entrada y 0,50 $ por millón de salida; medido el 10/12/2026: unos 0,0005 $ por petición de «Pedir tareas» con 17 colmenas, de 8 a 13 s) y cada respuesta debe llegar en menos de 19 s |
 
@@ -227,7 +230,7 @@ cd backend
 php artisan test
 ```
 
-Son pruebas de PHPUnit (205, en 24 archivos) que comprueban la API: registro e inicio de sesión, que cada usuario solo ve sus propios apiarios y colmenas, corregir y borrar el historial, validaciones, el asistente, el resumen del panel, la cabecera HSTS, etc.
+Son pruebas de PHPUnit (230, en 27 archivos) que comprueban la API: registro e inicio de sesión, recuperar la contraseña, que cada usuario solo ve sus propios apiarios y colmenas, corregir y borrar el historial, validaciones, el asistente, el resumen del panel, la cabecera HSTS, etc.
 
 Los tests usan una base de datos SQLite en memoria (lo indica `backend/phpunit.xml`): **no tocan** la base de datos de MySQL.
 
@@ -321,6 +324,7 @@ Cloud pone el certificado HTTPS y redirige `http` a `https` sin configurar nada 
 | Abrir `/assets/no-existe.js` | Error 404, **no** la página de inicio |
 | Ejecutar `curl.exe -I https://nectara.es` | `Cache-Control` con `no-cache` y sin `Last-Modified` |
 | Abrir `/.well-known/security.txt` | Texto plano con `Contact:` (a quién avisar de un fallo de seguridad) |
+| Pedir el enlace en «¿Has olvidado tu contraseña?» con una cuenta de correo real | Llega el correo, y su enlace empieza por `https://nectara.es` |
 | Preguntar algo a MaIA | Respuesta de la IA, no «El asistente no está disponible» |
 | Dictar o escribir una revisión en MaIA → Revisión | Sale la ficha «Revisión entendida por MaIA»; al guardarla aparece en «Revisiones dictadas» |
 
@@ -363,6 +367,20 @@ Además, axe-core 4.14 (normas WCAG 2.0, 2.1 y 2.2, niveles A y AA) no encuentra
 
 **Por qué Lighthouse no da 100 en «Prácticas recomendadas»** (81 en la dirección de Cloud, 92 en `nectara.es`): Cloudflare, que está delante de Laravel Cloud, inserta en la página un script propio (`challenge-platform`) escrito dentro del HTML. La política de seguridad de contenidos (CSP) de Nectara solo permite scripts de su propio dominio (`script-src 'self'`, en `backend/app/Http/Middleware/SecurityHeaders.php`), así que el navegador lo bloquea. Eso deja un error en la consola y el aviso de que `StorageType.persistent` está obsoleto, y los dos restan puntos. Se ha decidido no tocarlo: para que pasara habría que permitir scripts dentro del HTML (`'unsafe-inline'`), y eso quitaría la protección contra la inyección de código (XSS), que vale más que la nota. Los avisos del apartado «Confianza y seguridad» de Lighthouse (CSP, HSTS, COOP, X-Frame-Options, Trusted Types) son informativos y no cambian la puntuación.
 
+### 7.10. Correo (Resend)
+
+El correo para recuperar la contraseña lo envía [Resend](https://resend.com) (el paquete `resend/resend-php` ya está en `composer.json`). Hay que configurarlo **antes** de publicar esa función: sin él, la página dice que el correo va en camino, pero no llega.
+
+1. **Cuenta y dominio.** En Resend, **Domains → Add domain**: `correo.nectara.es`, región **Ireland (eu-west-1)**. Se usa un subdominio, como recomienda Resend, para no mezclar estos envíos con el correo normal de `nectara.es`.
+2. **DNS.** Resend muestra los registros que necesita. Se **añaden** en la zona DNS de Nominalia, copiados tal cual. Si el panel de DNS añade solo `.nectara.es` al final, no hay que escribirlo dos veces. **No se toca ni se borra** ninguno de los que ya hay (MX de `nectara.es`, TXT de Google…).
+3. Cuando Resend marque el dominio como **Verified**, en Laravel Cloud: **Settings → Integrations → Resend → Connect**.
+4. En el entorno, **Add resource → Emails**: elegir el dominio y poner de remitente `no-responder@correo.nectara.es` y el nombre `Nectara`. Cloud crea la clave y rellena `RESEND_API_KEY`, `MAIL_MAILER`, `MAIL_FROM_ADDRESS` y `MAIL_FROM_NAME`. Si alguna ya estaba puesta a mano en el entorno, se quita, porque las escritas a mano tienen prioridad.
+5. Comprobar que `APP_URL` es `https://nectara.es` y volver a desplegar.
+
+En Resend hay que dejar desactivado el seguimiento de aperturas y clics (viene así por defecto): no hace falta, y el de clics cambiaría el enlace de la contraseña para pasar por otro servidor.
+
+El plan gratuito permite 100 correos al día y 3.000 al mes. Aunque la región de envío sea Irlanda, Resend guarda los datos de la cuenta y los registros de envío en Estados Unidos: por eso figura en la política de privacidad.
+
 ## 8. Problemas habituales
 
 | Síntoma | Causa | Solución |
@@ -376,5 +394,6 @@ Además, axe-core 4.14 (normas WCAG 2.0, 2.1 y 2.2, niveles A y AA) no encuentra
 | En local, MaIA contesta «Modo prueba…» | No hay `OPENROUTER_API_KEY` en el `.env` | Añadir la clave al `.env` |
 | En producción, MaIA dice «no está disponible» siempre | Falta la clave (el log dice `Falta OPENROUTER_API_KEY`), la clave es incorrecta (401), no quedan créditos (402) o el modelo ya no existe (404) | Revisar en **Logs** de Cloud el mensaje `Asistente IA:`, corregir la variable y volver a desplegar |
 | MaIA tarda mucho o da error de tiempo | El modelo está saturado o es demasiado lento | Volver a preguntar pasado un rato, o cambiar `OPENROUTER_MODEL` por uno más rápido |
+| No llega el correo para recuperar la contraseña | En local es lo normal (`MAIL_MAILER=log`). En producción: está en spam, el email no tiene cuenta, se pidió otro hace menos de un minuto, se agotó el cupo diario o falta configurar Resend | Mirar **Emails** en Resend y **Logs** en Cloud, y repasar el [apartado 7.10](#710-correo-resend) |
 | Demasiados intentos al iniciar sesión | Límite de 6 intentos por minuto | Esperar un minuto |
 | El dictado por voz no aparece | El navegador no lo admite | Usar Chrome o Edge |

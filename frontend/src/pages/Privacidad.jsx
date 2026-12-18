@@ -56,7 +56,10 @@ export default function Privacidad() {
           </thead>
           <tbody>
             <tr>
-              <td>Crear y gestionar tu cuenta y guardar los datos de tus apiarios y colmenas</td>
+              <td>
+                Crear y gestionar tu cuenta, enviarte un correo si pides recuperar la contraseña y guardar los
+                datos de tus apiarios y colmenas
+              </td>
               <td>Ejecución del contrato: las condiciones que aceptas al registrarte (6.1.b)</td>
             </tr>
             <tr>
@@ -144,6 +147,11 @@ export default function Privacidad() {
             <tr>
               <td>Anthropic, PBC</td>
               <td>Modelo de IA del asistente (Claude Haiku 5.5)</td>
+              <td>Estados Unidos (transferencia internacional de datos)</td>
+            </tr>
+            <tr>
+              <td>Plus Five Five, Inc. (Resend)</td>
+              <td>Envío del correo para recuperar la contraseña: recibe tu email y el mensaje</td>
               <td>Estados Unidos (transferencia internacional de datos)</td>
             </tr>
           </tbody>
