@@ -3,8 +3,9 @@
 // no ha llegado al servidor. La clave lleva el usuario: cada cuenta solo ve y envía lo suyo
 const clave = (userId) => `pendientes-${userId}`
 
-// Lo que se puede anotar sin conexión: POST /colmenas/7/revisiones
-const rutaDeAlta = /^\/colmenas\/(\d+)\/(revisiones)$/
+// Lo que se puede anotar sin conexión: POST /colmenas/7/revisiones, por ejemplo.
+// El final de la ruta es también el nombre de su lista en la ficha de la colmena
+const rutaDeAlta = /^\/colmenas\/(\d+)\/(revisiones|tratamientos|alimentaciones)$/
 
 export function seEncola(ruta) {
   return rutaDeAlta.test(ruta)

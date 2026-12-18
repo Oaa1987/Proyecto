@@ -122,6 +122,7 @@ export function TarjetaTratamiento({ tratamiento, onFinalizado }) {
       <p className="font-bold">
         {tratamiento.producto} · {motivosTratamiento[tratamiento.motivo]}
       </p>
+      <AvisoPendiente registro={tratamiento} />
       <p className="text-sm text-gris">{periodo}</p>
 
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -131,7 +132,10 @@ export function TarjetaTratamiento({ tratamiento, onFinalizado }) {
 
       {tratamiento.observaciones && <p className="mt-2 whitespace-pre-line">{tratamiento.observaciones}</p>}
 
-      {enCurso && <FinalizarTratamiento tratamiento={tratamiento} onFinalizado={onFinalizado} />}
+      {/* Mientras está pendiente no existe en el servidor: no hay nada que finalizar */}
+      {enCurso && !tratamiento.pendiente && (
+        <FinalizarTratamiento tratamiento={tratamiento} onFinalizado={onFinalizado} />
+      )}
     </li>
   )
 }
@@ -142,6 +146,7 @@ export function TarjetaAlimentacion({ alimentacion }) {
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm">
       <p className="font-bold">{formatearFecha(fecha)}</p>
+      <AvisoPendiente registro={alimentacion} />
       <p className="text-sm text-gris">{tiposAlimentacion[tipo]}</p>
       <p className="text-sm text-gris">
         {Number(cantidad).toLocaleString('es-ES')} {unidadesAlimentacion[unidad]}

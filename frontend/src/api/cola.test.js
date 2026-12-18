@@ -17,11 +17,31 @@ const ficha = { id: 7, revisiones: [{ id: 1 }] }
 const ids = (userId) => conPendientes(userId, '/colmenas/7', ficha).revisiones.map(({ id }) => id)
 const fallo = (status, data) => Object.assign(new Error(), { response: status && { status, data } })
 
-test('solo se encolan las revisiones nuevas', () => {
-  assert.equal(seEncola(ruta), true)
-  for (const otra of ['/revisiones/3', '/colmenas/7', '/colmenas/7/reinas', '/asistente/revision']) {
+test('solo se encolan las revisiones, tratamientos y alimentaciones nuevos de una colmena', () => {
+  for (const alta of [ruta, '/colmenas/7/tratamientos', '/colmenas/7/alimentaciones']) {
+    assert.equal(seEncola(alta), true, alta)
+  }
+  // La última es el alta en varias colmenas a la vez: no lleva envio_id y repetirla duplicaría los datos
+  const otras = ['/revisiones/3', '/colmenas/7', '/colmenas/7/reinas', '/asistente/revision']
+  for (const otra of [...otras, '/apiarios/3/tratamientos']) {
     assert.equal(seEncola(otra), false, otra)
   }
+})
+
+test('cada registro va a la lista de su tipo', () => {
+  const vacia = { id: 7, revisiones: [], tratamientos: [], alimentaciones: [] }
+  encolar(1, '/colmenas/7/tratamientos', { envio_id: 't' })
+  encolar(1, '/colmenas/7/alimentaciones', { envio_id: 'a' })
+  const conTodo = conPendientes(1, '/colmenas/7', vacia)
+  assert.deepEqual(conTodo.revisiones, [])
+  assert.deepEqual(
+    conTodo.tratamientos.map(({ id }) => id),
+    ['t'],
+  )
+  assert.deepEqual(
+    conTodo.alimentaciones.map(({ id }) => id),
+    ['a'],
+  )
 })
 
 test('lo encolado sale en la ficha de su colmena, y solo a su usuario', () => {
