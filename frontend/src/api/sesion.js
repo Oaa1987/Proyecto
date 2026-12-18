@@ -2,6 +2,7 @@
 // - sessionStorage: se borra al cerrar la pestaña (lo normal)
 // - localStorage: se conserva al cerrar el navegador ("Recuérdame en este dispositivo")
 // Solo se usa uno de los dos a la vez
+import { borrarCopia } from './copia'
 
 export function leerSesion() {
   const almacen = localStorage.getItem('token') ? localStorage : sessionStorage
@@ -10,6 +11,11 @@ export function leerSesion() {
     token: almacen.getItem('token'),
     user: user ? JSON.parse(user) : null,
   }
+}
+
+// Si se eligió "Recuérdame": solo entonces se guardan datos para verlos sin conexión
+export function sesionRecordada() {
+  return localStorage.getItem('token') !== null
 }
 
 export function guardarSesion({ token, user }, recordar) {
@@ -31,11 +37,15 @@ export function leerEmailRecordado() {
   return localStorage.getItem('email') ?? ''
 }
 
+// Borra también la copia de los datos: nadie debe verlos tras cerrar la sesión.
+// Devuelve la promesa de ese borrado, para quien vaya a salir de la página justo después
 export function borrarSesion() {
   for (const almacen of [sessionStorage, localStorage]) {
     almacen.removeItem('token')
     almacen.removeItem('user')
   }
+  // catch: sin HTTPS no existe la Cache API, y entonces tampoco hay copia que borrar
+  return borrarCopia().catch(() => {})
 }
 
 // Tras editar el perfil: cambia el usuario guardado sin tocar el token.

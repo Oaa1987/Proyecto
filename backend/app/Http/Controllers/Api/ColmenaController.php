@@ -20,16 +20,8 @@ class ColmenaController extends Controller
         // La regla está en ColmenaPolicy::view: el dueño es el de su apiario; si es de otro, 404
         Gate::authorize('view', $colmena);
 
-        // Con su apiario (para el enlace de vuelta) y los historiales, del más reciente al más antiguo
-        return ColmenaResource::make($colmena->load([
-            'apiario:id,nombre',
-            'revisiones' => fn ($consulta) => $consulta->orderByDesc('fecha')->orderByDesc('id'),
-            'tratamientos' => fn ($consulta) => $consulta->orderByDesc('fecha_inicio')->orderByDesc('id'),
-            'alimentaciones' => fn ($consulta) => $consulta->orderByDesc('fecha')->orderByDesc('id'),
-            // La activa primero; después las anteriores, de la más joven a la más vieja (RF-18)
-            'reinas' => fn ($consulta) => $consulta->orderByDesc('activa')->orderByDesc('anio_nacimiento')->orderByDesc('id'),
-        ]));
-
+        // Con su apiario (para el enlace de vuelta) y los historiales
+        return ColmenaResource::make($colmena->load(['apiario:id,nombre', ...Colmena::historial()]));
     }
 
     public function store(StoreColmenaRequest $request, Apiario $apiario): JsonResponse

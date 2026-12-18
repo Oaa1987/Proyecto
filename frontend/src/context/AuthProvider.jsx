@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import api from '../api/client'
+import api, { descargarCopia } from '../api/client'
 import { actualizarUsuario, borrarSesion, guardarSesion, leerSesion } from '../api/sesion'
 import { AuthContext } from './authContext'
 
@@ -11,7 +11,10 @@ export function AuthProvider({ children }) {
   // a esta cuenta (o ha cambiado su email), el menú lo refleja sin cerrar sesión. Si el token ha
   // caducado, el 401 lo recoge client.js y lleva al login; sin conexión, se queda lo guardado
   useEffect(() => {
-    if (leerSesion().token) refrescarUsuario()
+    if (leerSesion().token) {
+      refrescarUsuario()
+      descargarCopia()
+    }
   }, [])
 
   // También tras usar MaIA: así el contador de usos de la cuenta gratis se ve al día
@@ -29,6 +32,7 @@ export function AuthProvider({ children }) {
   function iniciarSesion(data, recordar) {
     guardarSesion(data, recordar)
     setUser(data.user)
+    descargarCopia()
   }
 
   async function login(email, password, recordar) {

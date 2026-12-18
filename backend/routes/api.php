@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\ApiarioController;
 use App\Http\Controllers\Api\AsistenteController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ColmenaController;
+use App\Http\Controllers\Api\CopiaController;
 use App\Http\Controllers\Api\ReinaController;
 use App\Http\Controllers\Api\ResumenController;
 use App\Http\Controllers\Api\RevisionController;
@@ -42,6 +43,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('can:apicultor')->group(function () {
         Route::get('/resumen', ResumenController::class);
         Route::get('/alertas', AlertaController::class);
+        // Todo lo del usuario de una vez, para verlo sin conexión (frontend: src/api/copia.js)
+        Route::get('/copia', CopiaController::class);
         Route::post('/apiarios/{apiario}/colmenas', [ColmenaController::class, 'store']);
         Route::get('/colmenas/{colmena}', [ColmenaController::class, 'show']);
         Route::put('/colmenas/{colmena}', [ColmenaController::class, 'update']);

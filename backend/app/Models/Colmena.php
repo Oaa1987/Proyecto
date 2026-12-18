@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Closure;
 use Database\Factories\ColmenaFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -77,6 +78,23 @@ class Colmena extends Model
     public function reinas(): HasMany
     {
         return $this->hasMany(Reina::class);
+    }
+
+    /**
+     * Los historiales de la ficha, del más reciente al más antiguo, para load() o with().
+     * Los usan la ficha y la copia sin conexión: así salen en el mismo orden.
+     *
+     * @return array<string, Closure>
+     */
+    public static function historial(): array
+    {
+        return [
+            'revisiones' => fn ($consulta) => $consulta->orderByDesc('fecha')->orderByDesc('id'),
+            'tratamientos' => fn ($consulta) => $consulta->orderByDesc('fecha_inicio')->orderByDesc('id'),
+            'alimentaciones' => fn ($consulta) => $consulta->orderByDesc('fecha')->orderByDesc('id'),
+            // La activa primero; después las anteriores, de la más joven a la más vieja (RF-18)
+            'reinas' => fn ($consulta) => $consulta->orderByDesc('activa')->orderByDesc('anio_nacimiento')->orderByDesc('id'),
+        ];
     }
 
     /**

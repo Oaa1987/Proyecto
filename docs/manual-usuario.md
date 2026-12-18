@@ -42,7 +42,7 @@ Para usar Nectara en https://nectara.es, crea tu cuenta como se explica en el ap
 
 1. Escribe tu email y tu contraseña.
 2. Si estás en **tu** dispositivo, marca **Recuérdame en este dispositivo**:
-   - **Marcada:** la sesión dura 30 días aunque cierres el navegador, y la próxima vez el email ya aparece escrito.
+   - **Marcada:** la sesión dura 30 días aunque cierres el navegador, y la próxima vez el email ya aparece escrito. Además, podrás **ver** tus apiarios y colmenas sin conexión: se guarda una copia en el dispositivo, que se borra al cerrar sesión.
    - **Sin marcar:** la sesión se cierra al cerrar la pestaña y como mucho dura 8 horas. Úsala en ordenadores compartidos.
 3. Pulsa **Entrar**.
 
@@ -403,7 +403,7 @@ De momento Nectara no tiene recuperación de contraseña por email. Escribe a la
 La sesión ha terminado: ha caducado, o se han borrado los datos de navegación (caché y cookies) del navegador. Vuelve a iniciar sesión; tus datos siguen guardados.
 
 **Me sale «No se pudo conectar con el servidor».**
-Comprueba tu conexión a internet y vuelve a intentarlo.
+Comprueba tu conexión a internet y vuelve a intentarlo. Sin conexión solo se pueden ver los apiarios y las colmenas, y solo si entraste con **Recuérdame** marcado. Para guardar cambios, ver el panel o usar MaIA hace falta internet.
 
 **Me sale «No se pudo cargar esta página» al abrir MaIA.**
 Suele pasar cuando se acaba de publicar una versión nueva de Nectara o falla la conexión. Pulsa **Recargar la página**; si sigue igual, borra la caché del navegador.
