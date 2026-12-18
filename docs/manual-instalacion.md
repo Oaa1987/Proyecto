@@ -146,6 +146,7 @@ Vite reenvía todo lo que empieza por `/api` a Laravel (`http://127.0.0.1:8000`)
 | Pasar los tests | `php artisan test` |
 | Formatear el PHP | `vendor\bin\pint` |
 | Revisar el JavaScript | `npm run lint` |
+| Pasar las pruebas del JavaScript | `npm test` |
 
 Para ver la versión compilada servida por Laravel, en PowerShell:
 
@@ -233,6 +234,8 @@ Los tests usan una base de datos SQLite en memoria (lo indica `backend/phpunit.x
 ## 7. Despliegue en Laravel Cloud
 
 La aplicación se publica como **una sola app** de Laravel Cloud: Laravel sirve la API y también la web de React ya compilada. Cualquier dirección que no sea de `/api` ni de `/assets` devuelve el `index.html` de React, guardado como `backend/resources/spa.html` (ruta de `backend/routes/web.php`), así funcionan las recargas y los enlaces directos. Esa página sale con `Cache-Control: no-cache` y sin `Last-Modified`, para que el navegador pida siempre la última versión después de un despliegue.
+
+El build genera también `sw.js`, un *service worker* que guarda en el navegador una copia de la aplicación (no de los datos) para que se abra sin red. La página se pide siempre primero al servidor, y la copia solo se usa si no hay conexión o tarda más de 5 segundos. El código está en `frontend/src/sw.js`, y `frontend/vite.config.js` le añade la lista de archivos de cada versión. No funciona con `npm run dev`: hace falta la versión compilada, y en un móvil, HTTPS.
 
 ### 7.1. Crear la aplicación
 

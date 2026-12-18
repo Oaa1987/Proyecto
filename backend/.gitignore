@@ -35,6 +35,7 @@ Thumbs.db
 # App React compilada: la copia el build de Laravel Cloud desde frontend/dist
 /public/index.html
 /resources/spa.html
+/public/sw.js
 /public/assets
 /public/favicon.png
 /public/favicon.ico
