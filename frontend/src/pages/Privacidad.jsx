@@ -4,7 +4,7 @@ import PaginaLegal from '../components/PaginaLegal'
 // Política de privacidad: información de los artículos 13 del RGPD y 11 de la LOPDGDD
 export default function Privacidad() {
   return (
-    <PaginaLegal titulo="Política de privacidad" actualizada="18/12/2026">
+    <PaginaLegal titulo="Política de privacidad" actualizada="19/12/2026">
       <p>
         Esta política explica qué datos personales trata Nectara, para qué y cómo puedes ejercer tus derechos,
         según el Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica 3/2018 de Protección de Datos Personales y
@@ -28,9 +28,9 @@ export default function Privacidad() {
       <h2>2. Qué datos tratamos</h2>
       <ul>
         <li>
-          <strong>Datos de la cuenta:</strong> nombre, email y contraseña, el tipo de cuenta (gratuita o
-          premium) y cuántos usos de MaIA llevas. La contraseña se guarda cifrada y nadie, tampoco el titular,
-          puede leerla.
+          <strong>Datos de la cuenta:</strong> nombre, email (y cuándo lo confirmaste) y contraseña, el tipo
+          de cuenta (gratuita o premium) y cuántos usos de MaIA llevas. La contraseña se guarda cifrada y
+          nadie, tampoco el titular, puede leerla.
         </li>
         <li>
           <strong>Datos de tu actividad apícola:</strong> apiarios (nombre y, si quieres, una ubicación
@@ -57,8 +57,8 @@ export default function Privacidad() {
           <tbody>
             <tr>
               <td>
-                Crear y gestionar tu cuenta, enviarte un correo al crearla y otro si pides recuperar la
-                contraseña, y guardar los datos de tus apiarios y colmenas
+                Crear y gestionar tu cuenta, enviarte los correos para darte la bienvenida, confirmar tu email
+                y recuperar la contraseña, y guardar los datos de tus apiarios y colmenas
               </td>
               <td>Ejecución del contrato: las condiciones que aceptas al registrarte (6.1.b)</td>
             </tr>
@@ -85,7 +85,7 @@ export default function Privacidad() {
             <tr>
               <td>
                 Proteger el servicio frente a accesos indebidos, por ejemplo limitando los intentos de inicio
-                de sesión
+                de sesión o pidiendo confirmar el email antes de usar el asistente
               </td>
               <td>Interés legítimo en la seguridad del servicio (6.1.f)</td>
             </tr>
@@ -152,8 +152,8 @@ export default function Privacidad() {
             <tr>
               <td>Plus Five Five, Inc. (Resend)</td>
               <td>
-                Envío de los correos de bienvenida y para recuperar la contraseña: recibe tu email y el
-                mensaje
+                Envío de los correos de bienvenida, para confirmar el email y para recuperar la contraseña:
+                recibe tu email y el mensaje
               </td>
               <td>Estados Unidos (transferencia internacional de datos)</td>
             </tr>

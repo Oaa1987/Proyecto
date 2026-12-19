@@ -34,7 +34,7 @@ Para usar Nectara en https://nectara.es, crea tu cuenta como se explica en el ap
 1. En la pantalla de inicio, pulsa **Regístrate**.
 2. Escribe tu nombre, tu email y una contraseña de **al menos 8 caracteres**, y repítela. Nectara rechaza las contraseñas que han aparecido en filtraciones de datos de otras webs (como `password123`): si te sale ese aviso, elige otra. Para comprobarlo, tu contraseña nunca sale de Nectara.
 3. Marca la casilla para aceptar el aviso legal y la política de privacidad. Los dos enlaces abren su página; para volver, pulsa «Volver al registro» arriba de la página (lo que hubieras escrito en el formulario se pierde).
-4. Pulsa **Crear cuenta**. Entrarás directamente en el panel y recibirás un correo de bienvenida que confirma que la cuenta se ha creado. No hay que pulsar nada en él para usar Nectara. Si no lo ves, mira en la carpeta de spam.
+4. Pulsa **Crear cuenta**. Entrarás directamente en el panel y recibirás un correo de bienvenida con un enlace para confirmar tu email (ver [Confirmar el email](#confirmar-el-email)). Si no lo ves, mira en la carpeta de spam.
 
 ![Pantalla de registro](img/manual/registro.png)
 
@@ -50,6 +50,17 @@ Para usar Nectara en https://nectara.es, crea tu cuenta como se explica en el ap
 
 Si fallas la contraseña varias veces seguidas, Nectara te hará esperar un minuto antes de volver a intentarlo. Es una protección contra quien intente adivinarla.
 
+### Confirmar el email
+
+Hasta que confirmes tu email puedes usar todo Nectara **menos MaIA**. Mientras tanto, una franja amarilla te lo recuerda encima de la página.
+
+1. Abre el correo de bienvenida y pulsa **Confirmar mi email**. El enlace caduca a las 24 horas.
+2. En la página que se abre, pulsa otra vez **Confirmar mi email**. No hace falta haber iniciado sesión en ese dispositivo.
+
+Si el enlace ha caducado o no encuentras el correo, pulsa **Reenviar correo** en la franja amarilla. Puedes pedirlo hasta 3 veces por hora.
+
+Si te has equivocado al escribir el email, cámbialo en **Perfil** ([apartado 9](#9-tu-perfil)) y recibirás el enlace en el nuevo. Las cuentas creadas antes de que existiera este paso ya están confirmadas.
+
 ### Recuperar la contraseña
 
 1. En la pantalla de inicio de sesión, pulsa **¿Has olvidado la contraseña?**
@@ -57,7 +68,7 @@ Si fallas la contraseña varias veces seguidas, Nectara te hará esperar un minu
 3. Abre el correo y pulsa **Cambiar la contraseña**. El enlace caduca a los 60 minutos y solo sirve una vez. Si no lo ves, mira en la carpeta de spam.
 4. Escribe la contraseña nueva dos veces (al menos 8 caracteres y que no haya aparecido en filtraciones de datos) y pulsa **Cambiar contraseña**.
 
-Al cambiarla se cierran las sesiones abiertas en todos tus dispositivos: entra de nuevo con la contraseña nueva.
+Al cambiarla se cierran las sesiones abiertas en todos tus dispositivos: entra de nuevo con la contraseña nueva. Si aún no habías confirmado tu email, queda confirmado: el enlace te ha llegado a él.
 
 ### Cerrar sesión
 
@@ -292,6 +303,8 @@ La hoja impresa lleva el apiario, el titular y el periodo, sin menús ni botones
 
 ## 8. MaIA, el asistente
 
+Para usar MaIA tienes que haber [confirmado tu email](#confirmar-el-email). Sin confirmarlo puedes ver las tareas y consultas que ya tenías, pero MaIA no responde a nada nuevo.
+
 MaIA hace tres cosas, cada una en su pestaña:
 
 - **Tareas** (la que se abre primero): MaIA mira tus colmenas y te prepara una lista de cosas que hacer.
@@ -339,6 +352,7 @@ Si marcas **Crear tareas automáticamente cada lunes a las 7:00** (debajo del bo
 - Para prepararlas, MaIA recibe cada lunes los datos de tus colmenas, igual que cuando le preguntas (ver [Qué datos ve MaIA](#qué-datos-ve-maia)).
 - Respeta el tope de 50 tareas pendientes: si ya lo has alcanzado, ese lunes no añade ninguna.
 - En la cuenta gratuita, cada lunes gasta un uso de MaIA; sin usos, no añade ninguna.
+- Si tu email está sin confirmar (por ejemplo, porque lo acabas de cambiar), ese lunes no añade ninguna.
 
 > Las tareas las propone una inteligencia artificial a partir de tus datos. Son **orientativas**: revísalas antes de hacerlas.
 
@@ -391,7 +405,7 @@ Para borrar una, pulsa la **papelera** de su derecha. La consulta desaparece y d
 
 La página muestra los **datos de tu cuenta**: nombre, email, fecha de alta, tipo de cuenta (gratuita o premium) y, en la gratuita, los usos de MaIA que te quedan. Para cambiarlos, pulsa **Editar perfil**, arriba a la derecha. Se despliega un menú con tres opciones, y cada una se abre en una ficha emergente:
 
-- **Cambiar nombre o email:** pide también tu **contraseña**, para confirmar que eres tú. Así nadie puede cambiarte el email si te dejas la sesión abierta; por eso el navegador no la rellena solo: hay que escribirla.
+- **Cambiar nombre o email:** pide también tu **contraseña**, para confirmar que eres tú. Así nadie puede cambiarte el email si te dejas la sesión abierta; por eso el navegador no la rellena solo: hay que escribirla. Si cambias el email, tendrás que [confirmar el nuevo](#confirmar-el-email) para seguir usando MaIA.
 - **Cambiar contraseña:** pide la contraseña actual y la nueva dos veces (al menos 8 caracteres, distinta de la actual y que no haya aparecido en filtraciones de datos). Al cambiarla, se cierran las sesiones abiertas en tus otros dispositivos.
 - **Eliminar mi cuenta** (en rojo, separada del resto): pide tu contraseña, que también hay que escribir a mano. Se borran tu cuenta y **todos** tus apiarios, colmenas e historial. No se puede deshacer.
 
@@ -420,6 +434,7 @@ Comprueba tu conexión a internet y vuelve a intentarlo. Sin conexión solo se p
 Avisa de una o varias de estas cosas:
 
 - **«No se pudo conectar con Nectara»:** los apiarios y las colmenas que ves son los de la última copia guardada en el dispositivo. Cuando tengas conexión, pulsa **Volver a intentarlo**.
+- **«Para usar MaIA, confirma tu email»:** abre el enlace del correo que te enviamos, o pulsa **Reenviar correo** para recibir otro (ver [Confirmar el email](#confirmar-el-email)).
 - **«2 registros por enviar»:** lo que has anotado sin conexión y aún no ha llegado a Nectara.
 - **«1 registro sin poder enviarse»:** Nectara lo ha rechazado. Pulsa **Revisar** para ver sus datos y el motivo. Si lo necesitas, anótalo otra vez corregido en la ficha de la colmena y después pulsa **Descartar**; al descartarlo se borra y no se puede recuperar.
 
@@ -431,6 +446,9 @@ Suele pasar cuando se acaba de publicar una versión nueva de Nectara o falla la
 
 **No veo el botón del micrófono en MaIA.**
 Tu navegador no admite el dictado por voz. Usa Chrome o Edge, o escribe la pregunta o la revisión. Si no usas Chrome ni Edge, MaIA lo avisa con una alerta amarilla en las pestañas Consultas y Revisión: algunos navegadores lo traen desactivado y se puede activar en su configuración.
+
+**MaIA me pide que confirme mi email.**
+MaIA solo contesta a las cuentas con el email confirmado, y esa pregunta no gasta ningún uso. Sigue los pasos de [Confirmar el email](#confirmar-el-email).
 
 **MaIA tarda mucho o da un error.**
 Pedir tareas suele tardar menos de 20 segundos. Si sale «MaIA no ha podido preparar las tareas ahora mismo», el servicio de IA tiene mucha demanda; no se te descuenta ese uso. Espera un poco y vuelve a preguntar o a pedir las tareas. Para no gastar el servicio, cada cuenta puede hacer como mucho 10 peticiones a MaIA por minuto, contando preguntas, revisiones dictadas y tareas.

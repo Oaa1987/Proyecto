@@ -198,7 +198,7 @@ El último administrador no puede borrar su propia cuenta desde Perfil: antes ha
 | `APP_KEY` | la crea `key:generate` | la crea Cloud | Cifrado de Laravel |
 | `APP_ENV` | `local` | `production` | En `production` se envía la cabecera HSTS |
 | `APP_DEBUG` | `true` | `false` | Con `true`, los errores muestran el código: **nunca en producción** |
-| `APP_URL` | `http://localhost:5173` | `https://nectara.es` | Dirección pública de la web. Con ella se forman los enlaces de los correos (bienvenida y recuperar la contraseña) |
+| `APP_URL` | `http://localhost:5173` | `https://nectara.es` | Dirección pública de la web. Con ella se forman los enlaces de los correos (bienvenida, confirmar el email y recuperar la contraseña) |
 | `LOG_LEVEL` | `debug` | `notice` | Qué se guarda en el log. `notice` y no `error`: así queda anotado qué administrador borró cada cuenta |
 | `DB_*` | los de XAMPP | los pone Cloud | Conexión a la base de datos |
 | `MAIL_MAILER` | `log` | `resend` (la pone Cloud) | Cómo se envía el correo. Con `log` no se envía nada: el mensaje se escribe en `backend/storage/logs/laravel.log`, y de ahí se copia el enlace para probar |
@@ -230,7 +230,7 @@ cd backend
 php artisan test
 ```
 
-Son pruebas de PHPUnit (232, en 27 archivos) que comprueban la API: registro e inicio de sesión, recuperar la contraseña, que cada usuario solo ve sus propios apiarios y colmenas, corregir y borrar el historial, validaciones, el asistente, el resumen del panel, la cabecera HSTS, etc.
+Son pruebas de PHPUnit (246, en 28 archivos) que comprueban la API: registro e inicio de sesión, confirmar el email, recuperar la contraseña, que cada usuario solo ve sus propios apiarios y colmenas, corregir y borrar el historial, validaciones, el asistente, el resumen del panel, la cabecera HSTS, etc.
 
 Los tests usan una base de datos SQLite en memoria (lo indica `backend/phpunit.xml`): **no tocan** la base de datos de MySQL.
 
@@ -329,7 +329,8 @@ Cloud pone el certificado HTTPS y redirige `http` a `https` sin configurar nada 
 | Ejecutar `curl.exe -I https://nectara.es` | `Cache-Control` con `no-cache` y sin `Last-Modified` |
 | Abrir `/.well-known/security.txt` | Texto plano con `Contact:` (a quién avisar de un fallo de seguridad) |
 | Pedir el enlace en «¿Has olvidado la contraseña?» con una cuenta de correo real | Llega el correo, y su enlace empieza por `https://nectara.es` |
-| Preguntar algo a MaIA | Respuesta de la IA, no «El asistente no está disponible» |
+| Registrar una cuenta con un correo real y pulsar **Confirmar mi email** en el de bienvenida | El enlace empieza por `https://nectara.es/verificar-correo`; al pulsar el botón de la página, desaparece la franja amarilla |
+| Preguntar algo a MaIA con el email confirmado | Respuesta de la IA, no «El asistente no está disponible» |
 | Dictar o escribir una revisión en MaIA → Revisión | Sale la ficha «Revisión entendida por MaIA»; al guardarla aparece en «Revisiones dictadas» |
 
 El `security.txt` está en `frontend/public/.well-known/` y caduca en la fecha de su línea `Expires:`. **Hay que renovarla cada año**, como mucho a un año vista: si caduca, quien encuentre un fallo entenderá que el contacto ya no vale.
@@ -373,7 +374,7 @@ Además, axe-core 4.14 (normas WCAG 2.0, 2.1 y 2.2, niveles A y AA) no encuentra
 
 ### 7.10. Correo (Resend)
 
-El correo de bienvenida al registrarse y el de recuperar la contraseña los envía [Resend](https://resend.com) (el paquete `resend/resend-php` ya está en `composer.json`). Hay que configurarlo **antes** de publicar esa función: sin él, la página dice que el correo va en camino, pero no llega.
+El correo de bienvenida (que lleva el enlace para confirmar el email), los siguientes enlaces de confirmación y el de recuperar la contraseña los envía [Resend](https://resend.com) (el paquete `resend/resend-php` ya está en `composer.json`). Hay que configurarlo **antes** de publicar esa función: sin él, la página dice que el correo va en camino, pero no llega, y las cuentas nuevas no pueden usar MaIA porque no reciben el enlace.
 
 1. **Cuenta y dominio.** En Resend, **Domains → Add domain**: `correo.nectara.es`, región **Ireland (eu-west-1)**. Se usa un subdominio, como recomienda Resend, para no mezclar estos envíos con el correo normal de `nectara.es`.
 2. **DNS.** Resend muestra los registros que necesita. Se **añaden** en la zona DNS de Nominalia, copiados tal cual. Si el panel de DNS añade solo `.nectara.es` al final, no hay que escribirlo dos veces. **No se toca ni se borra** ninguno de los que ya hay (MX de `nectara.es`, TXT de Google…). La recepción (**Enable receiving**) se deja **desactivada**: Nectara solo envía, y con ella activada Resend pide un registro MX más y el dominio no llega a **Verified**.
@@ -397,7 +398,8 @@ El plan gratuito permite 100 correos al día y 3.000 al mes. Aunque la región d
 | Error «No application encryption key has been specified» | Falta `APP_KEY` | `php artisan key:generate` |
 | En local, MaIA contesta «Modo prueba…» | No hay `OPENROUTER_API_KEY` en el `.env` | Añadir la clave al `.env` |
 | En producción, MaIA dice «no está disponible» siempre | Falta la clave (el log dice `Falta OPENROUTER_API_KEY`), la clave es incorrecta (401), no quedan créditos (402) o el modelo ya no existe (404) | Revisar en **Logs** de Cloud el mensaje `Asistente IA:`, corregir la variable y volver a desplegar |
+| MaIA responde «confirma antes tu email» (403) | La cuenta no ha confirmado su email. Las que ya existían las confirma una migración | Abrir el enlace del correo o pulsar **Reenviar correo**. Si la cuenta es anterior a esta función, falta `php artisan migrate` |
 | MaIA tarda mucho o da error de tiempo | El modelo está saturado o es demasiado lento | Volver a preguntar pasado un rato, o cambiar `OPENROUTER_MODEL` por uno más rápido |
-| No llega el correo de bienvenida o el de recuperar la contraseña | En local es lo normal (`MAIL_MAILER=log`). En producción: está en spam, el email no tiene cuenta, se pidió otro hace menos de un minuto, se agotó el cupo diario o falta configurar Resend | Mirar **Emails** en Resend y **Logs** en Cloud, y repasar el [apartado 7.10](#710-correo-resend) |
+| No llega el correo de bienvenida, el de confirmar el email o el de recuperar la contraseña | En local es lo normal (`MAIL_MAILER=log`): el enlace está en `backend/storage/logs/laravel.log`. En producción: está en spam, el email no tiene cuenta, se pidió otro hace menos de un minuto, se agotó el cupo diario o falta configurar Resend | Mirar **Emails** en Resend y **Logs** en Cloud, y repasar el [apartado 7.10](#710-correo-resend) |
 | Demasiados intentos al iniciar sesión | Límite de 6 intentos por minuto | Esperar un minuto |
 | El dictado por voz no aparece | El navegador no lo admite | Usar Chrome o Edge |
