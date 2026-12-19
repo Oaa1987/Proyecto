@@ -1,0 +1,174 @@
+import { useEffect, useState } from 'react'
+import { erroresPorCampo, mensajeDeError } from '../api/errores'
+import { gruposMaterial } from '../datos/materiales'
+import Campo from './Campo'
+import Desplegable from './Desplegable'
+
+const opcionesGrupo = Object.fromEntries(
+  Object.entries(gruposMaterial).map(([valor, { titulo }]) => [valor, titulo]),
+)
+
+const ordenCampos = ['grupo', 'nombre', 'medida', 'cantidad', 'notas']
+
+// Alta y corrección de un material de la Base: quien lo usa decide a qué ruta se envía con enviar
+export default function FormularioMaterial({ inicial, textoBoton, enviar, onGuardado, onCancelar }) {
+  const [datos, setDatos] = useState({
+    grupo: inicial?.grupo ?? 'colmenar',
+    nombre: inicial?.nombre ?? '',
+    medida: inicial?.medida ?? '',
+    cantidad: inicial?.cantidad ?? '',
+    notas: inicial?.notas ?? '',
+  })
+  const [errores, setErrores] = useState({})
+  const [errorGeneral, setErrorGeneral] = useState('')
+  const [cargando, setCargando] = useState(false)
+  const { nombres, medidas } = gruposMaterial[datos.grupo]
+
+  // Lleva el foco al primer campo con error para que se pueda corregir enseguida
+  useEffect(() => {
+    const primero = ordenCampos.find((campo) => errores[campo])
+    if (primero) {
+      document.getElementById(primero)?.focus()
+    }
+  }, [errores])
+
+  function cambiar(e) {
+    const { name, value } = e.target
+    setDatos({ ...datos, [name]: value })
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setErrorGeneral('')
+    setErrores({})
+    setCargando(true)
+
+    try {
+      const { data } = await enviar(datos)
+      onGuardado(data)
+    } catch (err) {
+      if (err.response?.status === 422) {
+        setErrores(erroresPorCampo(err))
+        setErrorGeneral('Revisa los campos marcados.')
+      } else {
+        setErrorGeneral(mensajeDeError(err))
+      }
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <Desplegable
+        id="grupo"
+        etiqueta="Grupo"
+        opciones={opcionesGrupo}
+        value={datos.grupo}
+        onChange={cambiar}
+        error={errores.grupo}
+      />
+
+      {/* list + <datalist>: el navegador sugiere, pero se puede escribir cualquier otra cosa */}
+      <Campo
+        id="nombre"
+        name="nombre"
+        etiqueta="Material"
+        required
+        maxLength={100}
+        list="nombres-material"
+        autoComplete="off"
+        value={datos.nombre}
+        onChange={cambiar}
+        ayuda={`Ejemplo: ${nombres[0]}`}
+        error={errores.nombre}
+      />
+      <datalist id="nombres-material">
+        {nombres.map((nombre) => (
+          <option key={nombre} value={nombre} />
+        ))}
+      </datalist>
+
+      <Campo
+        id="medida"
+        name="medida"
+        etiqueta="Tipo o tamaño"
+        maxLength={50}
+        list="medidas-material"
+        autoComplete="off"
+        value={datos.medida}
+        onChange={cambiar}
+        ayuda={`Opcional. Ejemplo: ${medidas[1]}`}
+        error={errores.medida}
+      />
+      <datalist id="medidas-material">
+        {medidas.map((medida) => (
+          <option key={medida} value={medida} />
+        ))}
+      </datalist>
+
+      <Campo
+        id="cantidad"
+        name="cantidad"
+        etiqueta="Cantidad"
+        type="number"
+        inputMode="numeric"
+        required
+        min={0}
+        max={999999}
+        value={datos.cantidad}
+        onChange={cambiar}
+        ayuda="En unidades. La cera, por láminas."
+        error={errores.cantidad}
+      />
+
+      <div>
+        <label htmlFor="notas" className="block text-sm font-bold text-gris">
+          Notas
+        </label>
+        <textarea
+          id="notas"
+          name="notas"
+          rows={2}
+          maxLength={2000}
+          value={datos.notas}
+          onChange={cambiar}
+          aria-invalid={errores.notas ? true : undefined}
+          aria-describedby={errores.notas ? 'notas-error' : undefined}
+          className="mt-1 block w-full rounded-lg border border-borde-control bg-white p-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra aria-[invalid=true]:border-rojo"
+        />
+        {errores.notas && (
+          <p id="notas-error" className="mt-1 text-sm font-semibold text-rojo">
+            {errores.notas}
+          </p>
+        )}
+      </div>
+
+      <p
+        role="alert"
+        className={
+          errorGeneral ? 'rounded-lg bg-rojo-claro px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'
+        }
+      >
+        {errorGeneral}
+      </p>
+
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <button
+          type="submit"
+          disabled={cargando}
+          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+        >
+          {cargando ? 'Guardando…' : textoBoton}
+        </button>
+        <button
+          type="button"
+          onClick={onCancelar}
+          className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-[52px]"
+        >
+          Cancelar
+        </button>
+      </div>
+    </form>
+  )
+}
