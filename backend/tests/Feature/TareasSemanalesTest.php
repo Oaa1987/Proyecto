@@ -47,6 +47,17 @@ class TareasSemanalesTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_no_llama_a_la_ia_si_el_email_esta_sin_confirmar(): void
+    {
+        $user = User::factory()->unverified()->create(['tareas_automaticas' => true]);
+        Http::fake();
+
+        $this->artisan('tareas:semanales')->assertSuccessful();
+
+        $this->assertSame(0, $user->fresh()->usos_ia);
+        Http::assertNothingSent();
+    }
+
     public function test_si_falla_con_un_usuario_sigue_con_los_demas(): void
     {
         $primero = User::factory()->create(['tareas_automaticas' => true]);

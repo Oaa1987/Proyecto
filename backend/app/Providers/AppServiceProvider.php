@@ -46,5 +46,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('apicultor', fn (User $user): Response => $user->rol === 'apicultor'
             ? Response::allow()
             : Response::deny('La cuenta de administrador es para administrar: no puede gestionar apiarios, colmenas ni usar MaIA.'));
+
+        // Cada llamada a la IA cuesta dinero: sin confirmar el email se podrían crear cuentas con emails inventados
+        // para gastarla. No es el middleware 'verified' de Laravel porque su mensaje está fijo en inglés
+        Gate::define('usar-maia', fn (User $user): Response => $user->hasVerifiedEmail()
+            ? Response::allow()
+            : Response::deny('Para usar MaIA, confirma antes tu email con el enlace que te hemos enviado por correo.'));
     }
 }

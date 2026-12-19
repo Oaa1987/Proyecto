@@ -87,14 +87,16 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/reinas/{reina}', [ReinaController::class, 'update']);
         Route::delete('/reinas/{reina}', [ReinaController::class, 'destroy']);
 
-        // Cada llamada a la IA cuesta dinero: entre preguntas y tareas, máximo 10 por minuto y usuario
-        Route::post('/asistente', AsistenteController::class)->middleware('throttle:10,1,ia');
+        // Cada llamada a la IA cuesta dinero: entre las tres rutas, máximo 10 por minuto y usuario,
+        // y solo con el email confirmado (Gate "usar-maia", AppServiceProvider)
+        Route::middleware(['can:usar-maia', 'throttle:10,1,ia'])->group(function () {
+            Route::post('/asistente', AsistenteController::class);
+            Route::post('/asistente/revision', [AsistenteController::class, 'revision']);
+            Route::post('/tareas/generar', [TareaController::class, 'generar']);
+        });
         Route::get('/asistente', [AsistenteController::class, 'historial']);
-        Route::post('/asistente/revision', [AsistenteController::class, 'revision'])->middleware('throttle:10,1,ia');
         Route::delete('/asistente/{consultaId}', [AsistenteController::class, 'destroy'])->whereNumber('consultaId');
         Route::get('/tareas', [TareaController::class, 'index']);
-        // También llama a la IA: comparte el límite "ia" con las consultas
-        Route::post('/tareas/generar', [TareaController::class, 'generar'])->middleware('throttle:10,1,ia');
         Route::put('/tareas/automaticas', [TareaController::class, 'automaticas']);
         Route::patch('/tareas/{tarea}', [TareaController::class, 'update']);
         Route::delete('/tareas/{tarea}', [TareaController::class, 'destroy']);

@@ -86,6 +86,17 @@ class RecuperarPasswordTest extends TestCase
         $this->assertTrue(Hash::check('nueva-clave-123', $user->fresh()->password));
     }
 
+    public function test_recuperar_la_contrasena_tambien_confirma_el_email(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $this->restablecer('inventado', $user->email)->assertJsonValidationErrors('token');
+        $this->assertNull($user->fresh()->email_verified_at);
+
+        $this->restablecer(Password::createToken($user), $user->email)->assertNoContent();
+        $this->assertNotNull($user->fresh()->email_verified_at);
+    }
+
     public function test_el_enlace_caduca_a_los_60_minutos(): void
     {
         $user = User::factory()->create();

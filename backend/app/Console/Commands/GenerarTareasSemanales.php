@@ -26,8 +26,9 @@ class GenerarTareasSemanales extends Command
         $fallos = 0;
 
         // shortcut: una llamada a la IA tras otra (unos 30 s cada una); con muchos usuarios, pasarlo a una cola con un job por usuario
-        // Solo apicultores: si a alguien con el interruptor encendido se le hace admin, MaIA deja de recibir sus datos
-        User::where('tareas_automaticas', true)->where('rol', 'apicultor')->lazyById()->each(function (User $user) use ($asistente, &$creadas, &$fallos): void {
+        // Solo apicultores: si a alguien con el interruptor encendido se le hace admin, MaIA deja de recibir sus datos.
+        // Y solo con el email confirmado, como en las rutas de MaIA (aquí no hay petición que pase por el Gate "usar-maia")
+        User::where('tareas_automaticas', true)->where('rol', 'apicultor')->whereNotNull('email_verified_at')->lazyById()->each(function (User $user) use ($asistente, &$creadas, &$fallos): void {
             // Cuenta como un uso de MaIA: una cuenta gratis que ya los ha gastado se queda sin las de esta semana.
             // Con el tope de pendientes lleno no se llama a la IA, así que tampoco se gasta el uso
             if ($asistente->huecoParaTareas($user) === 0 || ! $user->gastarUsoIa()) {

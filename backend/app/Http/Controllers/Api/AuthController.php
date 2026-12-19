@@ -18,6 +18,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 use function Illuminate\Support\defer;
@@ -97,6 +98,11 @@ class AuthController extends Controller
                 $user->update(['password' => $password]);
                 // Todas, porque puede que otra persona hubiera entrado en la cuenta
                 $user->tokens()->delete();
+
+                // El enlace le ha llegado a su correo: con eso queda demostrado que es suyo
+                if (! $user->hasVerifiedEmail()) {
+                    $user->markEmailAsVerified();
+                }
             });
         });
 
@@ -155,13 +161,26 @@ class AuthController extends Controller
     }
 
     /**
-     * Cambia el nombre y el email del usuario (RF-04).
+     * Cambia el nombre y el email del usuario (RF-04). Un email nuevo hay que confirmarlo otra vez.
      */
     public function update(UpdateUserRequest $request): JsonResponse
     {
         $user = $request->user();
         // Solo nombre y email: la contraseña llega para validar, no para guardarse
-        $user->update($request->safe()->only(['name', 'email']));
+        $user->fill($request->safe()->only(['name', 'email']));
+        $emailNuevo = $user->isDirty('email');
+
+        if ($emailNuevo) {
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
+
+        if ($emailNuevo) {
+            // Máximo 3 correos por hora: cambiando de email una y otra vez se podrían enviar a desconocidos y
+            // agotar los 100 diarios de Resend. El cambio se guarda igual y queda el botón de reenviar
+            RateLimiter::attempt("email-nuevo:{$user->id}", 3, fn () => defer(fn () => $user->sendEmailVerificationNotification()), 3600);
+        }
 
         return response()->json($user);
     }

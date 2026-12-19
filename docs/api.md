@@ -44,7 +44,7 @@ Los dos pueden gestionar su propia cuenta.
 |---|---|
 | 200 / 201 / 204 | Correcto / creado / borrado (sin contenido) |
 | 401 | Sin token, o con un token caducado |
-| 403 | El rol no puede usar la ruta (por ejemplo, un admin en la gestión apícola), o la acción no se permite (por ejemplo, tratar una colmena muerta) |
+| 403 | El rol no puede usar la ruta (por ejemplo, un admin en la gestión apícola), falta confirmar el email (MaIA), o la acción no se permite (por ejemplo, tratar una colmena muerta) |
 | 404 | No existe **o es de otro usuario**: las policies responden igual en los dos casos para no revelar que existe |
 | 422 | Datos no válidos. El cuerpo trae `{ message, errors: { campo: [mensajes] } }` |
 | 429 | Límite de peticiones superado |
@@ -59,7 +59,7 @@ Los dos pueden gestionar su propia cuenta.
 | POST | `/register` | `acceso` | Crea una cuenta de apicultor y devuelve su token. Envía un correo de bienvenida con el enlace para confirmar el email. Rechaza contraseñas filtradas y lleva honeypot contra bots |
 | POST | `/login` | `acceso` | Comprueba email y contraseña y devuelve un token nuevo (`recordar` para 30 días) |
 | POST | `/password/olvidada` | `recuperar` | Envía por correo el enlace para cambiar la contraseña. Responde siempre 204, exista o no la cuenta |
-| POST | `/password/restablecer` | `recuperar` | Cambia la contraseña con el `token` del correo (60 minutos, un solo uso), el `email`, `password` y `password_confirmation`. Cierra todas las sesiones |
+| POST | `/password/restablecer` | `recuperar` | Cambia la contraseña con el `token` del correo (60 minutos, un solo uso), el `email`, `password` y `password_confirmation`. Cierra todas las sesiones y da el email por confirmado (el enlace ha llegado a ese correo) |
 | POST | `/email/verificar` | `verificar` | Confirma el email con el enlace firmado del correo (`id`, `hash`, `expires` y `signature` en la URL; 24 horas). No pide sesión. Responde 204, o 422 si el enlace no es válido o ha caducado |
 
 ## Cuenta propia (cualquier usuario con sesión)
@@ -69,7 +69,7 @@ Los dos pueden gestionar su propia cuenta.
 | GET | `/user` | — | Datos del usuario de la sesión (incluidos su rol, su `email_verified_at` —`null` si falta confirmar el email—, su `plan` —`gratis` o `premium`—, `usos_ia`, `usos_ia_restantes`, que es `null` en premium, y `apiarios_count` y `colmenas_count`) |
 | POST | `/logout` | — | Revoca el token de esta sesión |
 | POST | `/email/reenviar` | `reenviar` | Envía otra vez el enlace para confirmar el email. Si ya está confirmado, responde 204 sin enviar nada |
-| PUT | `/user` | `cuenta` | Cambia el nombre o el email. Pide `current_password` |
+| PUT | `/user` | `cuenta` | Cambia el nombre o el email. Pide `current_password`. Un email nuevo queda sin confirmar (`email_verified_at: null`) y recibe el enlace, con un máximo de 3 correos por hora |
 | PUT | `/user/password` | `cuenta` | Cambia la contraseña y cierra las sesiones de los demás dispositivos |
 | DELETE | `/user` | `cuenta` | Borra la cuenta y todos sus datos. Pide la contraseña |
 
@@ -147,6 +147,8 @@ Los tres `POST /colmenas/{colmena}/…` de revisiones, tratamientos y alimentaci
 | PUT | `/tareas/automaticas` | — | Activa o desactiva las tareas semanales automáticas (`activas: true/false`) |
 | PATCH | `/tareas/{tarea}` | — | Marca una tarea como hecha o pendiente (`hecha`) |
 | DELETE | `/tareas/{tarea}` | — | Borra una tarea |
+
+Con el email **sin confirmar**, las tres rutas que llaman a la IA (`POST /asistente`, `POST /asistente/revision` y `POST /tareas/generar`) responden **403** con un mensaje, sin gastar ningún uso, y no se preparan las tareas automáticas de los lunes. El resto de la API funciona igual.
 
 Las cuentas `gratis` tienen 10 usos de MaIA: cada `POST /asistente`, cada `POST /asistente/revision`, cada `POST /tareas/generar` y cada lista automática de los lunes gasta uno (si la IA falla, se devuelve). Sin usos, esas rutas responden **403** con un mensaje para pedir el paso a premium. Las cuentas `premium` no tienen ese límite (sí el de `ia` por minuto).
 

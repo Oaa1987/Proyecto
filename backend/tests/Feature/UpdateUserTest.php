@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class UpdateUserTest extends TestCase
@@ -23,13 +25,47 @@ class UpdateUserTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $user->id, 'name' => 'Paco Nuevo', 'email' => 'nuevo@nectara.test']);
     }
 
+    public function test_un_email_nuevo_queda_sin_confirmar_y_recibe_el_enlace(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/user', ['name' => $user->name, 'email' => 'nuevo@nectara.test', 'current_password' => 'password'])
+            ->assertOk()
+            ->assertJsonPath('email_verified_at', null);
+
+        $this->assertNull($user->fresh()->email_verified_at);
+        Notification::assertSentTo($user, VerifyEmail::class, fn ($aviso, $canales, User $destino) => $destino->email === 'nuevo@nectara.test');
+    }
+
+    public function test_cambiar_de_email_muchas_veces_no_envia_mas_de_tres_correos_por_hora(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+
+        for ($i = 1; $i <= 4; $i++) {
+            $this->actingAs($user, 'sanctum')
+                ->putJson('/api/user', ['name' => $user->name, 'email' => "nuevo{$i}@nectara.test", 'current_password' => 'password'])
+                ->assertOk();
+        }
+
+        // El cuarto cambio se guarda igual, pero sin correo
+        $this->assertSame('nuevo4@nectara.test', $user->fresh()->email);
+        Notification::assertSentToTimes($user, VerifyEmail::class, 3);
+    }
+
     public function test_se_puede_guardar_sin_cambiar_el_email(): void
     {
+        Notification::fake();
         $user = User::factory()->create(['email' => 'mismo@nectara.test']);
 
         $this->actingAs($user, 'sanctum')
             ->putJson('/api/user', ['name' => 'Otro nombre', 'email' => 'mismo@nectara.test', 'current_password' => 'password'])
             ->assertOk();
+
+        $this->assertNotNull($user->fresh()->email_verified_at);
+        Notification::assertNothingSent();
     }
 
     public function test_no_puede_usar_el_email_de_otra_cuenta(): void

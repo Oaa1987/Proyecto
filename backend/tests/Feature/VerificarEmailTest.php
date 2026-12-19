@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -120,6 +121,27 @@ class VerificarEmailTest extends TestCase
 
         $this->actingAs($user, 'sanctum')->postJson('/api/email/reenviar')->assertTooManyRequests();
         Notification::assertSentToTimes($user, VerifyEmail::class, 3);
+    }
+
+    public function test_sin_confirmar_no_se_puede_usar_maia_pero_si_el_resto(): void
+    {
+        Http::fake();
+        $user = User::factory()->unverified()->create();
+        $this->actingAs($user, 'sanctum');
+
+        foreach (['/api/asistente' => ['pregunta' => '¿Qué hago?'], '/api/asistente/revision' => ['dictado' => 'Reina vista'], '/api/tareas/generar' => []] as $ruta => $datos) {
+            $this->postJson($ruta, $datos)
+                ->assertForbidden()
+                ->assertJsonPath('message', 'Para usar MaIA, confirma antes tu email con el enlace que te hemos enviado por correo.');
+        }
+
+        Http::assertNothingSent();
+        $this->assertSame(0, $user->fresh()->usos_ia);
+
+        // Lo que no llama a la IA sigue abierto
+        foreach (['/api/apiarios', '/api/asistente', '/api/tareas'] as $ruta) {
+            $this->getJson($ruta)->assertOk();
+        }
     }
 
     public function test_la_migracion_confirma_las_cuentas_que_ya_existian(): void
