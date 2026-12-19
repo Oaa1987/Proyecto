@@ -169,6 +169,14 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Inventario de la Base: láminas de cera, cuadros, botes, etiquetas...
+     */
+    public function materiales(): HasMany
+    {
+        return $this->hasMany(Material::class);
+    }
+
+    /**
      * Colmenas del usuario. No tienen user_id: se llega a ellas a través de sus apiarios.
      */
     public function colmenas(): HasManyThrough

@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\MaterialFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * Material guardado en la Base (inventario). Una colmena de aquí es una caja vacía:
+ * no tiene nada que ver con las colmenas de los apiarios (modelo Colmena).
+ */
+class Material extends Model
+{
+    /** @use HasFactory<MaterialFactory> */
+    use HasFactory;
+
+    /**
+     * Laravel pluraliza en inglés ("materials"), así que indicamos el nombre real de la tabla.
+     */
+    protected $table = 'materiales';
+
+    /**
+     * user_id no está: lo pone la relación $user->materiales()->create(), nunca la petición.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'grupo',
+        'nombre',
+        'medida',
+        'cantidad',
+        'notas',
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'cantidad' => 'integer',
+        ];
+    }
+
+    /**
+     * Apicultor al que pertenece el material.
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}
