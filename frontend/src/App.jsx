@@ -8,6 +8,7 @@ import { recordarAcceso } from './datos/ultimoAcceso'
 import Admin from './pages/Admin'
 import Apiarios from './pages/Apiarios'
 import AvisoLegal from './pages/AvisoLegal'
+import Base from './pages/Base'
 import Cookies from './pages/Cookies'
 import FichaApiario from './pages/FichaApiario'
 import FichaColmena from './pages/FichaColmena'
@@ -68,6 +69,7 @@ function App() {
             <Route path="/apiarios" element={<Apiarios />} />
             <Route path="/apiarios/:id" element={<FichaApiario />} />
             <Route path="/apiarios/:id/tratamientos" element={<RegistroTratamientos />} />
+            <Route path="/base" element={<Base />} />
             <Route path="/colmenas/:id" element={<FichaColmena />} />
             <Route
               path="/asistente-ia"

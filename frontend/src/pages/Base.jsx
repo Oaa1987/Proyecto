@@ -1,0 +1,245 @@
+import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { Minus, Plus } from 'lucide-react'
+import api from '../api/client'
+import { mensajeDeError } from '../api/errores'
+import FormularioMaterial from '../components/FormularioMaterial'
+import MenuAcciones from '../components/MenuAcciones'
+import Modal from '../components/Modal'
+import { gruposMaterial } from '../datos/materiales'
+
+const nombreCompleto = ({ nombre, medida }) => (medida ? `${nombre} ${medida}` : nombre)
+
+// numeric: 250 g va antes que 1000 g
+const porNombre = (a, b) => nombreCompleto(a).localeCompare(nombreCompleto(b), 'es', { numeric: true })
+
+const claseCantidad =
+  'flex size-12 items-center justify-center rounded-lg border border-pizarra bg-white hover:bg-pizarra/5 aria-disabled:opacity-40'
+
+// La Base: inventario del material guardado, en dos grupos (colmenar y envasado)
+export default function Base() {
+  const [materiales, setMateriales] = useState([])
+  const [cargando, setCargando] = useState(true)
+  const [errorCarga, setErrorCarga] = useState('')
+  const [error, setError] = useState('') // al cambiar una cantidad o borrar
+  const [modal, setModal] = useState(null) // { accion: 'crear' | 'corregir' | 'borrar', material }
+  const [guardando, setGuardando] = useState(null) // id del material que se está guardando
+  const botonNuevo = useRef(null)
+
+  useEffect(() => {
+    document.title = 'Base · Nectara'
+    api
+      .get('/materiales')
+      .then(({ data }) => setMateriales(data))
+      .catch(() => setErrorCarga('No se pudo cargar el inventario.'))
+      .finally(() => setCargando(false))
+  }, [])
+
+  function abrir(accion, material) {
+    setError('')
+    setModal({ accion, material })
+  }
+
+  // Sirve para el nuevo y para el corregido: quita el anterior, si lo había, y pone el que devuelve la API
+  function poner(material) {
+    setMateriales((lista) => [...lista.filter(({ id }) => id !== material.id), material])
+  }
+
+  // La cantidad en pantalla es siempre la guardada: cambia cuando contesta la API, y hasta entonces
+  // no se admite otra pulsación
+  async function sumar(material, cuanto) {
+    const cantidad = material.cantidad + cuanto
+    if (guardando || cantidad < 0) return
+    setError('')
+    setGuardando(material.id)
+    try {
+      const { data } = await api.put(`/materiales/${material.id}`, { ...material, cantidad })
+      poner(data)
+    } catch (err) {
+      setError(mensajeDeError(err))
+    } finally {
+      setGuardando(null)
+    }
+  }
+
+  async function borrar({ id }) {
+    setError('')
+    setGuardando(id)
+    try {
+      await api.delete(`/materiales/${id}`)
+      // flushSync: la fila desaparece ya, y con ella el botón que abrió la ficha; el foco pasa a uno que sigue
+      flushSync(() => {
+        setModal(null)
+        setMateriales((lista) => lista.filter((material) => material.id !== id))
+      })
+      botonNuevo.current.focus()
+    } catch (err) {
+      setError(mensajeDeError(err))
+    } finally {
+      setGuardando(null)
+    }
+  }
+
+  const mensajeError = (
+    <p
+      role="alert"
+      className={
+        error ? 'my-4 rounded-lg bg-rojo-claro px-3 py-2 text-sm font-semibold text-rojo' : 'sr-only'
+      }
+    >
+      {error}
+    </p>
+  )
+
+  return (
+    <>
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <h1 className="text-[28px]">Base</h1>
+        <button
+          ref={botonNuevo}
+          type="button"
+          onClick={() => abrir('crear')}
+          className="flex min-h-12 shrink-0 items-center gap-2 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 md:min-h-[52px]"
+        >
+          <Plus size={20} aria-hidden="true" />
+          Nuevo material
+        </button>
+      </div>
+
+      {cargando && (
+        <p role="status" className="text-gris">
+          Cargando…
+        </p>
+      )}
+      {errorCarga && (
+        <p role="alert" className="font-semibold text-rojo">
+          {errorCarga}
+        </p>
+      )}
+      {modal?.accion !== 'borrar' && mensajeError}
+
+      {!cargando && !errorCarga && (
+        <div className="grid items-start gap-6 xl:grid-cols-2">
+          {Object.entries(gruposMaterial).map(([grupo, { titulo, nombres }]) => {
+            const delGrupo = materiales.filter((material) => material.grupo === grupo).sort(porNombre)
+
+            return (
+              <section key={grupo} aria-labelledby={`grupo-${grupo}`}>
+                <h2 id={`grupo-${grupo}`} className="mb-2 text-xl">
+                  {titulo}
+                </h2>
+                {delGrupo.length === 0 && (
+                  <p className="rounded-xl bg-white p-4 text-gris shadow-sm">
+                    Nada anotado. Aquí van, por ejemplo: {nombres.join(', ').toLowerCase()}.
+                  </p>
+                )}
+                <ul className="grid gap-3">
+                  {delGrupo.map((material) => {
+                    const nombre = nombreCompleto(material)
+                    const ocupado = guardando === material.id
+
+                    return (
+                      <li
+                        key={material.id}
+                        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-xl bg-white p-4 shadow-sm"
+                      >
+                        {/* basis-40: si no caben el nombre y los botones, los botones bajan a otra línea */}
+                        <div className="min-w-0 flex-1 basis-40 wrap-anywhere">
+                          <h3 className="text-lg">{material.nombre}</h3>
+                          {material.medida && <p className="text-sm font-semibold">{material.medida}</p>}
+                          {material.notas && (
+                            <p className="text-sm whitespace-pre-line text-gris">{material.notas}</p>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {/* aria-disabled y no disabled: un botón desactivado pierde el foco del teclado */}
+                          <button
+                            type="button"
+                            onClick={() => sumar(material, -1)}
+                            aria-disabled={ocupado || material.cantidad === 0}
+                            aria-label={`Quitar uno: ${nombre}`}
+                            className={claseCantidad}
+                          >
+                            <Minus size={20} aria-hidden="true" />
+                          </button>
+                          <span role="status" className="min-w-14 text-center text-xl font-bold tabular-nums">
+                            {material.cantidad}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => sumar(material, 1)}
+                            aria-disabled={ocupado}
+                            aria-label={`Añadir uno: ${nombre}`}
+                            className={claseCantidad}
+                          >
+                            <Plus size={20} aria-hidden="true" />
+                          </button>
+                          <MenuAcciones
+                            etiqueta={`Acciones de ${nombre}`}
+                            acciones={[
+                              { texto: 'Corregir', onClick: () => abrir('corregir', material) },
+                              { texto: 'Borrar', onClick: () => abrir('borrar', material), peligro: true },
+                            ]}
+                          />
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            )
+          })}
+        </div>
+      )}
+
+      {(modal?.accion === 'crear' || modal?.accion === 'corregir') && (
+        <Modal
+          titulo={modal.accion === 'crear' ? 'Nuevo material' : 'Corregir material'}
+          onCerrar={() => setModal(null)}
+        >
+          <FormularioMaterial
+            inicial={modal.material}
+            textoBoton={modal.accion === 'crear' ? 'Guardar material' : 'Guardar cambios'}
+            enviar={(datos) =>
+              modal.accion === 'crear'
+                ? api.post('/materiales', datos)
+                : api.put(`/materiales/${modal.material.id}`, datos)
+            }
+            onGuardado={(material) => {
+              poner(material)
+              setModal(null)
+            }}
+            onCancelar={() => setModal(null)}
+          />
+        </Modal>
+      )}
+
+      {modal?.accion === 'borrar' && (
+        <Modal titulo="Borrar material" onCerrar={() => setModal(null)}>
+          <p>
+            Se borrará «{nombreCompleto(modal.material)}» del inventario. No se puede deshacer. Si solo se te
+            ha acabado, déjalo a 0.
+          </p>
+          {mensajeError}
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => setModal(null)}
+              className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-[52px]"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={() => borrar(modal.material)}
+              disabled={guardando !== null}
+              className="min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+            >
+              Borrar
+            </button>
+          </div>
+        </Modal>
+      )}
+    </>
+  )
+}

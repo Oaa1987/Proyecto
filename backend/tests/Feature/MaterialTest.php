@@ -1,0 +1,176 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Material;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Gate;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class MaterialTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_cada_usuario_tiene_su_propio_inventario(): void
+    {
+        $user = User::factory()->create();
+        Material::factory()->create(); // de otro usuario
+
+        $bote = $user->materiales()->create(['grupo' => 'envasado', 'nombre' => 'Botes de cristal', 'medida' => '500 g', 'cantidad' => 40]);
+
+        $this->assertSame([$bote->id], $user->materiales()->pluck('id')->all());
+    }
+
+    public function test_solo_el_dueno_puede_corregir_o_borrar_un_material(): void
+    {
+        $material = Material::factory()->create();
+        $otro = User::factory()->create();
+
+        foreach (['update', 'delete'] as $accion) {
+            $this->assertTrue(Gate::forUser($material->user)->allows($accion, $material));
+            // 404 y no 403: no se confirma que el material existe
+            $this->assertSame(404, Gate::forUser($otro)->inspect($accion, $material)->status());
+        }
+    }
+
+    public function test_al_eliminar_la_cuenta_se_borra_su_inventario(): void
+    {
+        $material = Material::factory()->create();
+
+        $this->actingAs($material->user, 'sanctum')
+            ->deleteJson('/api/user', ['password' => 'password'])
+            ->assertNoContent();
+
+        $this->assertModelMissing($material);
+    }
+
+    public function test_el_listado_solo_trae_lo_propio_ordenado_y_sin_campos_internos(): void
+    {
+        $user = User::factory()->create();
+        Material::factory()->create(); // de otro usuario
+        $tapas = Material::factory()->for($user)->create(['nombre' => 'Tapas']);
+        $bote = Material::factory()->for($user)->create(['nombre' => 'Botes de cristal', 'medida' => '500 g', 'cantidad' => 40]);
+
+        $this->actingAs($user, 'sanctum')
+            ->getJson('/api/materiales')
+            ->assertOk()
+            ->assertJsonCount(2)
+            ->assertJsonPath('1.id', $tapas->id)
+            ->assertExactJsonStructure([['id', 'grupo', 'nombre', 'medida', 'cantidad', 'notas'], ['id', 'grupo', 'nombre', 'medida', 'cantidad', 'notas']])
+            ->assertJsonPath('0.id', $bote->id)
+            ->assertJsonPath('0.cantidad', 40);
+    }
+
+    public function test_crea_un_material_a_nombre_de_quien_lo_pide(): void
+    {
+        $user = User::factory()->create();
+        $otro = User::factory()->create();
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/materiales', $this->datos(['user_id' => $otro->id]))
+            ->assertCreated()
+            ->assertJsonPath('nombre', 'Cuadros');
+
+        $this->assertDatabaseHas('materiales', ['user_id' => $user->id, 'nombre' => 'Cuadros', 'cantidad' => 10]);
+        $this->assertSame(0, $otro->materiales()->count());
+    }
+
+    #[DataProvider('datosNoValidos')]
+    public function test_rechaza_datos_no_validos(string $campo, mixed $valor): void
+    {
+        $this->actingAs(User::factory()->create(), 'sanctum')
+            ->postJson('/api/materiales', $this->datos([$campo => $valor]))
+            ->assertUnprocessable()
+            ->assertOnlyJsonValidationErrors($campo);
+
+        $this->assertDatabaseEmpty('materiales');
+    }
+
+    /**
+     * @return array<string, array{string, mixed}>
+     */
+    public static function datosNoValidos(): array
+    {
+        return [
+            'cantidad negativa' => ['cantidad', -1],
+            'cantidad con decimales' => ['cantidad', 2.5],
+            'sin cantidad' => ['cantidad', null],
+            'cantidad que no cabe' => ['cantidad', 1000000],
+            'grupo inventado' => ['grupo', 'cocina'],
+            'sin nombre' => ['nombre', ''],
+            'medida que no es texto' => ['medida', ['Layens']],
+        ];
+    }
+
+    public function test_no_repite_nombre_y_medida_en_el_mismo_inventario(): void
+    {
+        $user = User::factory()->create();
+        Material::factory()->create(['nombre' => 'Cuadros', 'medida' => 'Dadant']); // de otro: no cuenta
+        Material::factory()->for($user)->create(['nombre' => 'Cuadros', 'medida' => 'Layens']);
+        Material::factory()->for($user)->create(['nombre' => 'Etiquetas', 'medida' => null]);
+        $this->actingAs($user, 'sanctum');
+
+        $this->postJson('/api/materiales', $this->datos(['medida' => 'Layens']))->assertJsonValidationErrors('nombre');
+        // Sin medida también cuenta como repetido, aunque llegue como texto vacío
+        $this->postJson('/api/materiales', $this->datos(['nombre' => 'Etiquetas', 'medida' => '']))->assertJsonValidationErrors('nombre');
+        $this->postJson('/api/materiales', $this->datos(['medida' => 'Dadant']))->assertCreated();
+        $this->postJson('/api/materiales', $this->datos(['medida' => null]))->assertCreated();
+    }
+
+    public function test_corrige_un_material_sin_cambiarle_el_nombre(): void
+    {
+        $material = Material::factory()->create(['nombre' => 'Cuadros', 'medida' => 'Layens', 'cantidad' => 10]);
+        Material::factory()->for($material->user)->create(['nombre' => 'Cuadros', 'medida' => 'Dadant']);
+        $this->actingAs($material->user, 'sanctum');
+
+        $this->putJson("/api/materiales/{$material->id}", $this->datos(['medida' => 'Layens', 'cantidad' => 0]))
+            ->assertOk()
+            ->assertJsonPath('cantidad', 0);
+        $this->putJson("/api/materiales/{$material->id}", $this->datos(['medida' => 'Dadant']))
+            ->assertJsonValidationErrors('nombre');
+
+        $this->assertSame('Layens', $material->fresh()->medida);
+    }
+
+    public function test_borra_un_material(): void
+    {
+        $material = Material::factory()->create();
+
+        $this->actingAs($material->user, 'sanctum')
+            ->deleteJson("/api/materiales/{$material->id}")
+            ->assertNoContent();
+
+        $this->assertModelMissing($material);
+    }
+
+    public function test_el_material_de_otro_responde_404_y_no_cambia(): void
+    {
+        $material = Material::factory()->create(['cantidad' => 7]);
+        $this->actingAs(User::factory()->create(), 'sanctum');
+
+        $this->putJson("/api/materiales/{$material->id}", $this->datos())->assertNotFound();
+        $this->deleteJson("/api/materiales/{$material->id}")->assertNotFound();
+
+        $this->assertSame(7, $material->fresh()->cantidad);
+    }
+
+    public function test_sin_sesion_o_como_admin_no_hay_inventario(): void
+    {
+        $this->getJson('/api/materiales')->assertUnauthorized();
+
+        $this->actingAs(User::factory()->admin()->create(), 'sanctum')
+            ->getJson('/api/materiales')
+            ->assertForbidden();
+    }
+
+    /**
+     * @param  array<string, mixed>  $cambios
+     * @return array<string, mixed>
+     */
+    private function datos(array $cambios = []): array
+    {
+        return [...['grupo' => 'colmenar', 'nombre' => 'Cuadros', 'medida' => null, 'cantidad' => 10, 'notas' => null], ...$cambios];
+    }
+}

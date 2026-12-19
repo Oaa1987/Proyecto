@@ -1,6 +1,6 @@
 # Manual de usuario de Nectara
 
-Nectara es un cuaderno de campo digital para apicultores. Sirve para llevar al día tus apiarios y colmenas, con sus reinas, revisiones, tratamientos y alimentaciones. Incluye **MaIA**, un asistente que te prepara una lista de tareas y contesta preguntas sobre apicultura y sobre tus propias colmenas.
+Nectara es un cuaderno de campo digital para apicultores. Sirve para llevar al día tus apiarios y colmenas, con sus reinas, revisiones, tratamientos y alimentaciones, y el inventario de tu material. Incluye **MaIA**, un asistente que te prepara una lista de tareas y contesta preguntas sobre apicultura y sobre tus propias colmenas.
 
 Dirección: **https://nectara.es**
 
@@ -13,9 +13,10 @@ Dirección: **https://nectara.es**
 5. [Apiarios](#5-apiarios)
 6. [Colmenas](#6-colmenas)
 7. [Registro de tratamientos del apiario](#7-registro-de-tratamientos-del-apiario)
-8. [MaIA, el asistente](#8-maia-el-asistente)
-9. [Tu perfil](#9-tu-perfil)
-10. [Preguntas frecuentes](#10-preguntas-frecuentes)
+8. [La Base: inventario de material](#8-la-base-inventario-de-material)
+9. [MaIA, el asistente](#9-maia-el-asistente)
+10. [Tu perfil](#10-tu-perfil)
+11. [Preguntas frecuentes](#11-preguntas-frecuentes)
 
 ---
 
@@ -59,7 +60,7 @@ Hasta que confirmes tu email puedes usar todo Nectara **menos MaIA**. Mientras t
 
 Si el enlace ha caducado o no encuentras el correo, pulsa **Reenviar correo** en la franja amarilla. Puedes pedirlo hasta 3 veces por hora.
 
-Si te has equivocado al escribir el email, cámbialo en **Perfil** ([apartado 9](#9-tu-perfil)) y recibirás el enlace en el nuevo. Las cuentas creadas antes de que existiera este paso ya están confirmadas.
+Si te has equivocado al escribir el email, cámbialo en **Perfil** ([apartado 10](#10-tu-perfil)) y recibirás el enlace en el nuevo. Las cuentas creadas antes de que existiera este paso ya están confirmadas.
 
 ### Recuperar la contraseña
 
@@ -78,12 +79,13 @@ Si queda algo anotado sin conexión por enviar, Nectara te avisa antes de salir:
 
 ## 3. Cómo se mueve uno por Nectara
 
-El menú tiene cuatro apartados:
+El menú tiene cinco apartados:
 
 | Apartado            | Para qué                                           |
 | ------------------- | --------------------------------------------------- |
 | **Panel**     | Resumen de tu explotación                          |
 | **Apiarios**  | Tus apiarios y, dentro de cada uno, sus colmenas    |
+| **Base**      | El inventario de tu material: cera, cuadros, botes, etiquetas… |
 | **Asistente** | MaIA, el asistente de IA: tareas, revisiones por voz y consultas |
 | **Perfil**    | Tus datos, tu contraseña y el borrado de la cuenta |
 
@@ -301,7 +303,43 @@ En la ficha del apiario, **Ver registro de tratamientos** muestra todos los trat
 
 La hoja impresa lleva el apiario, el titular y el periodo, sin menús ni botones.
 
-## 8. MaIA, el asistente
+## 8. La Base: inventario de material
+
+En la **Base** apuntas el material que tienes guardado y cuánto queda de cada cosa. Está en dos grupos:
+
+- **Colmenar:** láminas de cera, cuadros, colmenas y núcleos vacíos, alzas…
+- **Envasado:** botes de cristal de cada tamaño, tapas, etiquetas…
+
+Las colmenas y los núcleos de la Base son **material vacío**: no aparecen en tus apiarios ni cuentan para el límite de 20 colmenas de la cuenta gratuita. La Base funciona igual en la cuenta gratuita y en la premium.
+
+### Añadir un material
+
+1. Pulsa **Nuevo material**.
+2. Rellena la ficha:
+
+| Campo | Qué poner |
+|---|---|
+| **Grupo** | Colmenar o Envasado |
+| **Material** | Qué es. Nectara sugiere los más habituales, pero puedes escribir cualquier otro |
+| **Tipo o tamaño** | Opcional. Por ejemplo «Layens» o «500 g» |
+| **Cantidad** | Un número entero, en unidades. La cera, por láminas |
+| **Notas** | Opcional. Por ejemplo, dónde está guardado |
+
+3. Pulsa **Guardar material**.
+
+Cada tamaño se apunta por separado: los botes de 500 g son un material y los de 1 kg, otro. Si ya tienes uno con el mismo nombre y el mismo tamaño, Nectara te avisa y no lo repite.
+
+### Cambiar la cantidad
+
+Los botones **−** y **+** de cada material quitan o añaden **una** unidad. Para un cambio grande (por ejemplo, al comprar 200 botes), pulsa **⋯**, elige **Corregir** y escribe la cantidad nueva.
+
+Nectara no descuenta nada por su cuenta: cuando gastes material, cámbialo aquí.
+
+### Corregir o borrar un material
+
+Pulsa **⋯** junto al material y elige **Corregir** o **Borrar**. **Borrar** pide confirmación y no se puede deshacer. Si solo se te ha acabado, déjalo a 0 y así no tendrás que volver a crearlo.
+
+## 9. MaIA, el asistente
 
 Para usar MaIA tienes que haber [confirmado tu email](#confirmar-el-email). Sin confirmarlo puedes ver las tareas y consultas que ya tenías, pero MaIA no responde a nada nuevo.
 
@@ -389,7 +427,7 @@ MaIA solo contesta dudas de apicultura. Si preguntas otra cosa, responde **en ro
 
 ### Qué datos ve MaIA
 
-Para proponer tareas y para contestar, MaIA recibe los datos de tus apiarios y colmenas (nombres, colmenas, revisiones, tratamientos…), pero **nunca tu nombre, tu email ni la ubicación de tus apiarios**.
+Para proponer tareas y para contestar, MaIA recibe los datos de tus apiarios y colmenas (nombres, colmenas, revisiones, tratamientos…), pero **nunca tu nombre, tu email ni la ubicación de tus apiarios**. Tampoco ve el inventario de la Base, así que no puede decirte cuánto material te queda.
 
 Las respuestas las genera una inteligencia artificial y son **orientativas**: pueden contener errores. Para decisiones sanitarias, consulta con tu veterinario o tu asociación.
 
@@ -399,7 +437,7 @@ Debajo aparecen tus **10 últimas consultas**. Pulsa una para desplegar la respu
 
 Para borrar una, pulsa la **papelera** de su derecha. La consulta desaparece y durante unos segundos sale el botón **Deshacer** por si te has equivocado.
 
-## 9. Tu perfil
+## 10. Tu perfil
 
 ![Perfil](img/manual/perfil.png)
 
@@ -407,11 +445,11 @@ La página muestra los **datos de tu cuenta**: nombre, email, fecha de alta, tip
 
 - **Cambiar nombre o email:** pide también tu **contraseña**, para confirmar que eres tú. Así nadie puede cambiarte el email si te dejas la sesión abierta; por eso el navegador no la rellena solo: hay que escribirla. Si cambias el email, tendrás que [confirmar el nuevo](#confirmar-el-email) para seguir usando MaIA.
 - **Cambiar contraseña:** pide la contraseña actual y la nueva dos veces (al menos 8 caracteres, distinta de la actual y que no haya aparecido en filtraciones de datos). Al cambiarla, se cierran las sesiones abiertas en tus otros dispositivos.
-- **Eliminar mi cuenta** (en rojo, separada del resto): pide tu contraseña, que también hay que escribir a mano. Se borran tu cuenta y **todos** tus apiarios, colmenas e historial. No se puede deshacer.
+- **Eliminar mi cuenta** (en rojo, separada del resto): pide tu contraseña, que también hay que escribir a mano. Se borran tu cuenta y **todos** tus apiarios, colmenas, historial e inventario. No se puede deshacer.
 
 Al guardar, la ficha se cierra y un aviso bajo el título confirma el cambio. Si haces más de seis intentos en un minuto, Nectara te hará esperar un poco antes de volver a probar: es una protección contra quien intente adivinar tu contraseña.
 
-## 10. Preguntas frecuentes
+## 11. Preguntas frecuentes
 
 **¿Puedo usar Nectara en el móvil?**
 Sí. La aplicación se adapta a la pantalla: el menú pasa abajo y los botones son grandes para usarlos en el colmenar, incluso con guantes.
@@ -419,7 +457,7 @@ Sí. La aplicación se adapta a la pantalla: el menú pasa abajo y los botones s
 ![Panel en el móvil](img/manual/movil-panel.png)
 
 **¿Pueden ver mis datos otros apicultores?**
-No. Cada usuario solo ve y modifica sus propios apiarios y colmenas.
+No. Cada usuario solo ve y modifica sus propios apiarios, sus colmenas y su inventario.
 
 **He olvidado la contraseña.**
 Pulsa **¿Has olvidado la contraseña?** en la pantalla de inicio de sesión y te enviaremos un enlace para elegir una nueva (ver «Recuperar la contraseña» en el apartado 2). Si ya no tienes acceso a ese email, escribe a la dirección de contacto que aparece en el **Aviso legal**.
@@ -428,7 +466,7 @@ Pulsa **¿Has olvidado la contraseña?** en la pantalla de inicio de sesión y t
 La sesión ha terminado: ha caducado, o se han borrado los datos de navegación (caché y cookies) del navegador. Vuelve a iniciar sesión; tus datos siguen guardados.
 
 **Me sale «No se pudo conectar con el servidor».**
-Comprueba tu conexión a internet y vuelve a intentarlo. Sin conexión solo se pueden ver los apiarios y las colmenas y anotar revisiones, tratamientos y alimentaciones en la ficha de una colmena, y solo si entraste con **Recuérdame** marcado. Para guardar otros cambios (también tratar o alimentar varias colmenas a la vez, o finalizar un tratamiento), ver el panel o usar MaIA hace falta internet.
+Comprueba tu conexión a internet y vuelve a intentarlo. Sin conexión solo se pueden ver los apiarios y las colmenas y anotar revisiones, tratamientos y alimentaciones en la ficha de una colmena, y solo si entraste con **Recuérdame** marcado. Para guardar otros cambios (también tratar o alimentar varias colmenas a la vez, o finalizar un tratamiento), ver el panel, abrir la Base o usar MaIA hace falta internet.
 
 **Sale una franja amarilla encima de la página.**
 Avisa de una o varias de estas cosas:

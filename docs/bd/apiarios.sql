@@ -184,6 +184,23 @@ CREATE TABLE tareas (
     INDEX idx_tareas_pendientes (user_id, hecha)
 ) ENGINE=InnoDB;
 
+-- ---------------------------------------------------------------------
+-- MATERIALES: inventario de la Base (material guardado, no las colmenas de los apiarios)
+-- ---------------------------------------------------------------------
+CREATE TABLE materiales (
+    id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id    BIGINT UNSIGNED NOT NULL,
+    grupo      ENUM('colmenar','envasado') NOT NULL,
+    nombre     VARCHAR(100) NOT NULL,               -- libre: "Cuadros", "Botes de cristal"...
+    medida     VARCHAR(50) NULL,                    -- "Layens", "500 g"...
+    cantidad   INT UNSIGNED NOT NULL,               -- en unidades enteras
+    notas      TEXT NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    CONSTRAINT fk_materiales_user FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 
 -- =====================================================================
 --  DATOS DE EJEMPLO
