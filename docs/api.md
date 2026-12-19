@@ -2,7 +2,7 @@
 
 API REST de Laravel que consume el frontend en React. Todas las rutas empiezan por `/api` y devuelven JSON.
 
-*Generada a partir de `php artisan route:list --path=api` (41 rutas). Si se añade una ruta, hay que añadirla aquí.*
+*Generada a partir de `php artisan route:list --path=api` (56 rutas). Si se añade una ruta, hay que añadirla aquí.*
 
 ---
 
@@ -133,6 +133,17 @@ Los tres `POST /colmenas/{colmena}/…` de revisiones, tratamientos y alimentaci
 | POST | `/colmenas/{colmena}/reinas` | — | Registra una reina nueva; la que estaba activa se retira con la fecha de hoy |
 | PUT | `/reinas/{reina}` | — | Corrige los datos de una reina |
 | DELETE | `/reinas/{reina}` | — | Borra un registro de reina. Si era la activa, la colmena se queda sin reina activa |
+
+### Base (inventario de material)
+
+| Método | Ruta | Límite | Qué hace |
+|---|---|---|---|
+| GET | `/materiales` | — | Inventario del usuario, por nombre y medida |
+| POST | `/materiales` | — | Añade un material: `grupo` (`colmenar` o `envasado`), `nombre` (hasta 100 caracteres), `medida` (opcional, hasta 50), `cantidad` (entero de 0 a 999999) y `notas` (opcional, hasta 2000). Si el usuario ya tiene uno con el mismo nombre y medida, 422 |
+| PUT / PATCH | `/materiales/{material}` | — | Corrige un material. Se envían todos los campos, también para cambiar solo la cantidad |
+| DELETE | `/materiales/{material}` | — | Borra un material |
+
+El inventario no tiene relación con las colmenas de los apiarios: no cuenta para el límite de la cuenta `gratis`, no va en `/copia` y MaIA no lo recibe.
 
 ### MaIA (asistente de IA)
 

@@ -230,7 +230,7 @@ cd backend
 php artisan test
 ```
 
-Son pruebas de PHPUnit (246, en 28 archivos) que comprueban la API: registro e inicio de sesión, confirmar el email, recuperar la contraseña, que cada usuario solo ve sus propios apiarios y colmenas, corregir y borrar el historial, validaciones, el asistente, el resumen del panel, la cabecera HSTS, etc.
+Son pruebas de PHPUnit (263, en 29 archivos) que comprueban la API: registro e inicio de sesión, confirmar el email, recuperar la contraseña, que cada usuario solo ve sus propios apiarios y colmenas, corregir y borrar el historial, el inventario de la Base, validaciones, el asistente, el resumen del panel, la cabecera HSTS, etc.
 
 Los tests usan una base de datos SQLite en memoria (lo indica `backend/phpunit.xml`): **no tocan** la base de datos de MySQL.
 
