@@ -39,6 +39,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'plan' => 'gratis',
         'usos_ia' => 0,
         'tareas_automaticas' => false,
+        'email_verified_at' => null,
     ];
 
     /**

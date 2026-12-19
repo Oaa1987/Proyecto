@@ -22,7 +22,9 @@ class AuthTest extends TestCase
             'acepta_privacidad' => true,
         ])
             ->assertCreated()
-            ->assertJsonStructure(['user' => ['id', 'name', 'email'], 'token']);
+            ->assertJsonStructure(['user' => ['id', 'name', 'email'], 'token'])
+            // null, no ausente: con ese dato la web enseña el aviso de confirmar el email
+            ->assertJsonPath('user', fn (array $user) => array_key_exists('email_verified_at', $user) && $user['email_verified_at'] === null);
 
         $this->assertDatabaseHas('users', ['email' => 'ana@example.com', 'plan' => 'gratis', 'rol' => 'apicultor']);
     }

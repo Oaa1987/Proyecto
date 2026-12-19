@@ -22,6 +22,7 @@ import Privacidad from './pages/Privacidad'
 import Registro from './pages/Registro'
 import RegistroTratamientos from './pages/RegistroTratamientos'
 import RestablecerContrasena from './pages/RestablecerContrasena'
+import VerificarCorreo from './pages/VerificarCorreo'
 
 // La URL canónica sigue a la página: con la fija de index.html ("/"), Google tomaba /login,
 // /registro y las legales por copias de la portada y no las indexaba
@@ -46,6 +47,8 @@ function App() {
           <Route path="/contrasena-olvidada" element={<OlvidarContrasena />} />
           {/* Esta dirección es la del enlace del correo (AppServiceProvider) */}
           <Route path="/restablecer-contrasena" element={<RestablecerContrasena />} />
+          {/* Y esta, la del correo de bienvenida (User::enlaceVerificacion) */}
+          <Route path="/verificar-correo" element={<VerificarCorreo />} />
 
           {/* Páginas legales: públicas, con o sin sesión */}
           <Route path="/aviso-legal" element={<AvisoLegal />} />

@@ -10,6 +10,7 @@ import fondoAsistente from '../assets/fondo-asistente.svg'
 import fondoPerfil from '../assets/fondo-perfil.svg'
 import fondoFichaApiario from '../assets/fondo-ficha-apiario.svg'
 import fondoFichaColmena from '../assets/fondo-ficha-colmena.svg'
+import AvisoEmail from './AvisoEmail'
 import AvisoSinConexion from './AvisoSinConexion'
 import Modal from './Modal'
 import PieLegal from './PieLegal'
@@ -176,6 +177,9 @@ export default function EstructuraApp() {
         {/* min-w-0: sin él, una tabla ancha estira esta columna y toda la página hace scroll lateral */}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <AvisoSinConexion userId={user.id} pendientes={pendientes} />
+          {/* === null: una sesión guardada sin este dato no es un email sin confirmar. El admin no usa MaIA.
+              key: al cambiar de email, el aviso empieza de cero */}
+          {user.email_verified_at === null && !esAdmin && <AvisoEmail key={user.email} />}
           {/* scrollbar-gutter: el hueco de la barra siempre reservado, para que el contenido no salte.
               relative: lo sr-only (position absolute) se queda dentro del <main>; sin él se coloca respecto a la
               ventana, alarga la página y el scroll se lleva la cabecera */}

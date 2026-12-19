@@ -68,6 +68,14 @@ export default function AsistenteIA() {
         colmenas, pero nunca tu nombre, tu email ni la ubicación de tus apiarios.
       </p>
 
+      {/* El servidor rechaza las peticiones a la IA (Gate usar-maia); el botón de reenviar está en AvisoEmail */}
+      {user.email_verified_at === null && (
+        <p className="mb-4 max-w-xl rounded-lg bg-white px-3 py-2 font-semibold shadow-sm">
+          MaIA te responderá cuando confirmes tu email. Mientras tanto, puedes ver tus tareas y consultas
+          anteriores.
+        </p>
+      )}
+
       {/* Contador de la cuenta gratis (null en premium). role="status": el lector anuncia cuando baja */}
       {user.usos_ia_restantes != null && (
         <p
