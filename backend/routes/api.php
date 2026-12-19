@@ -31,6 +31,11 @@ Route::middleware('throttle:6,1,recuperar')->prefix('password')->group(function 
     Route::post('/restablecer', [AuthController::class, 'restablecerPassword']);
 });
 
+// Confirmar el email con el enlace del correo. El nombre es el que usa Laravel para firmarlo
+Route::post('/email/verificar', [AuthController::class, 'verificarEmail'])
+    ->middleware('throttle:6,1,verificar')
+    ->name('verification.verify');
+
 // Rutas que requieren token (cabecera Authorization: Bearer <token>)
 Route::middleware('auth:sanctum')->group(function () {
     // La cuenta propia: para apicultores y administradores
@@ -39,6 +44,8 @@ Route::middleware('auth:sanctum')->group(function () {
         return $request->user()->loadCount(['apiarios', 'colmenas']);
     });
     Route::post('/logout', [AuthController::class, 'logout']);
+    // 3 por hora: el plan gratuito de Resend solo envía 100 correos al día entre todas las cuentas
+    Route::post('/email/reenviar', [AuthController::class, 'reenviarVerificacion'])->middleware('throttle:3,60,reenviar');
     Route::delete('/user', [AuthController::class, 'destroy'])->middleware('throttle:6,1,cuenta');
     // Pide la contraseña: como en borrar la cuenta o cambiarla, 6 intentos por minuto para que no se pueda adivinar
     Route::put('/user', [AuthController::class, 'update'])->middleware('throttle:6,1,cuenta');

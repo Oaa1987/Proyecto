@@ -2,17 +2,18 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\URL;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
@@ -82,6 +83,22 @@ class User extends Authenticatable
             'tareas_automaticas' => 'boolean',
             'usos_ia' => 'integer',
         ];
+    }
+
+    /**
+     * Enlace del correo para confirmar el email. Caduca a las 24 horas.
+     * Lleva el hash del email: si el usuario lo cambia, los enlaces anteriores dejan de valer.
+     */
+    public function enlaceVerificacion(): string
+    {
+        // Firma relativa (absolute: false): no depende del dominio, que puede variar tras el proxy de Cloud
+        $firmada = URL::temporarySignedRoute('verification.verify', now()->addDay(), [
+            'id' => $this->id,
+            'hash' => sha1($this->email),
+        ], absolute: false);
+
+        // A la página de React, con los datos detrás de # para que no queden en los registros del servidor
+        return rtrim(config('app.url'), '/').'/verificar-correo#'.parse_url($firmada, PHP_URL_QUERY);
     }
 
     public function esPremium(): bool

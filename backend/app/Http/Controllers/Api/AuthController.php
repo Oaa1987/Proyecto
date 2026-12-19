@@ -111,6 +111,40 @@ class AuthController extends Controller
     }
 
     /**
+     * Confirma el email con el enlace firmado del correo. No pide sesión: puede abrirse en otro dispositivo.
+     */
+    public function verificarEmail(Request $request): Response
+    {
+        // La firma garantiza que id y hash son los que puso Laravel, y que no han pasado las 24 horas
+        $user = $request->hasValidRelativeSignature() ? User::find($request->query('id')) : null;
+
+        // El mismo error para un enlace falso, caducado o de un email que ya se ha cambiado
+        if (! $user || ! hash_equals(sha1($user->email), (string) $request->query('hash'))) {
+            throw ValidationException::withMessages([
+                'enlace' => ['El enlace no es válido o ha caducado. Pide uno nuevo desde la aplicación.'],
+            ]);
+        }
+
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+        }
+
+        return response()->noContent();
+    }
+
+    /**
+     * Envía otra vez el correo para confirmar el email. Sin defer: si falla, el usuario tiene que saberlo.
+     */
+    public function reenviarVerificacion(Request $request): Response
+    {
+        if (! $request->user()->hasVerifiedEmail()) {
+            $request->user()->sendEmailVerificationNotification();
+        }
+
+        return response()->noContent();
+    }
+
+    /**
      * Revoca el token con el que se ha hecho la petición.
      */
     public function logout(Request $request): Response

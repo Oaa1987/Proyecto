@@ -29,8 +29,9 @@ class DatabaseSeeder extends Seeder
             'password' => 'demo1234',
         ]);
         // Premium: la demo enseña la app entera, sin los topes de la cuenta gratuita.
-        // forceFill porque plan no está en $fillable (nadie puede hacerse premium desde un formulario)
-        $demo->forceFill(['plan' => 'premium'])->save();
+        // Email ya confirmado: una dirección .test no recibe correo.
+        // forceFill porque no están en $fillable (nadie puede hacerse premium desde un formulario)
+        $demo->forceFill(['plan' => 'premium', 'email_verified_at' => now()])->save();
 
         // La relación apiarios() rellena el user_id y devuelve el apiario creado
         $souto = $demo->apiarios()->create([

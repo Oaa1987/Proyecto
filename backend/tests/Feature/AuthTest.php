@@ -45,14 +45,15 @@ class AuthTest extends TestCase
         Notification::assertSentToTimes($user, Bienvenida::class, 1);
 
         $correo = (new Bienvenida)->toMail($user);
-        $this->assertSame('https://nectara.es/login', $correo->actionUrl);
+        $this->assertStringStartsWith('https://nectara.es/verificar-correo#', $correo->actionUrl);
+        $this->assertNull($user->email_verified_at);
         $this->assertStringContainsString('a la colmena, Ana!', (string) $correo->render());
     }
 
     public function test_el_correo_de_bienvenida_no_lleva_un_nombre_con_enlaces(): void
     {
         foreach (['Premio en estafa.example', '[Cobrar](https://estafa.example)'] as $nombre) {
-            $correo = (new Bienvenida)->toMail(User::factory()->make(['name' => $nombre]));
+            $correo = (new Bienvenida)->toMail(User::factory()->create(['name' => $nombre]));
 
             $this->assertStringNotContainsString('estafa', (string) $correo->render());
         }

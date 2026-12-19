@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -32,6 +33,9 @@ class AppServiceProvider extends ServiceProvider
         // cabecera Host de la petición: falsificándola, el enlace llevaría el token a otra web
         ResetPassword::createUrlUsing(fn (User $user, string $token): string => rtrim(config('app.url'), '/')
             .'/restablecer-contrasena#'.http_build_query(['token' => $token, 'email' => $user->email]));
+
+        // Lo mismo para el correo que se reenvía para confirmar el email
+        VerifyEmail::createUrlUsing(fn (User $user): string => $user->enlaceVerificacion());
 
         // Permiso para la zona de administración: solo las cuentas con rol "admin".
         // Es un Gate y no una Policy porque no protege un modelo concreto, sino toda una zona

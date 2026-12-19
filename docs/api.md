@@ -29,6 +29,8 @@ Los dos pueden gestionar su propia cuenta.
 |---|---|---|
 | `acceso` | 6 por minuto | registro e inicio de sesión |
 | `recuperar` | 6 por minuto | pedir el enlace para cambiar la contraseña y usarlo |
+| `verificar` | 6 por minuto | confirmar el email con el enlace del correo |
+| `reenviar` | 3 por hora | pedir otro correo para confirmar el email |
 | `cuenta` | 6 por minuto | cambiar los datos, la contraseña o borrar la cuenta (piden la contraseña) |
 | `ia` | 10 por minuto | preguntar a MaIA, interpretar revisiones dictadas y generar tareas (cada llamada cuesta dinero) |
 | `borrar-apiario` | 6 por minuto | borrar un apiario (pide la contraseña) |
@@ -54,17 +56,19 @@ Los dos pueden gestionar su propia cuenta.
 
 | Método | Ruta | Límite | Qué hace |
 |---|---|---|---|
-| POST | `/register` | `acceso` | Crea una cuenta de apicultor y devuelve su token. Envía un correo de bienvenida. Rechaza contraseñas filtradas y lleva honeypot contra bots |
+| POST | `/register` | `acceso` | Crea una cuenta de apicultor y devuelve su token. Envía un correo de bienvenida con el enlace para confirmar el email. Rechaza contraseñas filtradas y lleva honeypot contra bots |
 | POST | `/login` | `acceso` | Comprueba email y contraseña y devuelve un token nuevo (`recordar` para 30 días) |
 | POST | `/password/olvidada` | `recuperar` | Envía por correo el enlace para cambiar la contraseña. Responde siempre 204, exista o no la cuenta |
 | POST | `/password/restablecer` | `recuperar` | Cambia la contraseña con el `token` del correo (60 minutos, un solo uso), el `email`, `password` y `password_confirmation`. Cierra todas las sesiones |
+| POST | `/email/verificar` | `verificar` | Confirma el email con el enlace firmado del correo (`id`, `hash`, `expires` y `signature` en la URL; 24 horas). No pide sesión. Responde 204, o 422 si el enlace no es válido o ha caducado |
 
 ## Cuenta propia (cualquier usuario con sesión)
 
 | Método | Ruta | Límite | Qué hace |
 |---|---|---|---|
-| GET | `/user` | — | Datos del usuario de la sesión (incluidos su rol, su `plan` —`gratis` o `premium`—, `usos_ia`, `usos_ia_restantes`, que es `null` en premium, y `apiarios_count` y `colmenas_count`) |
+| GET | `/user` | — | Datos del usuario de la sesión (incluidos su rol, su `email_verified_at` —`null` si falta confirmar el email—, su `plan` —`gratis` o `premium`—, `usos_ia`, `usos_ia_restantes`, que es `null` en premium, y `apiarios_count` y `colmenas_count`) |
 | POST | `/logout` | — | Revoca el token de esta sesión |
+| POST | `/email/reenviar` | `reenviar` | Envía otra vez el enlace para confirmar el email. Si ya está confirmado, responde 204 sin enviar nada |
 | PUT | `/user` | `cuenta` | Cambia el nombre o el email. Pide `current_password` |
 | PUT | `/user/password` | `cuenta` | Cambia la contraseña y cierra las sesiones de los demás dispositivos |
 | DELETE | `/user` | `cuenta` | Borra la cuenta y todos sus datos. Pide la contraseña |

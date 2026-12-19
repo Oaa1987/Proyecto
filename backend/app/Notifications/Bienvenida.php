@@ -7,7 +7,7 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * Correo de bienvenida que confirma que la cuenta se ha creado. No verifica el email.
+ * Correo de bienvenida, con el enlace para confirmar el email.
  */
 class Bienvenida extends Notification
 {
@@ -29,13 +29,13 @@ class Bienvenida extends Notification
             ->subject('Tu cuenta de Nectara ya está lista')
             ->greeting("¡Te damos la bienvenida a la colmena{$nombre}! 🐝")
             ->line('Tu cuenta se ha creado correctamente. Desde hoy, el cuaderno de tus colmenas cabe en el bolsillo.')
+            ->line('Confirma tu email con el botón de abajo. El enlace caduca en 24 horas; si se te pasa, puedes pedir otro desde la aplicación.')
             ->line('Para empezar:')
             ->line('1. **Crea tu apiario** y añade sus colmenas.')
             ->line('2. **Anota la primera revisión**: reina, varroa, alimentación…')
             ->line('3. **Pregunta a MaIA**, la asistente que responde con los datos de tus colmenas.')
-            // config() y no url(), que se fía de la cabecera Host de la petición
-            ->action('Entrar en Nectara', rtrim(config('app.url'), '/').'/login')
-            ->line('Si no has creado tú esta cuenta, alguien ha usado tu email. Elige una contraseña nueva en «¿Has olvidado la contraseña?» y elimina la cuenta desde tu perfil.')
+            ->action('Confirmar mi email', $notifiable->enlaceVerificacion())
+            ->line('Si no has creado tú esta cuenta, alguien ha usado tu email: no pulses el botón. Elige una contraseña nueva en «¿Has olvidado la contraseña?» y elimina la cuenta desde tu perfil.')
             ->salutation('Que tengas buena cosecha, el equipo de Nectara');
     }
 }
