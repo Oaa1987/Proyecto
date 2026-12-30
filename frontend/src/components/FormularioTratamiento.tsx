@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { isAxiosError } from 'axios'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
 import { datosIniciales, hoy } from '../datos/revisiones'
 import { motivosTratamiento } from '../datos/tratamientos'
-import Campo from './Campo'
+import Campo, { type EventoCampo } from './Campo'
 import Desplegable from './Desplegable'
+import type { Tratamiento } from '../tipos'
 
 function formularioVacio() {
   return {
@@ -18,18 +20,31 @@ function formularioVacio() {
 }
 
 // Alta de un tratamiento: en una colmena(FU-09) o en varias del apiario(RF-21).
-// Con inicial, corrige un tratamiento ya guardado (enviar hará el PUT)
-export default function FormularioTratamiento({ enviar, inicial, onCreado, onCancelar, children }) {
+// Con inicial, corrige un tratamiento ya guardado (enviar hará el PUT).
+// R: lo que devuelve la API, un tratamiento o, en varias colmenas, la lista
+export default function FormularioTratamiento<R = Tratamiento>({
+  enviar,
+  inicial,
+  onCreado,
+  onCancelar,
+  children,
+}: {
+  enviar: (datos: ReturnType<typeof formularioVacio>) => Promise<{ data: R }>
+  inicial?: Tratamiento
+  onCreado: (data: R) => void
+  onCancelar?: () => void
+  children?: ReactNode
+}) {
   const [datos, setDatos] = useState(() => datosIniciales(formularioVacio(), inicial))
-  const [errores, setErrores] = useState({})
+  const [errores, setErrores] = useState<Record<string, string>>({})
   const [errorGeneral, setErrorGeneral] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  function cambiar(e) {
+  function cambiar(e: EventoCampo) {
     setDatos({ ...datos, [e.target.name]: e.target.value })
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setErrorGeneral('')
     setErrores({})
@@ -40,7 +55,7 @@ export default function FormularioTratamiento({ enviar, inicial, onCreado, onCan
       onCreado(data)
       if (!inicial) setDatos(formularioVacio())
     } catch (err) {
-      if (err.response?.status === 422) {
+      if (isAxiosError(err) && err.response?.status === 422) {
         const porCampo = erroresPorCampo(err)
         setErrores(porCampo)
         // El error de la lista de colmenas (RF-21) no tiene campo propio: va en el aviso general

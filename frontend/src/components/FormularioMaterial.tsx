@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { isAxiosError } from 'axios'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
 import { gruposMaterial } from '../datos/materiales'
-import Campo from './Campo'
+import Campo, { type EventoCampo } from './Campo'
 import Desplegable from './Desplegable'
+import type { GrupoMaterial, Material } from '../tipos'
 
 const opcionesGrupo = Object.fromEntries(
   Object.entries(gruposMaterial).map(([valor, { titulo }]) => [valor, titulo]),
@@ -11,8 +13,30 @@ const opcionesGrupo = Object.fromEntries(
 const ordenCampos = ['grupo', 'nombre', 'medida', 'cantidad', 'minimo', 'notas']
 
 // Alta y corrección de un material de la Base: quien lo usa decide a qué ruta se envía con enviar
-export default function FormularioMaterial({ inicial, textoBoton, enviar, onGuardado, onCancelar }) {
-  const [datos, setDatos] = useState({
+// Los números llegan de los campos como texto; '' en mínimo = nunca avisa
+type DatosMaterial = {
+  grupo: GrupoMaterial
+  nombre: string
+  medida: string
+  cantidad: number | string
+  minimo: number | string
+  notas: string
+}
+
+export default function FormularioMaterial({
+  inicial,
+  textoBoton,
+  enviar,
+  onGuardado,
+  onCancelar,
+}: {
+  inicial?: Material
+  textoBoton: string
+  enviar: (datos: DatosMaterial) => Promise<{ data: Material }>
+  onGuardado: (material: Material) => void
+  onCancelar: () => void
+}) {
+  const [datos, setDatos] = useState<DatosMaterial>({
     grupo: inicial?.grupo ?? 'colmenar',
     nombre: inicial?.nombre ?? '',
     medida: inicial?.medida ?? '',
@@ -20,7 +44,7 @@ export default function FormularioMaterial({ inicial, textoBoton, enviar, onGuar
     minimo: inicial?.minimo ?? '',
     notas: inicial?.notas ?? '',
   })
-  const [errores, setErrores] = useState({})
+  const [errores, setErrores] = useState<Record<string, string>>({})
   const [errorGeneral, setErrorGeneral] = useState('')
   const [cargando, setCargando] = useState(false)
   const { nombres, medidas } = gruposMaterial[datos.grupo]
@@ -33,12 +57,12 @@ export default function FormularioMaterial({ inicial, textoBoton, enviar, onGuar
     }
   }, [errores])
 
-  function cambiar(e) {
+  function cambiar(e: EventoCampo) {
     const { name, value } = e.target
     setDatos({ ...datos, [name]: value })
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setErrorGeneral('')
     setErrores({})
@@ -48,7 +72,7 @@ export default function FormularioMaterial({ inicial, textoBoton, enviar, onGuar
       const { data } = await enviar(datos)
       onGuardado(data)
     } catch (err) {
-      if (err.response?.status === 422) {
+      if (isAxiosError(err) && err.response?.status === 422) {
         setErrores(erroresPorCampo(err))
         setErrorGeneral('Revisa los campos marcados.')
       } else {

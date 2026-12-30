@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { isAxiosError } from 'axios'
 import api from '../api/client'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
 import { datosIniciales, hoy } from '../datos/revisiones'
 import { tiposAlimentacion, unidadesAlimentacion } from '../datos/alimentaciones'
-import Campo from './Campo'
+import Campo, { type EventoCampo } from './Campo'
 import Desplegable from './Desplegable'
+import type { Alimentacion } from '../tipos'
 
 function formularioVacio() {
   return {
@@ -18,25 +20,33 @@ function formularioVacio() {
 
 // Alta de una alimentación desde la ficha de su colmena (FU-09, RF-23)
 // Con inicial, corrige una alimentación ya guardada.
-// Con enviar y children, la ficha del apiario alimenta varias colmenas (children = las casillas)
-export default function FormularioAlimentacion({
+// Con enviar y children, la ficha del apiario alimenta varias colmenas (children = las casillas).
+// R: lo que devuelve la API, una alimentación o, con enviar, las de todas las colmenas
+export default function FormularioAlimentacion<R = Alimentacion>({
   colmenaId,
   inicial,
   onCreada,
   onCancelar,
   enviar,
   children,
+}: {
+  colmenaId?: number
+  inicial?: Alimentacion
+  onCreada: (data: R) => void
+  onCancelar?: () => void
+  enviar?: (datos: ReturnType<typeof formularioVacio>) => Promise<{ data: R }>
+  children?: ReactNode
 }) {
   const [datos, setDatos] = useState(() => datosIniciales(formularioVacio(), inicial))
-  const [errores, setErrores] = useState({})
+  const [errores, setErrores] = useState<Record<string, string>>({})
   const [errorGeneral, setErrorGeneral] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  function cambiar(e) {
+  function cambiar(e: EventoCampo) {
     setDatos({ ...datos, [e.target.name]: e.target.value })
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setErrorGeneral('')
     setErrores({})
@@ -51,7 +61,7 @@ export default function FormularioAlimentacion({
       onCreada(data)
       if (!inicial) setDatos(formularioVacio())
     } catch (err) {
-      if (err.response?.status === 422) {
+      if (isAxiosError(err) && err.response?.status === 422) {
         setErrores(erroresPorCampo(err))
         setErrorGeneral('Revisa los campos marcados.')
       } else {

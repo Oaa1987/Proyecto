@@ -1,5 +1,8 @@
-import { useState, type ComponentProps, type ReactNode } from 'react'
+import { useState, type ChangeEvent, type ComponentProps, type ReactNode } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
+
+/** El onChange que comparten Campo, Desplegable y los textarea de los formularios */
+export type EventoCampo = ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
 
 const claseInput =
   'mt-1 block w-full min-h-12 rounded-lg border border-borde-control bg-white px-3 text-base text-pizarra ' +

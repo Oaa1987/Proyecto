@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { isAxiosError } from 'axios'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
-import Campo from '../components/Campo'
+import Campo, { type EventoCampo } from '../components/Campo'
+import type { Apiario } from '../tipos'
 
 const ordenCampos = ['nombre', 'ubicacion', 'descripcion']
 
@@ -9,9 +11,23 @@ const formularioVacio = {
   ubicacion: '',
   descripcion: '',
 }
-export default function FormularioApiario({ inicial, textoBoton, enviar, onGuardado, onCancelar }) {
+type DatosApiario = typeof formularioVacio
+
+export default function FormularioApiario({
+  inicial,
+  textoBoton,
+  enviar,
+  onGuardado,
+  onCancelar,
+}: {
+  inicial?: DatosApiario
+  textoBoton: string
+  enviar: (datos: DatosApiario) => Promise<{ data: Apiario }>
+  onGuardado: (apiario: Apiario) => void
+  onCancelar: () => void
+}) {
   const [datos, setDatos] = useState({ ...formularioVacio, ...inicial })
-  const [errores, setErrores] = useState({})
+  const [errores, setErrores] = useState<Record<string, string>>({})
   const [errorGeneral, setErrorGeneral] = useState('')
   const [cargando, setCargando] = useState(false)
 
@@ -23,12 +39,12 @@ export default function FormularioApiario({ inicial, textoBoton, enviar, onGuard
     }
   }, [errores])
 
-  function cambiar(e) {
+  function cambiar(e: EventoCampo) {
     const { name, value } = e.target
     setDatos({ ...datos, [name]: value })
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setErrorGeneral('')
     setErrores({})
@@ -38,7 +54,7 @@ export default function FormularioApiario({ inicial, textoBoton, enviar, onGuard
       const { data } = await enviar(datos)
       onGuardado(data)
     } catch (err) {
-      if (err.response?.status === 422) {
+      if (isAxiosError(err) && err.response?.status === 422) {
         setErrores(erroresPorCampo(err))
         setErrorGeneral('Revisa los campos marcados.')
       } else {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { LoaderCircle, Mic, MicOff } from 'lucide-react'
 import api from '../api/client'
@@ -7,22 +7,33 @@ import { useAuth } from '../context/useAuth'
 import { estadosGenerales, formatearFecha, nivelesVarroa, temperamentos } from '../datos/revisiones'
 import useDictado from './useDictado'
 import AvisoNavegador from './AvisoNavegador'
+import type { ConPendiente } from './TarjetasHistorial'
+import type { ApiarioBreve, ColmenaBreve, Revision } from '../tipos'
+
+/** Lo que propone MaIA (AsistenteIAService::interpretarRevision): una revisión sin guardar y su colmena, si la reconoce */
+type Propuesta = Omit<Revision, 'id' | 'colmena'> & { colmena_id: number | null }
+/** Las colmenas del desplegable (AsistenteController@revision): el apiario va solo por su nombre */
+type ColmenaElegible = ColmenaBreve & { apiario: string }
+/** Una revisión del registro: la que se acaba de guardar no tiene el id del apiario, que el enlace no usa */
+type Dictada = Omit<ConPendiente<Revision>, 'colmena'> & {
+  colmena: ColmenaBreve & { apiario: Pick<ApiarioBreve, 'nombre'> }
+}
 
 // Revisiones que se ven en el registro (el backend también manda solo las 20 últimas)
 const MAX_REGISTRO = 20
-const siNo = (valor) => (valor ? 'Sí' : 'No')
+const siNo = (valor: boolean) => (valor ? 'Sí' : 'No')
 // Lo que no se ha dicho se ve como una raya
-const oRaya = (valor) => valor ?? '—'
+const oRaya = (valor: ReactNode) => valor ?? '—'
 
 // Campos de la ficha de confirmación, en el orden del formulario de revisión
-const campos = [
+const campos: [string, (r: Propuesta) => ReactNode][] = [
   ['Fecha', (r) => formatearFecha(r.fecha)],
   ['Reina vista', (r) => siNo(r.reina_vista)],
   ['Hay puesta', (r) => siNo(r.hay_puesta)],
   ['Cuadros de cría', (r) => oRaya(r.cuadros_cria)],
   ['Cuadros de miel', (r) => oRaya(r.cuadros_miel)],
-  ['Varroa', (r) => oRaya(nivelesVarroa[r.nivel_varroa])],
-  ['Temperamento', (r) => oRaya(temperamentos[r.temperamento])],
+  ['Varroa', (r) => oRaya(r.nivel_varroa && nivelesVarroa[r.nivel_varroa])],
+  ['Temperamento', (r) => oRaya(r.temperamento && temperamentos[r.temperamento])],
   ['Estado general', (r) => estadosGenerales[r.estado_general]],
   ['Observaciones', (r) => oRaya(r.observaciones)],
 ]
@@ -36,11 +47,11 @@ export default function RevisionPorVoz() {
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
   const [aviso, setAviso] = useState('')
-  const [propuesta, setPropuesta] = useState(null)
-  const [colmenas, setColmenas] = useState([])
-  const [registro, setRegistro] = useState([])
-  const tituloPropuesta = useRef(null)
-  const cuadroDictado = useRef(null)
+  const [propuesta, setPropuesta] = useState<Propuesta | null>(null)
+  const [colmenas, setColmenas] = useState<ColmenaElegible[]>([])
+  const [registro, setRegistro] = useState<Dictada[]>([])
+  const tituloPropuesta = useRef<HTMLHeadingElement>(null)
+  const cuadroDictado = useRef<HTMLTextAreaElement>(null)
   const hayPropuesta = propuesta !== null
 
   // Al terminar de dictar no se envía: el foco va al cuadro para revisar o corregir el texto, y se
@@ -54,7 +65,7 @@ export default function RevisionPorVoz() {
   useEffect(() => {
     // Si el registro falla, la pestaña sigue sirviendo para dictar
     api
-      .get('/revisiones/dictadas')
+      .get<Dictada[]>('/revisiones/dictadas')
       .then(({ data }) => setRegistro(data))
       .catch(() => {})
   }, [])
@@ -75,13 +86,13 @@ export default function RevisionPorVoz() {
     dictar()
   }
 
-  function handleSubmit(e) {
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     interpretar(dictado)
   }
 
   // Recibe el texto en vez de leer el estado: al dictar, setDictado aún no se ha aplicado
-  async function interpretar(texto) {
+  async function interpretar(texto: string) {
     if (interpretando || !texto.trim()) return
     setInterpretando(true)
     setError('')
@@ -90,7 +101,11 @@ export default function RevisionPorVoz() {
 
     try {
       // Como en Consultas: 30 s, más que los 19 s en los que corta el servidor
-      const { data } = await api.post('/asistente/revision', { dictado: texto }, { timeout: 30000 })
+      const { data } = await api.post<{ propuesta: Propuesta; colmenas: ColmenaElegible[] }>(
+        '/asistente/revision',
+        { dictado: texto },
+        { timeout: 30000 },
+      )
       setPropuesta(data.propuesta)
       setColmenas(data.colmenas)
     } catch (err) {
@@ -101,15 +116,20 @@ export default function RevisionPorVoz() {
     }
   }
 
-  async function guardar(e) {
+  async function guardar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (!propuesta) return
     const { colmena_id: colmenaId, ...datos } = propuesta
     setGuardando(true)
     setError('')
 
     try {
-      const { data } = await api.post(`/colmenas/${colmenaId}/revisiones`, { ...datos, dictada: true })
-      const colmena = colmenas.find((c) => c.id === colmenaId)
+      const { data } = await api.post<ConPendiente<Revision>>(`/colmenas/${colmenaId}/revisiones`, {
+        ...datos,
+        dictada: true,
+      })
+      // La API acaba de aceptarla, así que es una de las colmenas del desplegable
+      const colmena = colmenas.find((c) => c.id === colmenaId)!
       // La guardada entra arriba del registro con su colmena, igual que las que manda el servidor
       setRegistro((anteriores) => [
         {

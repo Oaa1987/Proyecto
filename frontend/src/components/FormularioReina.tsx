@@ -1,27 +1,44 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
+import { isAxiosError } from 'axios'
 import api from '../api/client'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
 import { datosIniciales, hoy } from '../datos/revisiones'
 import { colorDelAnio, coloresMarca, origenesReina } from '../datos/reinas'
-import Campo from './Campo'
+import Campo, { type EventoCampo } from './Campo'
 import Desplegable from './Desplegable'
+import type { Reina } from '../tipos'
 
-function formularioVacio() {
+function formularioVacio(): {
+  anio_nacimiento: string
+  marcada: boolean
+  color_marca: string
+  origen: string
+} {
   return { anio_nacimiento: hoy().slice(0, 4), marcada: false, color_marca: '', origen: 'propia' }
 }
 
 // Registrar o sustituir la reina de una colmena (RF-17)
 // Con inicial, corrige los datos de una reina ya guardada (no sustituye a nadie)
-export default function FormularioReina({ colmenaId, inicial, onCreada, onCancelar }) {
+export default function FormularioReina({
+  colmenaId,
+  inicial,
+  onCreada,
+  onCancelar,
+}: {
+  colmenaId?: number
+  inicial?: Reina
+  onCreada: (reina: Reina) => void
+  onCancelar?: () => void
+}) {
   const [datos, setDatos] = useState(() => datosIniciales(formularioVacio(), inicial))
-  const [errores, setErrores] = useState({})
+  const [errores, setErrores] = useState<Record<string, string>>({})
   const [errorGeneral, setErrorGeneral] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  function cambiar(e) {
-    const { name, value, type, checked } = e.target
+  function cambiar(e: EventoCampo) {
+    const { name, value, type } = e.target
     // Una casilla no tiene value útil: lo que cuenta es si está marcada (checked)
-    const nuevos = { ...datos, [name]: type === 'checkbox' ? checked : value }
+    const nuevos = { ...datos, [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value }
     // Al marcarla o al cambiar el año, se propone el color del código internacional
     if (nuevos.marcada && nuevos.anio_nacimiento && (name === 'marcada' || name === 'anio_nacimiento')) {
       nuevos.color_marca = colorDelAnio(Number(nuevos.anio_nacimiento))
@@ -30,7 +47,7 @@ export default function FormularioReina({ colmenaId, inicial, onCreada, onCancel
     setDatos(nuevos)
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setErrorGeneral('')
     setErrores({})
@@ -38,12 +55,12 @@ export default function FormularioReina({ colmenaId, inicial, onCreada, onCancel
 
     try {
       const { data } = inicial
-        ? await api.put(`/reinas/${inicial.id}`, datos)
-        : await api.post(`/colmenas/${colmenaId}/reinas`, datos)
+        ? await api.put<Reina>(`/reinas/${inicial.id}`, datos)
+        : await api.post<Reina>(`/colmenas/${colmenaId}/reinas`, datos)
       onCreada(data)
       if (!inicial) setDatos(formularioVacio())
     } catch (err) {
-      if (err.response?.status === 422) {
+      if (isAxiosError(err) && err.response?.status === 422) {
         setErrores(erroresPorCampo(err))
         setErrorGeneral('Revisa los campos marcados.')
       } else {

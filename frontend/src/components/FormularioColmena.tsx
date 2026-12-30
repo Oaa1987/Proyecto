@@ -1,10 +1,21 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
+import { isAxiosError } from 'axios'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
 import { tiposColmena, estadosColmena } from '../datos/colmenas'
-import Campo from './Campo'
+import Campo, { type EventoCampo } from './Campo'
 import Desplegable from './Desplegable'
 
-const formularioVacio = {
+// Lo que llega de los campos es texto; cantidad empieza en número. estado solo existe al editar
+type DatosColmena = {
+  codigo: string
+  tipo: string
+  fecha_alta: string
+  notas: string
+  cantidad: number | string
+  estado?: string
+}
+
+const formularioVacio: DatosColmena = {
   codigo: '',
   tipo: 'langstroth', // el mismo valor por defecto que en la migración
   fecha_alta: '',
@@ -13,7 +24,7 @@ const formularioVacio = {
 }
 
 // Texto bajo «Cuántas colmenas»: qué códigos saldrán. El backend hace la misma cuenta (StoreColmenaRequest::codigos)
-function codigosQueSeCrean(codigo, cantidad) {
+function codigosQueSeCrean(codigo: string, cantidad: number | string): string {
   const total = Number(cantidad)
   if (!codigo || total < 2) {
     return 'De 1 a 50, numeradas a partir del código.'
@@ -32,19 +43,32 @@ const claseControl =
   'mt-1 block w-full min-h-12 rounded-lg border border-borde-control bg-white px-3 text-base text-pizarra ' +
   'focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra aria-[invalid=true]:border-rojo'
 
-// Alta y edición de una colmena: quien lo usa decide a qué ruta se envía con enviar
-export default function FormularioColmena({ inicial, textoBoton, enviar, onGuardado, onCancelar }) {
-  const [datos, setDatos] = useState({ ...formularioVacio, ...inicial })
-  const [errores, setErrores] = useState({})
+// Alta y edición de una colmena: quien lo usa decide a qué ruta se envía con enviar.
+// R: lo que devuelve la API (al crear, la lista de colmenas nuevas; al editar, la colmena)
+export default function FormularioColmena<R>({
+  inicial,
+  textoBoton,
+  enviar,
+  onGuardado,
+  onCancelar,
+}: {
+  inicial?: Partial<DatosColmena>
+  textoBoton: string
+  enviar: (datos: DatosColmena) => Promise<{ data: R }>
+  onGuardado: (data: R) => void
+  onCancelar?: () => void
+}) {
+  const [datos, setDatos] = useState<DatosColmena>({ ...formularioVacio, ...inicial })
+  const [errores, setErrores] = useState<Record<string, string>>({})
   const [errorGeneral, setErrorGeneral] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  function cambiar(e) {
+  function cambiar(e: EventoCampo) {
     const { name, value } = e.target
     setDatos({ ...datos, [name]: value })
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setErrorGeneral('')
     setErrores({})
@@ -56,7 +80,7 @@ export default function FormularioColmena({ inicial, textoBoton, enviar, onGuard
       onGuardado(data)
       setDatos(formularioVacio)
     } catch (err) {
-      if (err.response?.status === 422) {
+      if (isAxiosError(err) && err.response?.status === 422) {
         setErrores(erroresPorCampo(err))
         setErrorGeneral('Revisa los campos marcados.')
       } else {
