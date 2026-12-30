@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { isAxiosError } from 'axios'
 import { Link } from 'react-router-dom'
 import api from '../api/client'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
@@ -17,7 +18,7 @@ export default function RestablecerContrasena() {
   const [{ token, email }] = useState(leerEnlace)
   const [password, setPassword] = useState('')
   const [repetida, setRepetida] = useState('')
-  const [errores, setErrores] = useState({})
+  const [errores, setErrores] = useState<Record<string, string>>({})
   const [errorGeneral, setErrorGeneral] = useState(
     token && email ? '' : 'El enlace está incompleto. Ábrelo desde el correo o pide uno nuevo.',
   )
@@ -35,7 +36,7 @@ export default function RestablecerContrasena() {
     document.getElementById(Object.keys(errores)[0])?.focus()
   }, [errores])
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setErrorGeneral('')
 
@@ -51,7 +52,7 @@ export default function RestablecerContrasena() {
       await api.post('/password/restablecer', { token, email, password, password_confirmation: repetida })
       setCambiada(true)
     } catch (err) {
-      const deContrasena = err.response?.status === 422 && erroresPorCampo(err).password
+      const deContrasena = isAxiosError(err) && err.response?.status === 422 && erroresPorCampo(err).password
       if (deContrasena) {
         setErrores({ password: deContrasena })
       } else {

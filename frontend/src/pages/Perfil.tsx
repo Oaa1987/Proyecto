@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { isAxiosError } from 'axios'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
-import Campo from '../components/Campo'
+import Campo, { type EventoCampo } from '../components/Campo'
 import Modal from '../components/Modal'
 import MenuAcciones from '../components/MenuAcciones'
 import { useAuth } from '../context/useAuth'
@@ -14,7 +15,9 @@ const claseBotonCancelar =
 
 // Datos de la cuenta, solo para leer. Salen del usuario de la sesión: al guardar cambios se actualizan solos
 function DatosCuenta() {
-  const { user, refrescarUsuario } = useAuth()
+  const { user: conSesion, refrescarUsuario } = useAuth()
+  // ! : Perfil solo se pinta dentro de <RutaPrivada>, que ya exige sesión
+  const user = conSesion!
 
   // Al entrar, los contadores de la cuenta gratis al día (usos de MaIA, apiarios y colmenas)
   useEffect(() => {
@@ -57,18 +60,22 @@ function DatosCuenta() {
 }
 
 // Cambia el nombre y el email (RF-04). Empieza con los datos actuales y pide la contraseña para confirmar
-function EditarPerfil({ onHecho, onCancelar }) {
-  const { user, actualizarPerfil } = useAuth()
+type PropsFicha = { onHecho: (mensaje: string) => void; onCancelar: () => void }
+
+function EditarPerfil({ onHecho, onCancelar }: PropsFicha) {
+  const { user: conSesion, actualizarPerfil } = useAuth()
+  // ! : Perfil solo se pinta dentro de <RutaPrivada>, que ya exige sesión
+  const user = conSesion!
   const [datos, setDatos] = useState({ name: user.name, email: user.email, current_password: '' })
-  const [errores, setErrores] = useState({})
+  const [errores, setErrores] = useState<Record<string, string>>({})
   const [mensaje, setMensaje] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  function cambiar(e) {
+  function cambiar(e: EventoCampo) {
     setDatos({ ...datos, [e.target.name]: e.target.value })
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setErrores({})
     setMensaje('')
@@ -82,7 +89,7 @@ function EditarPerfil({ onHecho, onCancelar }) {
       await actualizarPerfil(datos)
       onHecho('Cambios guardados.')
     } catch (err) {
-      if (err.response?.status === 422) {
+      if (isAxiosError(err) && err.response?.status === 422) {
         setErrores(erroresPorCampo(err))
       } else {
         setMensaje(mensajeDeError(err))
@@ -147,17 +154,17 @@ function EditarPerfil({ onHecho, onCancelar }) {
 }
 
 // Cambia la contraseña (RF-05). Las sesiones abiertas en otros dispositivos se cierran; esta sigue abierta
-function CambiarContrasena({ onHecho, onCancelar }) {
+function CambiarContrasena({ onHecho, onCancelar }: PropsFicha) {
   const [datos, setDatos] = useState({ current_password: '', password: '', password_confirmation: '' })
-  const [errores, setErrores] = useState({})
+  const [errores, setErrores] = useState<Record<string, string>>({})
   const [mensaje, setMensaje] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  function cambiar(e) {
+  function cambiar(e: EventoCampo) {
     setDatos({ ...datos, [e.target.name]: e.target.value })
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setErrores({})
     setMensaje('')
@@ -167,7 +174,7 @@ function CambiarContrasena({ onHecho, onCancelar }) {
       // La ficha se cierra y las contraseñas desaparecen con ella
       onHecho('Contraseña cambiada. Se ha cerrado la sesión en tus otros dispositivos.')
     } catch (err) {
-      if (err.response?.status === 422) {
+      if (isAxiosError(err) && err.response?.status === 422) {
         setErrores(erroresPorCampo(err))
       } else {
         setMensaje(mensajeDeError(err))
@@ -228,13 +235,13 @@ function CambiarContrasena({ onHecho, onCancelar }) {
 }
 
 // Borra la cuenta y todos sus datos (RF-07). Pide la contraseña porque no se puede deshacer
-function EliminarCuenta({ onCancelar }) {
+function EliminarCuenta({ onCancelar }: Pick<PropsFicha, 'onCancelar'>) {
   const { eliminarCuenta } = useAuth()
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError('')
     setCargando(true)
@@ -288,7 +295,7 @@ function EliminarCuenta({ onCancelar }) {
 // Página del perfil: los datos de la cuenta y, en "Editar perfil", cambiarlos o eliminar la cuenta
 export default function Perfil() {
   // Qué ficha emergente está abierta: 'datos', 'contrasena', 'eliminar' o null
-  const [modal, setModal] = useState(null)
+  const [modal, setModal] = useState<'datos' | 'contrasena' | 'eliminar' | null>(null)
   const [aviso, setAviso] = useState('')
 
   useEffect(() => {
@@ -300,12 +307,12 @@ export default function Perfil() {
   }
 
   // Al guardar, la ficha se cierra y el resultado queda escrito en la página
-  function hecho(mensaje) {
+  function hecho(mensaje: string) {
     cerrarModal()
     setAviso(mensaje)
   }
 
-  function abrir(cual) {
+  function abrir(cual: 'datos' | 'contrasena' | 'eliminar') {
     setAviso('')
     setModal(cual)
   }

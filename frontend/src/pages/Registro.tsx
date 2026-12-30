@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { isAxiosError } from 'axios'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
-import Campo from '../components/Campo'
+import Campo, { type EventoCampo } from '../components/Campo'
 import PantallaAcceso from '../components/PantallaAcceso'
 import { useAuth } from '../context/useAuth'
 
@@ -23,7 +24,7 @@ export default function Registro() {
   const navigate = useNavigate()
 
   const [datos, setDatos] = useState(formularioVacio)
-  const [errores, setErrores] = useState({})
+  const [errores, setErrores] = useState<Record<string, string>>({})
   const [errorGeneral, setErrorGeneral] = useState('')
   const [cargando, setCargando] = useState(false)
 
@@ -44,12 +45,13 @@ export default function Registro() {
     return <Navigate to="/" replace />
   }
 
-  function cambiar(e) {
-    const { name, type, checked, value } = e.target
-    setDatos({ ...datos, [name]: type === 'checkbox' ? checked : value })
+  function cambiar(e: EventoCampo) {
+    const { name, type, value } = e.target
+    // checked solo existe en los input; aquí solo lo tiene la casilla de la privacidad
+    setDatos({ ...datos, [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value })
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setErrorGeneral('')
 
@@ -67,7 +69,7 @@ export default function Registro() {
       await registro(datos)
       navigate('/')
     } catch (err) {
-      if (err.response?.status === 422) {
+      if (isAxiosError(err) && err.response?.status === 422) {
         const porCampo = erroresPorCampo(err)
         setErrores(porCampo)
         // El campo trampa no se ve: su error va como mensaje general, no "revisa los campos marcados"
