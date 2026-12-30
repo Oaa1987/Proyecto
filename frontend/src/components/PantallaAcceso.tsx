@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import PieLegal from './PieLegal'
 import portada from '../assets/nectara-logo-paisaje.webp'
 
@@ -7,7 +8,7 @@ import portada from '../assets/nectara-logo-paisaje.webp'
 // A dos columnas la página mide lo que la pantalla y, si el formulario es más largo, solo se desplaza
 // su mitad: así la barra de desplazamiento no estrecha la página y la portada mide lo mismo en login
 // y registro
-export default function PantallaAcceso({ children }) {
+export default function PantallaAcceso({ children }: { children: ReactNode }) {
   return (
     <main className="flex min-h-screen flex-col dos-columnas:h-screen dos-columnas:flex-row">
       <img

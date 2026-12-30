@@ -1,10 +1,20 @@
+import type { LucideIcon } from 'lucide-react'
+
 // Tarjeta del panel con una cifra (RF-29): apiarios, colmenas activas del total y tratamientos en curso
 // Props:
 //   icono  → componente de lucide-react (ej. Home), se pasa sin < />
 //   valor  → el número que llega de /api/resumen
 //   texto  → lo que significa el número (ej. "Apiarios")
 // Tamaño normal hasta 1279 px (tres tarjetas de ~190-230 px) y más grande desde xl (1280 px), donde cabe
-export default function TarjetaResumen({ icono: Icono, valor, texto }) {
+export default function TarjetaResumen({
+  icono: Icono,
+  valor,
+  texto,
+}: {
+  icono: LucideIcon
+  valor: number
+  texto: string
+}) {
   // "icono: Icono" renombra la prop: React exige mayúscula para pintar un componente como <Icono />
 
   return (

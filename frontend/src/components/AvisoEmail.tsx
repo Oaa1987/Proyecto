@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { MailWarning } from 'lucide-react'
+import { isAxiosError } from 'axios'
 import api from '../api/client'
 import { useAuth } from '../context/useAuth'
 
@@ -28,13 +29,18 @@ export default function AvisoEmail() {
     } catch (err) {
       // Mensajes propios: aquí el límite es por hora, y un 500 es que ha fallado el envío
       setResultado(
-        err.response?.status === 429
+        isAxiosError(err) && err.response?.status === 429
           ? 'Ya has pedido varios correos. Espera una hora y vuelve a probar.'
           : 'No se pudo enviar el correo. Inténtalo de nuevo en unos minutos.',
       )
     } finally {
       setEnviando(false)
     }
+  }
+
+  // Solo se pinta con sesión iniciada; sin usuario no hay email que confirmar
+  if (!user) {
+    return null
   }
 
   return (

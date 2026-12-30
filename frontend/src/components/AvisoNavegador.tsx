@@ -2,12 +2,14 @@ import { TriangleAlert } from 'lucide-react'
 
 // userAgentData.brands da el navegador real (Brave y Opera dicen «Chrome» en el userAgent, aquí no);
 // Firefox y Safari no tienen userAgentData, así que también ven el aviso
-const marcas = navigator.userAgentData?.brands?.map((b) => b.brand) ?? []
+// TypeScript aún no trae userAgentData (no está en todos los navegadores): se declara lo que se usa
+const { userAgentData } = navigator as Navigator & { userAgentData?: { brands?: { brand: string }[] } }
+const marcas = userAgentData?.brands?.map((b) => b.brand) ?? []
 const esChromeOEdge = marcas.includes('Google Chrome') || marcas.includes('Microsoft Edge')
 
 // Alerta de MaIA (Consultas y Revisión): el dictado por voz solo está probado en Chrome y Edge.
 // conEscribir: en Consultas se puede escribir la pregunta; Revisión es para dictar, no se ofrece
-export default function AvisoNavegador({ conEscribir = true }) {
+export default function AvisoNavegador({ conEscribir = true }: { conEscribir?: boolean }) {
   if (esChromeOEdge) {
     return null
   }

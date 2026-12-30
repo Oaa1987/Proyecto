@@ -1,10 +1,20 @@
 import { Link } from 'react-router-dom'
 import { Trash2 } from 'lucide-react'
 import { formatearFecha, hoy } from '../datos/revisiones'
+import type { Tarea } from '../tipos'
 
 // Lista de tareas de MaIA con su casilla. La usan la página de MaIA y el panel;
 // sin onBorrar (en el panel) no sale la papelera
-export default function ListaTareas({ tareas, onMarcar, onBorrar }) {
+export default function ListaTareas({
+  tareas,
+  onMarcar,
+  onBorrar,
+}: {
+  tareas: Tarea[]
+  onMarcar: (tarea: Tarea, hecha: boolean) => void
+  /** siguienteId: la tarea que recibe el foco al borrar esta */
+  onBorrar?: (tarea: Tarea, siguienteId?: number) => void
+}) {
   const hoyTexto = hoy()
 
   return (

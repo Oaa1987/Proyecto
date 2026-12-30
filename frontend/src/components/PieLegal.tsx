@@ -8,7 +8,7 @@ const enlaces = [
 
 // Enlaces a las páginas legales, presentes en todas las pantallas (LSSI-CE y RGPD).
 // NavLink marca la página actual con aria-current="page"
-export default function PieLegal({ className = '' }) {
+export default function PieLegal({ className = '' }: { className?: string }) {
   return (
     <nav aria-label="Información legal" className={`text-center text-[13px] text-gris ${className}`}>
       {enlaces.map((enlace, i) => (

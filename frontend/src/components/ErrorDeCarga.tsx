@@ -1,9 +1,9 @@
-import { Component } from 'react'
+import { Component, type ReactNode } from 'react'
 
 // Error Boundary: si una página falla al cargarse o al pintarse, muestra un aviso en su sitio.
 // Sin él, React quita la aplicación entera y la pantalla queda vacía.
 // Tiene que ser una clase: React no ofrece getDerivedStateFromError como hook.
-class ErrorDeCarga extends Component {
+class ErrorDeCarga extends Component<{ children: ReactNode }, { fallo: boolean }> {
   state = { fallo: false }
 
   static getDerivedStateFromError() {

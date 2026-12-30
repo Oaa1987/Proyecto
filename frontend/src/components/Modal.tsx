@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, type MouseEvent, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 
 // closedby="any" ya cierra al pulsar fuera; Safari aún no lo admite y ahí lo hacemos a mano
@@ -7,13 +7,21 @@ const sinClosedBy = typeof HTMLDialogElement !== 'undefined' && !('closedBy' in 
 // Ficha emergente sobre la pantalla nublada. <dialog> con showModal() ya trae lo difícil:
 // el resto de la página queda inerte, el foco se queda dentro y Esc la cierra.
 // Se pinta solo mientras está abierta: el padre la quita del DOM con onCerrar
-export default function Modal({ titulo, onCerrar, children }) {
-  const dialogo = useRef(null)
+export default function Modal({
+  titulo,
+  onCerrar,
+  children,
+}: {
+  titulo: string
+  onCerrar: () => void
+  children: ReactNode
+}) {
+  const dialogo = useRef<HTMLDialogElement>(null)
   const pulsadoFuera = useRef(false)
 
   // Pulsar en lo nublado (el ::backdrop) llega como clic en el propio <dialog>: se mira si fue fuera de la tarjeta
-  function estaFuera(e) {
-    const tarjeta = dialogo.current.getBoundingClientRect()
+  function estaFuera(e: MouseEvent) {
+    const tarjeta = dialogo.current!.getBoundingClientRect()
     return (
       e.clientX < tarjeta.left ||
       e.clientX > tarjeta.right ||
@@ -24,7 +32,7 @@ export default function Modal({ titulo, onCerrar, children }) {
 
   // Hay que empezar Y terminar fuera: así no se cierra al seleccionar texto de un campo y soltar el ratón fuera.
   // Un "clic" con teclado (Enter en un botón) no pasa por mousedown, así que nunca cierra la ficha
-  function clicFuera(e) {
+  function clicFuera(e: MouseEvent) {
     if (pulsadoFuera.current && estaFuera(e)) {
       onCerrar()
     }
@@ -34,10 +42,10 @@ export default function Modal({ titulo, onCerrar, children }) {
   // useLayoutEffect y no useEffect: su limpieza se ejecuta ANTES de que React quite el <dialog> del DOM.
   // Cerrarlo mientras sigue en la página hace que el navegador devuelva el foco al botón que la abrió
   useLayoutEffect(() => {
-    const elemento = dialogo.current
+    const elemento = dialogo.current!
     elemento.showModal()
     // Foco al primer campo o botón: si no, Chrome lo pone en la zona con scroll, que también se puede enfocar
-    elemento.querySelector('input, select, textarea, button')?.focus()
+    elemento.querySelector<HTMLElement>('input, select, textarea, button')?.focus()
     return () => elemento.close()
   }, [])
 

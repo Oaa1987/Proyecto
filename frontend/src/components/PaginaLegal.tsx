@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
@@ -14,7 +14,15 @@ const textosVolver = {
 
 // Estructura común del aviso legal, la política de privacidad, la de cookies y la página 404.
 // Son públicas: se pueden leer con o sin sesión iniciada
-export default function PaginaLegal({ titulo, actualizada, children }) {
+export default function PaginaLegal({
+  titulo,
+  actualizada,
+  children,
+}: {
+  titulo: string
+  actualizada?: string
+  children: ReactNode
+}) {
   const { user } = useAuth()
   // Sin sesión, se vuelve a la pantalla de la que se venía: el login o el registro
   const destino = user ? '/' : leerUltimoAcceso()

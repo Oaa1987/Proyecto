@@ -2,11 +2,28 @@ import { useEffect, useRef, useState } from 'react'
 
 // Dictado por voz del propio navegador (Web Speech API). Chrome y Edge lo tienen; Firefox no,
 // y en ese caso no se muestra el botón del micrófono
-const Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognition
+// TypeScript trae los eventos del dictado pero aún no su clase: se declara lo que se usa
+interface Reconocedor {
+  lang: string
+  continuous: boolean
+  interimResults: boolean
+  onresult: ((e: SpeechRecognitionEvent) => void) | null
+  onerror: ((e: SpeechRecognitionErrorEvent) => void) | null
+  onend: (() => void) | null
+  start(): void
+  stop(): void
+  abort(): void
+}
+type ClaseReconocedor = new () => Reconocedor
+const ventana = window as Window & {
+  SpeechRecognition?: ClaseReconocedor
+  webkitSpeechRecognition?: ClaseReconocedor
+}
+const Reconocimiento = ventana.SpeechRecognition || ventana.webkitSpeechRecognition
 // Silencio que da por terminado el dictado. Más corto corta a quien duda; más largo hace esperar
 const PAUSA_MS = 2500
 
-const mensajesError = {
+const mensajesError: Partial<Record<SpeechRecognitionErrorCode, string>> = {
   'not-allowed': 'Permite el uso del micrófono en el navegador para dictar.',
   'service-not-allowed': 'Este navegador no permite el dictado por voz. Prueba con Chrome o Edge.',
   'audio-capture': 'No se encuentra ningún micrófono. Comprueba que está conectado.',
@@ -18,9 +35,17 @@ const mensajesError = {
 // Hook del micrófono que comparten las pestañas Consultas y Revisión de MaIA.
 // alOir(texto): lo dicho hasta ahora, para verlo mientras se habla; alTerminar(texto): al acabar sin error;
 // alFallar(mensaje): el motivo, ya en castellano
-export default function useDictado({ alOir, alTerminar, alFallar }) {
+export default function useDictado({
+  alOir,
+  alTerminar,
+  alFallar,
+}: {
+  alOir: (texto: string) => void
+  alTerminar: (texto: string) => void
+  alFallar: (mensaje: string) => void
+}) {
   const [escuchando, setEscuchando] = useState(false)
-  const reconocimiento = useRef(null)
+  const reconocimiento = useRef<Reconocedor | null>(null)
 
   // Al salir de la página, apaga el micrófono si se había quedado escuchando
   useEffect(() => () => reconocimiento.current?.abort(), [])
@@ -28,8 +53,11 @@ export default function useDictado({ alOir, alTerminar, alFallar }) {
   // Pulsar una vez empieza a escuchar; pulsar otra vez termina (y llama a alTerminar)
   function dictar() {
     if (escuchando) {
-      reconocimiento.current.stop()
+      reconocimiento.current?.stop()
       return
+    }
+    if (!Reconocimiento) {
+      return // sin dictado en este navegador el botón no se muestra
     }
 
     const rec = new Reconocimiento()
@@ -40,7 +68,7 @@ export default function useDictado({ alOir, alTerminar, alFallar }) {
     rec.interimResults = true // resultados provisionales: el texto se ve mientras hablas
     let dictado = ''
     let cancelado = false
-    let silencio
+    let silencio: ReturnType<typeof setTimeout> | undefined
 
     rec.onresult = (e) => {
       // e.results trae todo lo dicho desde que se pulsó el micrófono

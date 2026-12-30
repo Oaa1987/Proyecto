@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ComponentProps, type ReactNode } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 
 const claseInput =
@@ -9,7 +9,19 @@ const claseInput =
 // Campo de formulario con su etiqueta, un texto de ayuda opcional y su mensaje de error.
 // Si es de contraseña, añade un botón para mostrarla (útil con guantes o con sol en la pantalla).
 // Las props que se pasen (aria-*, autoComplete...) se aplican al input y mandan sobre las de aquí
-export default function Campo({ id, etiqueta, ayuda, error, type = 'text', ...props }) {
+export default function Campo({
+  id,
+  etiqueta,
+  ayuda,
+  error,
+  type = 'text',
+  ...props
+}: {
+  id: string
+  etiqueta: string
+  ayuda?: ReactNode
+  error?: string
+} & ComponentProps<'input'>) {
   const [verPassword, setVerPassword] = useState(false)
   const esPassword = type === 'password'
 
