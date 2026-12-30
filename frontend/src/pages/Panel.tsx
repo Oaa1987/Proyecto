@@ -6,6 +6,14 @@ import { useAuth } from '../context/useAuth'
 import TarjetaResumen from '../components/TarjetaResumen'
 import AlertasPanel from '../components/AlertasPanel'
 
+// Lo que devuelve GET /resumen (ResumenController)
+type Resumen = {
+  apiarios: number
+  colmenas: number
+  activas: number
+  tratamientos_en_curso: number
+}
+
 // El primer return que se cumple corta la función: nunca salen dos saludos juntos
 function saludo() {
   const hora = new Date().getHours()
@@ -16,9 +24,11 @@ function saludo() {
 
 // Página de inicio con sesión iniciada (RF-29)
 export default function Panel() {
-  const { user } = useAuth()
+  const { user: conSesion } = useAuth()
+  // ! : el Panel solo se pinta dentro de <RutaPrivada>, que ya exige sesión
+  const user = conSesion!
   const nombre = user.name.split(' ')[0] // solo el nombre de pila, como en el prototipo
-  const [resumen, setResumen] = useState(null) // null = aún no ha llegado
+  const [resumen, setResumen] = useState<Resumen | null>(null) // null = aún no ha llegado
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -70,7 +80,7 @@ export default function Panel() {
       )}
 
       {/* Solo pintamos las tarjetas cuando ya hay datos (y algún apiario): antes resumen es null */}
-      {resumen?.apiarios > 0 && (
+      {resumen && resumen.apiarios > 0 && (
         <>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {/* icono={Home} sin < />: pasamos el componente y TarjetaResumen decide cómo pintarlo */}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { CornerDownLeft, LoaderCircle, Mic, MicOff, Trash2 } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import Markdown from 'react-markdown'
@@ -11,6 +11,11 @@ import useDictado from '../components/useDictado'
 import AvisoNavegador from '../components/AvisoNavegador'
 import { useAuth } from '../context/useAuth'
 
+// Una consulta del historial (GET /asistente)
+type Consulta = { id: number; pregunta: string; respuesta: string; created_at: string }
+// El borrado que aún no se ha enviado al servidor
+type BorradoPendiente = { consulta: Consulta; posicion: number; temporizador: ReturnType<typeof setTimeout> }
+
 // Consultas anteriores que se ven como mucho (el backend también manda solo las 10 últimas)
 const MAX_ANTERIORES = 10
 // Segundos que se puede deshacer un borrado antes de que llegue al servidor (como en TareasMaIA)
@@ -19,7 +24,7 @@ const PLAZO_DESHACER_MS = 6000
 const claseMarkdown =
   'space-y-3 [&_h3]:text-lg [&_h3]:font-bold [&_ol]:list-decimal [&_ol]:pl-5 [&_table]:block [&_table]:overflow-x-auto [&_table]:text-sm [&_td]:border [&_td]:border-borde-control [&_td]:p-2 [&_th]:border [&_th]:border-borde-control [&_th]:p-2 [&_th]:text-left [&_ul]:list-disc [&_ul]:pl-5'
 // Respuesta en rojo cuando MaIA se niega porque no es de apicultura (la frase fija la pide el prompt)
-const claseRespuesta = (texto) =>
+const claseRespuesta = (texto: string) =>
   texto.includes('solo puedo ayudarte con dudas de apicultura')
     ? `${claseMarkdown} font-semibold text-rojo`
     : claseMarkdown
@@ -37,8 +42,10 @@ export default function AsistenteIA() {
   const pedida = parametros.get('tab')
   const activa = pestanas.some((p) => p.id === pedida) ? pedida : 'tareas'
   // replace: cambiar de pestaña no llena el historial; «Atrás» vuelve a la página anterior
-  const setActiva = (id) => setParametros({ tab: id }, { replace: true })
-  const { user } = useAuth()
+  const setActiva = (id: string) => setParametros({ tab: id }, { replace: true })
+  const { user: conSesion } = useAuth()
+  // ! : esta página solo se pinta dentro de <RutaPrivada>, que ya exige sesión
+  const user = conSesion!
 
   useEffect(() => {
     document.title = 'Asistente IA · Nectara'
@@ -46,16 +53,20 @@ export default function AsistenteIA() {
 
   // Patrón ARIA de pestañas: solo la activa entra con el tabulador y las flechas cambian de pestaña.
   // shortcut: hecho a mano y no con focusgroup, que solo tiene Chrome; con más pestañas, valorar su polyfill
-  function teclaEnPestanas(e) {
+  function teclaEnPestanas(e: KeyboardEvent<HTMLDivElement>) {
     const actual = pestanas.findIndex((p) => p.id === activa)
-    const destino = { ArrowRight: actual + 1, ArrowLeft: actual - 1, Home: 0, End: pestanas.length - 1 }[
-      e.key
-    ]
+    const destinos: Partial<Record<string, number>> = {
+      ArrowRight: actual + 1,
+      ArrowLeft: actual - 1,
+      Home: 0,
+      End: pestanas.length - 1,
+    }
+    const destino = destinos[e.key]
     if (destino === undefined) return
     e.preventDefault()
     const nueva = pestanas[(destino + pestanas.length) % pestanas.length]
     setActiva(nueva.id)
-    document.getElementById(`pestana-${nueva.id}`).focus()
+    document.getElementById(`pestana-${nueva.id}`)?.focus()
   }
 
   return (
@@ -134,11 +145,11 @@ function Consultas() {
   const [respuesta, setRespuesta] = useState('')
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState('')
-  const [historial, setHistorial] = useState([])
-  const [borrada, setBorrada] = useState(null) // la consulta recién borrada, mientras se puede deshacer
-  const borrado = useRef(null) // { consulta, posicion, temporizador } del borrado que aún no se ha enviado
+  const [historial, setHistorial] = useState<Consulta[]>([])
+  const [borrada, setBorrada] = useState<Consulta | null>(null) // la consulta recién borrada, mientras se puede deshacer
+  const borrado = useRef<BorradoPendiente | null>(null)
   // Al borrar, la consulta desaparece y el foco se perdería: aquí se apunta el id que debe recibirlo
-  const enfocar = useRef(null)
+  const enfocar = useRef<string | null>(null)
 
   useEffect(() => {
     const elemento = enfocar.current && document.getElementById(enfocar.current)
@@ -157,7 +168,7 @@ function Consultas() {
   }
 
   // Borrar quita la consulta al momento y deja unos segundos para deshacerlo; después se envía al servidor
-  function borrar(consulta, vecinaId) {
+  function borrar(consulta: Consulta, vecinaId: number | undefined) {
     enviarBorrado() // si había otro esperando, ese ya no se deshace
     setError('')
     // El foco pasa a la consulta de al lado; si no queda ninguna, al cuadro de la pregunta
@@ -181,6 +192,7 @@ function Consultas() {
   }
 
   function deshacer() {
+    if (!borrado.current) return
     const { consulta, posicion, temporizador } = borrado.current
     clearTimeout(temporizador)
     enfocar.current = `consulta-${consulta.id}`
@@ -225,20 +237,20 @@ function Consultas() {
   }
 
   // Enter envía la pregunta; Mayúsculas + Enter hace un salto de línea
-  function handleKeyDown(e) {
+  function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault()
-      e.currentTarget.form.requestSubmit()
+      e.currentTarget.form?.requestSubmit()
     }
   }
 
-  function handleSubmit(e) {
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     enviar(pregunta)
   }
 
   // Recibe el texto en vez de leer el estado: al dictar, setPregunta aún no se ha aplicado
-  async function enviar(texto) {
+  async function enviar(texto: string) {
     if (cargando || !texto.trim()) return
     enviarBorrado() // la nueva consulta entra arriba: el borrado pendiente ya no se deshace
     setCargando(true)
@@ -248,7 +260,11 @@ function Consultas() {
     try {
       // La IA puede tardar más que los 10 s generales de client.js: a esta petición le damos 30 s
       // (el servidor corta a los 19 s y así llega su mensaje de error antes que el del navegador)
-      const { data } = await api.post('/asistente', { pregunta: texto }, { timeout: 30000 })
+      const { data } = await api.post<{ id: number; respuesta: string }>(
+        '/asistente',
+        { pregunta: texto },
+        { timeout: 30000 },
+      )
       setRespuesta(data.respuesta)
       // La nueva va la primera, con el id que le da el servidor (hace falta para poder borrarla)
       // y created_at de ahora para mostrar su fecha como las demás.

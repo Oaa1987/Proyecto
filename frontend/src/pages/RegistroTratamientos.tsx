@@ -7,14 +7,20 @@ import { formatearFecha, hoy } from '../datos/revisiones'
 import { motivosTratamiento } from '../datos/tratamientos'
 import { useAuth } from '../context/useAuth'
 import Campo from '../components/Campo'
+import type { Apiario, ColmenaBreve, Tratamiento } from '../tipos'
+
+// En este registro el backend siempre carga la colmena de cada tratamiento
+type FilaRegistro = Tratamiento & { colmena: ColmenaBreve }
 
 // Registro de tratamientos de un apiario por periodo (RF-28): el libro que exige la ley.
 // El PDF lo genera el navegador al imprimir ("Guardar como PDF"), sin librerías en el servidor
 export default function RegistroTratamientos() {
   const { id } = useParams()
-  const { user } = useAuth()
-  const [apiario, setApiario] = useState(null)
-  const [tratamientos, setTratamientos] = useState(null) // null = aún no ha llegado
+  const { user: conSesion } = useAuth()
+  // ! : esta página solo se pinta dentro de <RutaPrivada>, que ya exige sesión
+  const user = conSesion!
+  const [apiario, setApiario] = useState<Apiario | null>(null)
+  const [tratamientos, setTratamientos] = useState<FilaRegistro[] | null>(null) // null = aún no ha llegado
   const [desde, setDesde] = useState(`${hoy().slice(0, 4)}-01-01`) // por defecto, desde el 1 de enero
   const [hasta, setHasta] = useState(hoy())
   const [error, setError] = useState('')

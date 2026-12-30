@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
+import { isAxiosError } from 'axios'
 import api from '../api/client'
 import { estadosColmena, tiposColmena } from '../datos/colmenas'
 import { mensajeDeError } from '../api/errores'
@@ -10,9 +11,14 @@ import FormularioRevision from '../components/FormularioRevision'
 import FormularioTratamiento from '../components/FormularioTratamiento'
 import FormularioAlimentacion from '../components/FormularioAlimentacion'
 import FormularioColmena from '../components/FormularioColmena'
-import HistorialColmena from '../components/HistorialColmena'
+import HistorialColmena, {
+  type OpcionHistorial,
+  type Registro,
+  type TipoHistorial,
+} from '../components/HistorialColmena'
 import Modal from '../components/Modal'
 import MenuAcciones from '../components/MenuAcciones'
+import type { Alimentacion, ApiarioBreve, Colmena, Reina, Revision, Tratamiento } from '../tipos'
 
 // Cada tipo del historial: su ruta en la API (que es también su lista en la colmena) y su nombre
 const tiposRegistro = {
@@ -20,11 +26,43 @@ const tiposRegistro = {
   revision: { ruta: 'revisiones', nombre: 'revisión' },
   tratamiento: { ruta: 'tratamientos', nombre: 'tratamiento' },
   alimentacion: { ruta: 'alimentaciones', nombre: 'alimentación' },
+} as const satisfies Record<TipoHistorial, { ruta: string; nombre: string }>
+
+// La ficha siempre llega con su apiario y sus cuatro listas (el backend las carga con with())
+type FichaCompleta = Colmena & {
+  apiario: ApiarioBreve
+  revisiones: Revision[]
+  tratamientos: Tratamiento[]
+  alimentaciones: Alimentacion[]
+  reinas: Reina[]
+}
+type RutaRegistro = (typeof tiposRegistro)[TipoHistorial]['ruta']
+type FichaAbierta =
+  | 'editar'
+  | 'revision'
+  | 'tratamiento'
+  | 'alimentacion'
+  | 'reina'
+  | 'eliminar'
+  | 'elegir'
+  | 'corregir'
+  | 'borrar'
+type RegistroAbierto = {
+  accion: 'corregir' | 'borrar'
+  tipo: TipoHistorial
+  opciones?: OpcionHistorial[]
+  dato?: Registro
 }
 
 // Tras elegir "Corregir" o "Borrar" en el menú de un panal: lista de sus registros para escoger cuál.
 // opciones: [{ dato, texto }] en el mismo orden que el panal (de lo más reciente a lo más antiguo)
-function ElegirRegistro({ opciones, onElegir }) {
+function ElegirRegistro({
+  opciones,
+  onElegir,
+}: {
+  opciones: OpcionHistorial[]
+  onElegir: (dato: Registro) => void
+}) {
   return (
     <ul className="flex flex-col gap-2">
       {opciones.map(({ dato, texto }) => (
@@ -43,7 +81,21 @@ function ElegirRegistro({ opciones, onElegir }) {
 }
 
 // Confirmación de borrado, sin contraseña: para la colmena y para los registros de su historial
-function ConfirmarBorrado({ aviso, textoBoton, error, borrando, onConfirmar, onCancelar }) {
+function ConfirmarBorrado({
+  aviso,
+  textoBoton,
+  error,
+  borrando,
+  onConfirmar,
+  onCancelar,
+}: {
+  aviso: string
+  textoBoton: string
+  error: string
+  borrando: boolean
+  onConfirmar: (e: FormEvent<HTMLFormElement>) => void
+  onCancelar: () => void
+}) {
   return (
     <form onSubmit={onConfirmar}>
       <p className="text-gris">{aviso}</p>
@@ -77,7 +129,7 @@ function ConfirmarBorrado({ aviso, textoBoton, error, borrando, onConfirmar, onC
 }
 
 // Enlace de vuelta: al apiario de la colmena si ya lo conocemos, si no al listado
-function Volver({ apiario }) {
+function Volver({ apiario }: { apiario?: ApiarioBreve }) {
   return (
     <Link
       to={apiario ? `/apiarios/${apiario.id}` : '/apiarios'}
@@ -92,14 +144,14 @@ function Volver({ apiario }) {
 // Ficha de una colmena con su historial de revisiones, tratamientos y alimentaciones (FU-08, FU-09 y FU-10)
 export default function FichaColmena() {
   const { id } = useParams()
-  const [colmena, setColmena] = useState(null)
+  const [colmena, setColmena] = useState<FichaCompleta | null>(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
   // Qué ficha emergente está abierta: 'editar', 'revision', 'tratamiento', 'alimentacion', 'reina', 'eliminar',
   // 'elegir', 'corregir', 'borrar' o null. Las tres últimas actúan sobre registro: { accion, tipo, opciones, dato }
   // (opciones: los registros entre los que elegir; dato: el elegido)
-  const [modal, setModal] = useState(null)
-  const [registro, setRegistro] = useState(null)
+  const [modal, setModal] = useState<FichaAbierta | null>(null)
+  const [registro, setRegistro] = useState<RegistroAbierto | null>(null)
   const navigate = useNavigate()
   const [errorBorrar, setErrorBorrar] = useState('')
   const [borrando, setBorrando] = useState(false)
@@ -110,14 +162,18 @@ export default function FichaColmena() {
 
   useEffect(() => {
     api
-      .get(`/colmenas/${id}`)
+      .get<FichaCompleta>(`/colmenas/${id}`)
       .then(({ data }) => {
         setColmena(data)
         document.title = `Colmena ${data.codigo} · Nectara`
       })
       .catch((err) => {
         // El backend responde 404 si no existe o si es de otro usuario
-        setError(err.response?.status === 404 ? 'Esta colmena no existe.' : 'No se pudo cargar la colmena.')
+        setError(
+          isAxiosError(err) && err.response?.status === 404
+            ? 'Esta colmena no existe.'
+            : 'No se pudo cargar la colmena.',
+        )
       })
       .finally(() => setCargando(false))
   }, [id])
@@ -126,7 +182,7 @@ export default function FichaColmena() {
   useEffect(() => {
     function recargar() {
       api
-        .get(`/colmenas/${id}`)
+        .get<FichaCompleta>(`/colmenas/${id}`)
         .then(({ data }) => setColmena(data))
         .catch(() => {})
     }
@@ -134,13 +190,14 @@ export default function FichaColmena() {
     return () => window.removeEventListener('pendientes', recargar)
   }, [id])
 
-  async function borrarColmena(e) {
+  async function borrarColmena(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setErrorBorrar('')
     setBorrando(true)
     try {
-      await api.delete(`/colmenas/${colmena.id}`)
-      navigate(`/apiarios/${colmena.apiario.id}`) // volvemos a la ficha de su apiario
+      // !: este formulario solo se pinta con la colmena ya cargada
+      await api.delete(`/colmenas/${colmena!.id}`)
+      navigate(`/apiarios/${colmena!.apiario.id}`) // volvemos a la ficha de su apiario
     } catch (err) {
       setErrorBorrar(mensajeDeError(err))
       setBorrando(false)
@@ -149,34 +206,46 @@ export default function FichaColmena() {
 
   // El formulario la llama con la revisión recién guardada: la añadimos sin volver a pedir la colmena.
   // Va al principio porque el historial está ordenado de la más reciente a la más antigua
-  function anadirRevision(revision) {
-    setColmena({ ...colmena, revisiones: [revision, ...colmena.revisiones] })
+  function anadirRevision(revision: Revision) {
+    setColmena((actual) => actual && { ...actual, revisiones: [revision, ...actual.revisiones] })
     cerrarModal()
   }
 
   // Aquí sí reordenamos por fecha de inicio: se suele anotar un tratamiento días después de empezarlo.
   // "2026-11-03" se ordena bien como texto; localeCompare al revés = de la más reciente a la más antigua
-  function anadirTratamiento(tratamiento) {
-    const tratamientos = [tratamiento, ...colmena.tratamientos].sort((a, b) =>
-      b.fecha_inicio.localeCompare(a.fecha_inicio),
+  function anadirTratamiento(tratamiento: Tratamiento) {
+    setColmena(
+      (actual) =>
+        actual && {
+          ...actual,
+          tratamientos: [tratamiento, ...actual.tratamientos].sort((a, b) =>
+            b.fecha_inicio.localeCompare(a.fecha_inicio),
+          ),
+        },
     )
-    setColmena({ ...colmena, tratamientos })
     cerrarModal()
   }
 
   // Sustituye un registro de la lista (ruta: 'tratamientos', 'revisiones'...) por su versión guardada.
   // Los panales ya ordenan por fecha al pintar, así que una fecha corregida queda en su sitio
-  function sustituir(ruta, dato) {
-    setColmena({ ...colmena, [ruta]: colmena[ruta].map((r) => (r.id === dato.id ? dato : r)) })
+  function sustituir(ruta: RutaRegistro, dato: Registro) {
+    setColmena(
+      (actual) =>
+        actual && {
+          ...actual,
+          // as: dato es del mismo tipo que la lista de su ruta (lo garantiza tiposRegistro)
+          [ruta]: (actual[ruta] as Registro[]).map((r) => (r.id === dato.id ? dato : r)),
+        },
+    )
   }
 
   // El tratamiento que se acaba de finalizar
-  function actualizarTratamiento(tratamiento) {
+  function actualizarTratamiento(tratamiento: Tratamiento) {
     sustituir('tratamientos', tratamiento)
   }
 
   // Desde el menú de un panal: si solo hay un registro, se abre directamente; si hay varios, primero se elige
-  function abrirRegistro(accion, tipo, opciones) {
+  function abrirRegistro(accion: 'corregir' | 'borrar', tipo: TipoHistorial, opciones: OpcionHistorial[]) {
     setErrorBorrar('')
     if (opciones.length === 1) {
       setRegistro({ accion, tipo, dato: opciones[0].dato })
@@ -187,25 +256,31 @@ export default function FichaColmena() {
     }
   }
 
-  function elegirRegistro(dato) {
-    setRegistro({ ...registro, dato })
-    setModal(registro.accion)
+  // !: registro, porque solo se elige desde la ficha 'elegir', que abrirRegistro ha preparado
+  function elegirRegistro(dato: Registro) {
+    setRegistro({ ...registro!, dato })
+    setModal(registro!.accion)
   }
 
-  function guardarCorreccion(dato) {
-    sustituir(tiposRegistro[registro.tipo].ruta, dato)
+  function guardarCorreccion(dato: Registro) {
+    sustituir(tiposRegistro[registro!.tipo].ruta, dato)
     cerrarModal()
   }
 
-  async function borrarRegistro(e) {
+  async function borrarRegistro(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const { ruta } = tiposRegistro[registro.tipo]
+    // !: solo se borra desde la ficha 'borrar', que ya tiene el registro elegido
+    const { tipo, dato } = registro!
+    const { ruta } = tiposRegistro[tipo]
     setErrorBorrar('')
     setBorrando(true)
     try {
-      await api.delete(`/${ruta}/${registro.dato.id}`)
+      await api.delete(`/${ruta}/${dato!.id}`)
       // Si era la reina activa, la colmena se queda sin reina activa (el backend no reactiva la anterior)
-      setColmena({ ...colmena, [ruta]: colmena[ruta].filter((r) => r.id !== registro.dato.id) })
+      setColmena(
+        (actual) =>
+          actual && { ...actual, [ruta]: (actual[ruta] as Registro[]).filter((r) => r.id !== dato!.id) },
+      )
       cerrarModal()
     } catch (err) {
       setErrorBorrar(mensajeDeError(err))
@@ -214,20 +289,31 @@ export default function FichaColmena() {
     }
   }
 
-  function anadirAlimentacion(alimentacion) {
-    const alimentaciones = [alimentacion, ...colmena.alimentaciones].sort((a, b) =>
-      b.fecha.localeCompare(a.fecha),
+  function anadirAlimentacion(alimentacion: Alimentacion) {
+    setColmena(
+      (actual) =>
+        actual && {
+          ...actual,
+          alimentaciones: [alimentacion, ...actual.alimentaciones].sort((a, b) =>
+            b.fecha.localeCompare(a.fecha),
+          ),
+        },
     )
-    setColmena({ ...colmena, alimentaciones })
     cerrarModal()
   }
 
   // La nueva queda activa y la anterior pasa al historial, igual que hace el backend en su transacción
-  function anadirReina(reina) {
-    const anteriores = colmena.reinas.map((r) =>
-      r.activa ? { ...r, activa: false, fecha_retirada: hoy() } : r,
+  function anadirReina(reina: Reina) {
+    setColmena(
+      (actual) =>
+        actual && {
+          ...actual,
+          reinas: [
+            reina,
+            ...actual.reinas.map((r) => (r.activa ? { ...r, activa: false, fecha_retirada: hoy() } : r)),
+          ],
+        },
     )
-    setColmena({ ...colmena, reinas: [reina, ...anteriores] })
     cerrarModal()
   }
 
@@ -248,6 +334,11 @@ export default function FichaColmena() {
         </p>
       </>
     )
+  }
+
+  // Sin error y sin cargar ya no puede ser null; el guarda se lo dice también a TypeScript
+  if (!colmena) {
+    return null
   }
 
   // Una colmena muerta o vendida ya no se trata, ni se alimenta, ni cambia de reina
@@ -312,9 +403,9 @@ export default function FichaColmena() {
               notas: colmena.notas ?? '',
             }}
             textoBoton="Guardar cambios"
-            enviar={(datos) => api.put(`/colmenas/${colmena.id}`, datos)}
+            enviar={(datos) => api.put<Colmena>(`/colmenas/${colmena.id}`, datos)}
             onGuardado={(actualizada) => {
-              setColmena({ ...colmena, ...actualizada })
+              setColmena((actual) => actual && { ...actual, ...actualizada })
               cerrarModal()
             }}
             onCancelar={cerrarModal}
@@ -324,14 +415,20 @@ export default function FichaColmena() {
 
       {modal === 'revision' && (
         <Modal titulo="Nueva revisión" onCerrar={cerrarModal}>
-          <FormularioRevision colmenaId={colmena.id} onCreada={anadirRevision} onCancelar={cerrarModal} />
+          {/* inicial y colmenaId explícitos: FormularioRevision sigue en JS y TypeScript ve todas sus props obligatorias */}
+          <FormularioRevision
+            colmenaId={colmena.id}
+            inicial={undefined}
+            onCreada={anadirRevision}
+            onCancelar={cerrarModal}
+          />
         </Modal>
       )}
 
       {modal === 'tratamiento' && (
         <Modal titulo="Nuevo tratamiento" onCerrar={cerrarModal}>
           <FormularioTratamiento
-            enviar={(datos) => api.post(`/colmenas/${colmena.id}/tratamientos`, datos)}
+            enviar={(datos) => api.post<Tratamiento>(`/colmenas/${colmena.id}/tratamientos`, datos)}
             onCreado={anadirTratamiento}
             onCancelar={cerrarModal}
           />
@@ -368,47 +465,53 @@ export default function FichaColmena() {
         </Modal>
       )}
 
-      {modal === 'elegir' && (
+      {modal === 'elegir' && registro && (
         <Modal
           titulo={`¿Qué ${tiposRegistro[registro.tipo].nombre} quieres ${registro.accion}?`}
           onCerrar={cerrarModal}
         >
-          <ElegirRegistro opciones={registro.opciones} onElegir={elegirRegistro} />
+          <ElegirRegistro opciones={registro.opciones ?? []} onElegir={elegirRegistro} />
         </Modal>
       )}
 
       {/* Corregir un registro del historial: el mismo formulario del alta, con sus datos y un PUT */}
-      {modal === 'corregir' && (
+      {modal === 'corregir' && registro && (
         <Modal titulo={`Corregir ${tiposRegistro[registro.tipo].nombre}`} onCerrar={cerrarModal}>
+          {/* as en los formularios: el panal de cada tipo solo da registros de ese tipo */}
           {registro.tipo === 'revision' && (
             <FormularioRevision
-              inicial={registro.dato}
+              colmenaId={undefined}
+              inicial={registro.dato as Revision}
               onCreada={guardarCorreccion}
               onCancelar={cerrarModal}
             />
           )}
           {registro.tipo === 'tratamiento' && (
             <FormularioTratamiento
-              inicial={registro.dato}
-              enviar={(datos) => api.put(`/tratamientos/${registro.dato.id}`, datos)}
+              inicial={registro.dato as Tratamiento}
+              enviar={(datos) => api.put<Tratamiento>(`/tratamientos/${registro.dato!.id}`, datos)}
               onCreado={guardarCorreccion}
               onCancelar={cerrarModal}
             />
           )}
           {registro.tipo === 'alimentacion' && (
             <FormularioAlimentacion
-              inicial={registro.dato}
+              inicial={registro.dato as Alimentacion}
               onCreada={guardarCorreccion}
               onCancelar={cerrarModal}
             />
           )}
           {registro.tipo === 'reina' && (
-            <FormularioReina inicial={registro.dato} onCreada={guardarCorreccion} onCancelar={cerrarModal} />
+            <FormularioReina
+              inicial={registro.dato as Reina}
+              onCreada={guardarCorreccion}
+              onCancelar={cerrarModal}
+            />
           )}
         </Modal>
       )}
 
-      {modal === 'borrar' && (
+      {modal === 'borrar' && registro && (
         <Modal titulo={`Borrar ${tiposRegistro[registro.tipo].nombre}`} onCerrar={cerrarModal}>
           <ConfirmarBorrado
             aviso="Se borrará este registro del historial. No se puede deshacer."

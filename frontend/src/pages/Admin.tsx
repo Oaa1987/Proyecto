@@ -1,27 +1,38 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Trash2 } from 'lucide-react'
+import { isAxiosError } from 'axios'
 import api from '../api/client'
 import { mensajeDeError } from '../api/errores'
 import Campo from '../components/Campo'
 import Modal from '../components/Modal'
+import type { Usuario } from '../tipos'
 
 // created_at llega como fecha y hora en UTC: se pasa a la hora local antes de mostrar el día
-const formatearAlta = (fecha) =>
+const formatearAlta = (fecha: string) =>
   new Date(fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
 
 // El 403 de Laravel llega en inglés: aquí se explica en español según lo que se intentaba
-function mensajeAdmin(err, si403) {
-  return err.response?.status === 403 ? si403 : mensajeDeError(err)
+function mensajeAdmin(err: unknown, si403: string) {
+  // isAxiosError: así TypeScript sabe que err trae response
+  return isAxiosError(err) && err.response?.status === 403 ? si403 : mensajeDeError(err)
 }
 
 // Ficha para borrar la cuenta de un apicultor: avisa de lo que se pierde y pide la contraseña del admin
-function BorrarCuenta({ cuenta, onBorrada, onCancelar }) {
+function BorrarCuenta({
+  cuenta,
+  onBorrada,
+  onCancelar,
+}: {
+  cuenta: Usuario
+  onBorrada: (cuenta: Usuario) => void
+  onCancelar: () => void
+}) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError('')
     setCargando(true)
@@ -80,13 +91,13 @@ function BorrarCuenta({ cuenta, onBorrada, onCancelar }) {
 // Administración: lista de cuentas y borrar las de apicultores.
 // La protección real está en el servidor (Gate "administrar" y AdminDestroyUserRequest)
 export default function Admin() {
-  const [cuentas, setCuentas] = useState(null) // null = aún no ha llegado
+  const [cuentas, setCuentas] = useState<Usuario[] | null>(null) // null = aún no ha llegado
   const [error, setError] = useState('')
   // Si se llega redirigido desde una página de apicultor, EstructuraApp manda aquí el porqué
   const [aviso, setAviso] = useState(useLocation().state?.aviso ?? '')
-  const [aBorrar, setABorrar] = useState(null) // la cuenta de la ficha de borrado abierta
+  const [aBorrar, setABorrar] = useState<Usuario | null>(null) // la cuenta de la ficha de borrado abierta
   // El botón que abrió la ficha desaparece con la fila: el foco pasa al aviso para no perderse
-  const avisoRef = useRef(null)
+  const avisoRef = useRef<HTMLParagraphElement>(null)
 
   useEffect(() => {
     document.title = 'Administración · Nectara'
@@ -100,19 +111,19 @@ export default function Admin() {
     if (aviso) avisoRef.current?.focus()
   }, [aviso])
 
-  function borrada(cuenta) {
+  function borrada(cuenta: Usuario) {
     setABorrar(null)
-    setCuentas((lista) => lista.filter((c) => c.id !== cuenta.id))
+    setCuentas((lista) => lista && lista.filter((c) => c.id !== cuenta.id))
     setAviso(`Se ha borrado la cuenta de ${cuenta.name}.`)
   }
 
   // Cambia la cuenta a gratis o premium; la fila se actualiza con lo que devuelve el servidor
-  async function cambiarPlan(cuenta, plan) {
+  async function cambiarPlan(cuenta: Usuario, plan: Usuario['plan']) {
     setError('')
     setAviso('')
     try {
-      const { data } = await api.patch(`/admin/usuarios/${cuenta.id}/plan`, { plan })
-      setCuentas((lista) => lista.map((c) => (c.id === cuenta.id ? { ...c, ...data } : c)))
+      const { data } = await api.patch<Usuario>(`/admin/usuarios/${cuenta.id}/plan`, { plan })
+      setCuentas((lista) => lista && lista.map((c) => (c.id === cuenta.id ? { ...c, ...data } : c)))
       setAviso(`La cuenta de ${cuenta.name} ahora es ${plan === 'premium' ? 'premium' : 'gratuita'}.`)
     } catch (err) {
       setError(mensajeAdmin(err, 'Solo se puede cambiar el plan de las cuentas de apicultores.'))
@@ -202,7 +213,8 @@ export default function Admin() {
                       {cuenta.rol === 'apicultor' ? (
                         <select
                           value={cuenta.plan}
-                          onChange={(e) => cambiarPlan(cuenta, e.target.value)}
+                          // as: el select solo tiene las opciones gratis y premium
+                          onChange={(e) => cambiarPlan(cuenta, e.target.value as Usuario['plan'])}
                           aria-label={`Plan de ${cuenta.name}`}
                           className="min-h-11 rounded-lg border border-borde-control bg-white px-2 text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra"
                         >

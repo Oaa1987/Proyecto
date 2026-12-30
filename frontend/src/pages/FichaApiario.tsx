@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { isAxiosError } from 'axios'
 import { mensajeDeError } from '../api/errores'
 import { ArrowLeft, Crown, MapPin } from 'lucide-react'
 import api from '../api/client'
@@ -11,6 +12,12 @@ import FormularioAlimentacion from '../components/FormularioAlimentacion'
 import Campo from '../components/Campo'
 import Modal from '../components/Modal'
 import MenuAcciones from '../components/MenuAcciones'
+import type { Alimentacion, Apiario, Colmena, EstadoColmena, TipoColmena, Tratamiento } from '../tipos'
+
+// En la ficha, el backend siempre manda el apiario con sus colmenas
+type ApiarioConColmenas = Apiario & { colmenas: Colmena[] }
+// La ficha emergente abierta
+type FichaAbierta = 'editar' | 'colmena' | 'tratar' | 'alimentar' | 'eliminar'
 
 // Enlace de vuelta al listado, arriba de la ficha y en la pantalla de error
 function VolverAApiarios() {
@@ -29,14 +36,14 @@ function VolverAApiarios() {
 // Toda la tarjeta es un enlace a su ficha. El color de la madera cuenta su estado:
 // muerta en gris, vendida a rayas verdes, enjambrada mitad madera y mitad gris
 // (se fue media colonia) y huérfana con una corona tachada (sin reina)
-const maderaPorEstado = {
+const maderaPorEstado: Partial<Record<EstadoColmena, string>> = {
   muerta: 'bg-[#d6dcdc]',
   vendida: 'bg-[repeating-linear-gradient(135deg,#cfe3c4_0_10px,#b3d1a2_10px_20px)]',
   enjambrada: 'bg-[linear-gradient(to_right,var(--color-miel)_50%,#d6dcdc_50%)]',
 }
-const tejadoPorEstado = { muerta: 'bg-gris', vendida: 'bg-verde' }
+const tejadoPorEstado: Partial<Record<EstadoColmena, string>> = { muerta: 'bg-gris', vendida: 'bg-verde' }
 
-function TarjetaColmena({ colmena }) {
+function TarjetaColmena({ colmena }: { colmena: Colmena }) {
   const madera = maderaPorEstado[colmena.estado] ?? 'bg-miel'
 
   return (
@@ -78,11 +85,21 @@ function TarjetaColmena({ colmena }) {
 
 // Casillas para elegir colmenas en "Tratar varias" y "Alimentar varias".
 // fieldset + legend: el lector de pantalla lee la leyenda al entrar en las casillas
-function SelectorColmenas({ leyenda, colmenas, seleccionadas, setSeleccionadas }) {
+function SelectorColmenas({
+  leyenda,
+  colmenas,
+  seleccionadas,
+  setSeleccionadas,
+}: {
+  leyenda: string
+  colmenas: Colmena[]
+  seleccionadas: number[]
+  setSeleccionadas: (ids: number[]) => void
+}) {
   const todasMarcadas = seleccionadas.length === colmenas.length
 
   // Marca o desmarca una colmena. Array nuevo con filter o [...]: React necesita un objeto nuevo para repintar
-  function marcar(colmenaId) {
+  function marcar(colmenaId: number) {
     setSeleccionadas(
       seleccionadas.includes(colmenaId)
         ? seleccionadas.filter((id) => id !== colmenaId)
@@ -121,7 +138,7 @@ function SelectorColmenas({ leyenda, colmenas, seleccionadas, setSeleccionadas }
 }
 
 // Estados agrupados como se cuentan en el desglose. Vivas = activas y huérfanas
-const gruposEstado = [
+const gruposEstado: { texto: string; estados: EstadoColmena[] }[] = [
   { texto: 'Vivas', estados: ['activa', 'huerfana'] },
   { texto: 'Muertas', estados: ['muerta'] },
   { texto: 'Vendidas', estados: ['vendida'] },
@@ -130,8 +147,9 @@ const gruposEstado = [
 
 // Desglose de las colmenas por tipo y, dentro de cada tipo, por estado.
 // <details> nativo: se abre y cierra con ratón, teclado y lector de pantalla sin JavaScript
-function DesgloseColmenas({ colmenas }) {
-  const tipos = Object.keys(tiposColmena)
+function DesgloseColmenas({ colmenas }: { colmenas: Colmena[] }) {
+  // as: Object.keys siempre devuelve string[], aunque las claves sean los tipos de colmena
+  const tipos = (Object.keys(tiposColmena) as TipoColmena[])
     .map((tipo) => ({ tipo, deEsteTipo: colmenas.filter((colmena) => colmena.tipo === tipo) }))
     .filter(({ deEsteTipo }) => deEsteTipo.length > 0)
 
@@ -168,16 +186,15 @@ function DesgloseColmenas({ colmenas }) {
 // Ficha de un apiario con sus colmenas (RF-10)
 export default function FichaApiario() {
   const { id } = useParams()
-  const [apiario, setApiario] = useState(null)
+  const [apiario, setApiario] = useState<ApiarioConColmenas | null>(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
-  // Qué ficha emergente está abierta: 'editar', 'colmena', 'tratar', 'alimentar', 'eliminar' o null
-  const [modal, setModal] = useState(null)
+  const [modal, setModal] = useState<FichaAbierta | null>(null)
   const [password, setPassword] = useState('')
   const navigate = useNavigate()
   const [errorBorrar, setErrorBorrar] = useState('')
   const [borrando, setBorrando] = useState(false)
-  const [seleccionadas, setSeleccionadas] = useState([]) // ids de las colmenas marcadas
+  const [seleccionadas, setSeleccionadas] = useState<number[]>([]) // ids de las colmenas marcadas
   const [aviso, setAviso] = useState('') // "Tratamiento registrado en 3 colmenas."
 
   useEffect(() => {
@@ -189,7 +206,11 @@ export default function FichaApiario() {
       })
       .catch((err) => {
         // El backend responde 404 si no existe o si es de otro usuario
-        setError(err.response?.status === 404 ? 'Este apiario no existe.' : 'No se pudo cargar el apiario.')
+        setError(
+          isAxiosError(err) && err.response?.status === 404
+            ? 'Este apiario no existe.'
+            : 'No se pudo cargar el apiario.',
+        )
       })
       .finally(() => setCargando(false))
   }, [id]) // [id]: si cambia la URL, vuelve a pedir el apiario
@@ -199,32 +220,33 @@ export default function FichaApiario() {
   }
 
   // El formulario la llama con la lista de colmenas recién creadas: las añadimos sin volver a pedir el apiario
-  function anadirColmenas(nuevas) {
+  function anadirColmenas(nuevas: Colmena[]) {
     // Objeto y array nuevos: si solo hiciéramos push, React no vería el cambio y no repintaría
-    setApiario({ ...apiario, colmenas: [...apiario.colmenas, ...nuevas] })
+    setApiario((actual) => actual && { ...actual, colmenas: [...actual.colmenas, ...nuevas] })
     cerrarModal()
   }
 
   // Tras tratar o alimentar varias: cierra la ficha y dice en cuántas colmenas se guardó
   // que = "Tratamiento registrado" / "Alimentación registrada" (cada uno con su género)
-  function registradoEnVarias(que, creados) {
+  function registradoEnVarias(que: string, creados: unknown[]) {
     cerrarModal()
     setAviso(`${que} en ${creados.length} ${creados.length === 1 ? 'colmena' : 'colmenas'}.`)
   }
 
   // Abre "Tratar varias" o "Alimentar varias" sin colmenas marcadas
-  function abrirVarias(cual) {
+  function abrirVarias(cual: 'tratar' | 'alimentar') {
     setSeleccionadas([])
     setAviso('')
     setModal(cual)
   }
 
-  async function borrarApiario(e) {
+  async function borrarApiario(e: FormEvent<HTMLFormElement>) {
     e.preventDefault() // sin esto, el <form> recargaría la página
     setErrorBorrar('')
     setBorrando(true)
     try {
-      await api.delete(`/apiarios/${apiario.id}`, { data: { password } })
+      // !: solo se llama desde la ficha de borrado, que se pinta con el apiario ya cargado
+      await api.delete(`/apiarios/${apiario!.id}`, { data: { password } })
       navigate('/apiarios') // el apiario ya no existe: volvemos al listado
     } catch (err) {
       setErrorBorrar(mensajeDeError(err))
@@ -251,6 +273,9 @@ export default function FichaApiario() {
       </>
     )
   }
+  // Sin error y sin cargar ya no puede ser null; esta línea se lo dice a TypeScript
+  if (!apiario) return null
+
   // Una colmena muerta o vendida no se trata ni se alimenta
   const cuidables = apiario.colmenas.filter((colmena) => !['muerta', 'vendida'].includes(colmena.estado))
 
@@ -320,7 +345,7 @@ export default function FichaApiario() {
               descripcion: apiario.descripcion ?? '',
             }}
             textoBoton="Guardar cambios"
-            enviar={(datos) => api.put(`/apiarios/${apiario.id}`, datos)}
+            enviar={(datos) => api.put<Apiario>(`/apiarios/${apiario.id}`, datos)}
             onGuardado={(actualizado) => {
               setApiario({ ...apiario, ...actualizado })
               cerrarModal()
@@ -334,7 +359,7 @@ export default function FichaApiario() {
         <Modal titulo="Añadir colmenas" onCerrar={cerrarModal}>
           <FormularioColmena
             textoBoton="Añadir colmenas"
-            enviar={(datos) => api.post(`/apiarios/${apiario.id}/colmenas`, datos)}
+            enviar={(datos) => api.post<Colmena[]>(`/apiarios/${apiario.id}/colmenas`, datos)}
             onGuardado={anadirColmenas}
             onCancelar={cerrarModal}
           />
@@ -345,7 +370,10 @@ export default function FichaApiario() {
         <Modal titulo="Tratar varias colmenas" onCerrar={cerrarModal}>
           <FormularioTratamiento
             enviar={(datos) =>
-              api.post(`/apiarios/${apiario.id}/tratamientos`, { ...datos, colmenas: seleccionadas })
+              api.post<Tratamiento[]>(`/apiarios/${apiario.id}/tratamientos`, {
+                ...datos,
+                colmenas: seleccionadas,
+              })
             }
             onCreado={(creados) => registradoEnVarias('Tratamiento registrado', creados)}
             onCancelar={cerrarModal}
@@ -364,7 +392,10 @@ export default function FichaApiario() {
         <Modal titulo="Alimentar varias colmenas" onCerrar={cerrarModal}>
           <FormularioAlimentacion
             enviar={(datos) =>
-              api.post(`/apiarios/${apiario.id}/alimentaciones`, { ...datos, colmenas: seleccionadas })
+              api.post<Alimentacion[]>(`/apiarios/${apiario.id}/alimentaciones`, {
+                ...datos,
+                colmenas: seleccionadas,
+              })
             }
             onCreada={(creadas) => registradoEnVarias('Alimentación registrada', creadas)}
             onCancelar={cerrarModal}

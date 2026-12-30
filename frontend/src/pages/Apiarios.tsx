@@ -4,11 +4,12 @@ import { MapPin, Plus } from 'lucide-react'
 import api from '../api/client'
 import FormularioApiario from '../components/FormularioApiario'
 import Modal from '../components/Modal'
+import type { Apiario } from '../tipos'
 
 export default function Apiarios() {
   const navigate = useNavigate()
   const location = useLocation()
-  const [apiarios, setApiarios] = useState([])
+  const [apiarios, setApiarios] = useState<Apiario[]>([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
   // El Panel llega con state { nuevo: true } para abrir el alta directamente

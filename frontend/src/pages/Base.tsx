@@ -7,27 +7,33 @@ import FormularioMaterial from '../components/FormularioMaterial'
 import MenuAcciones from '../components/MenuAcciones'
 import Modal from '../components/Modal'
 import { gruposMaterial } from '../datos/materiales'
+import type { Material } from '../tipos'
 
-const nombreCompleto = ({ nombre, medida }) => (medida ? `${nombre} ${medida}` : nombre)
+// La ficha abierta: crear no lleva material; corregir y borrar, el de la fila
+type FichaAbierta =
+  { accion: 'crear'; material?: undefined } | { accion: 'corregir' | 'borrar'; material: Material }
+
+const nombreCompleto = ({ nombre, medida }: Material) => (medida ? `${nombre} ${medida}` : nombre)
 
 // numeric: 250 g va antes que 1000 g
-const porNombre = (a, b) => nombreCompleto(a).localeCompare(nombreCompleto(b), 'es', { numeric: true })
+const porNombre = (a: Material, b: Material) =>
+  nombreCompleto(a).localeCompare(nombreCompleto(b), 'es', { numeric: true })
 
 // Sin mínimo (null) nunca avisa
-const quedaPoco = ({ cantidad, minimo }) => minimo !== null && cantidad <= minimo
+const quedaPoco = ({ cantidad, minimo }: Material) => minimo !== null && cantidad <= minimo
 
 const claseCantidad =
   'flex size-12 items-center justify-center rounded-lg border border-pizarra bg-white hover:bg-pizarra/5 aria-disabled:opacity-40'
 
 // La Base: inventario del material guardado, en dos grupos (colmenar y envasado)
 export default function Base() {
-  const [materiales, setMateriales] = useState([])
+  const [materiales, setMateriales] = useState<Material[]>([])
   const [cargando, setCargando] = useState(true)
   const [errorCarga, setErrorCarga] = useState('')
   const [error, setError] = useState('') // al cambiar una cantidad o borrar
-  const [modal, setModal] = useState(null) // { accion: 'crear' | 'corregir' | 'borrar', material }
-  const [guardando, setGuardando] = useState(null) // id del material que se está guardando
-  const botonNuevo = useRef(null)
+  const [modal, setModal] = useState<FichaAbierta | null>(null)
+  const [guardando, setGuardando] = useState<number | null>(null) // id del material que se está guardando
+  const botonNuevo = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     document.title = 'Base · Nectara'
@@ -38,25 +44,25 @@ export default function Base() {
       .finally(() => setCargando(false))
   }, [])
 
-  function abrir(accion, material) {
+  function abrir(ficha: FichaAbierta) {
     setError('')
-    setModal({ accion, material })
+    setModal(ficha)
   }
 
   // Sirve para el nuevo y para el corregido: quita el anterior, si lo había, y pone el que devuelve la API
-  function poner(material) {
+  function poner(material: Material) {
     setMateriales((lista) => [...lista.filter(({ id }) => id !== material.id), material])
   }
 
   // La cantidad en pantalla es siempre la guardada: cambia cuando contesta la API, y hasta entonces
   // no se admite otra pulsación
-  async function sumar(material, cuanto) {
+  async function sumar(material: Material, cuanto: number) {
     const cantidad = material.cantidad + cuanto
     if (guardando || cantidad < 0) return
     setError('')
     setGuardando(material.id)
     try {
-      const { data } = await api.put(`/materiales/${material.id}`, { ...material, cantidad })
+      const { data } = await api.put<Material>(`/materiales/${material.id}`, { ...material, cantidad })
       poner(data)
     } catch (err) {
       setError(mensajeDeError(err))
@@ -65,7 +71,7 @@ export default function Base() {
     }
   }
 
-  async function borrar({ id }) {
+  async function borrar({ id }: Material) {
     setError('')
     setGuardando(id)
     try {
@@ -75,7 +81,7 @@ export default function Base() {
         setModal(null)
         setMateriales((lista) => lista.filter((material) => material.id !== id))
       })
-      botonNuevo.current.focus()
+      botonNuevo.current?.focus()
     } catch (err) {
       setError(mensajeDeError(err))
     } finally {
@@ -101,7 +107,7 @@ export default function Base() {
         <button
           ref={botonNuevo}
           type="button"
-          onClick={() => abrir('crear')}
+          onClick={() => abrir({ accion: 'crear' })}
           className="flex min-h-12 shrink-0 items-center gap-2 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 md:min-h-[52px]"
         >
           <Plus size={20} aria-hidden="true" />
@@ -185,8 +191,12 @@ export default function Base() {
                           <MenuAcciones
                             etiqueta={`Acciones de ${nombre}`}
                             acciones={[
-                              { texto: 'Corregir', onClick: () => abrir('corregir', material) },
-                              { texto: 'Borrar', onClick: () => abrir('borrar', material), peligro: true },
+                              { texto: 'Corregir', onClick: () => abrir({ accion: 'corregir', material }) },
+                              {
+                                texto: 'Borrar',
+                                onClick: () => abrir({ accion: 'borrar', material }),
+                                peligro: true,
+                              },
                             ]}
                           />
                         </div>
@@ -210,8 +220,8 @@ export default function Base() {
             textoBoton={modal.accion === 'crear' ? 'Guardar material' : 'Guardar cambios'}
             enviar={(datos) =>
               modal.accion === 'crear'
-                ? api.post('/materiales', datos)
-                : api.put(`/materiales/${modal.material.id}`, datos)
+                ? api.post<Material>('/materiales', datos)
+                : api.put<Material>(`/materiales/${modal.material.id}`, datos)
             }
             onGuardado={(material) => {
               poner(material)
