@@ -58,7 +58,7 @@ class MaterialTest extends TestCase
             ->assertOk()
             ->assertJsonCount(2)
             ->assertJsonPath('1.id', $tapas->id)
-            ->assertExactJsonStructure([['id', 'grupo', 'nombre', 'medida', 'cantidad', 'notas'], ['id', 'grupo', 'nombre', 'medida', 'cantidad', 'notas']])
+            ->assertExactJsonStructure([['id', 'grupo', 'nombre', 'medida', 'cantidad', 'minimo', 'notas'], ['id', 'grupo', 'nombre', 'medida', 'cantidad', 'minimo', 'notas']])
             ->assertJsonPath('0.id', $bote->id)
             ->assertJsonPath('0.cantidad', 40);
     }
@@ -69,11 +69,12 @@ class MaterialTest extends TestCase
         $otro = User::factory()->create();
 
         $this->actingAs($user, 'sanctum')
-            ->postJson('/api/materiales', $this->datos(['user_id' => $otro->id]))
+            ->postJson('/api/materiales', $this->datos(['user_id' => $otro->id, 'minimo' => 5]))
             ->assertCreated()
-            ->assertJsonPath('nombre', 'Cuadros');
+            ->assertJsonPath('nombre', 'Cuadros')
+            ->assertJsonPath('minimo', 5);
 
-        $this->assertDatabaseHas('materiales', ['user_id' => $user->id, 'nombre' => 'Cuadros', 'cantidad' => 10]);
+        $this->assertDatabaseHas('materiales', ['user_id' => $user->id, 'nombre' => 'Cuadros', 'cantidad' => 10, 'minimo' => 5]);
         $this->assertSame(0, $otro->materiales()->count());
     }
 
@@ -98,6 +99,8 @@ class MaterialTest extends TestCase
             'cantidad con decimales' => ['cantidad', 2.5],
             'sin cantidad' => ['cantidad', null],
             'cantidad que no cabe' => ['cantidad', 1000000],
+            'mínimo negativo' => ['minimo', -1],
+            'mínimo con decimales' => ['minimo', 2.5],
             'grupo inventado' => ['grupo', 'cocina'],
             'sin nombre' => ['nombre', ''],
             'medida que no es texto' => ['medida', ['Layens']],
@@ -171,6 +174,6 @@ class MaterialTest extends TestCase
      */
     private function datos(array $cambios = []): array
     {
-        return [...['grupo' => 'colmenar', 'nombre' => 'Cuadros', 'medida' => null, 'cantidad' => 10, 'notas' => null], ...$cambios];
+        return [...['grupo' => 'colmenar', 'nombre' => 'Cuadros', 'medida' => null, 'cantidad' => 10, 'minimo' => null, 'notas' => null], ...$cambios];
     }
 }

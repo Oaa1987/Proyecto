@@ -31,6 +31,7 @@ class StoreMaterialRequest extends FormRequest
             ],
             'medida' => ['nullable', 'string', 'max:50'],
             'cantidad' => ['required', 'integer', 'min:0', 'max:999999'],
+            'minimo' => ['nullable', 'integer', 'min:0', 'max:999999'],
             'notas' => ['nullable', 'string', 'max:2000'],
         ];
     }

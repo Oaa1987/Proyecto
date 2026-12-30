@@ -323,6 +323,7 @@ Las colmenas y los núcleos de la Base son **material vacío**: no aparecen en t
 | **Material** | Qué es. Nectara sugiere los más habituales, pero puedes escribir cualquier otro |
 | **Tipo o tamaño** | Opcional. Por ejemplo «Layens» o «500 g» |
 | **Cantidad** | Un número entero, en unidades. La cera, por láminas |
+| **Avisar cuando queden** | Opcional. Con esa cantidad o menos, el material sale marcado con **Queda poco** |
 | **Notas** | Opcional. Por ejemplo, dónde está guardado |
 
 3. Pulsa **Guardar material**.
@@ -334,6 +335,8 @@ Cada tamaño se apunta por separado: los botes de 500 g son un material y los de
 Los botones **−** y **+** de cada material quitan o añaden **una** unidad. Para un cambio grande (por ejemplo, al comprar 200 botes), pulsa **⋯**, elige **Corregir** y escribe la cantidad nueva.
 
 Nectara no descuenta nada por su cuenta: cuando gastes material, cámbialo aquí.
+
+Si le pusiste un aviso, en cuanto la cantidad llega a ese número (o baja de él) aparece la marca **Queda poco**. Desaparece sola al reponer. Para quitar el aviso, corrige el material y deja el campo vacío.
 
 ### Corregir o borrar un material
 

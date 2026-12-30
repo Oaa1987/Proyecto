@@ -8,7 +8,7 @@ const opcionesGrupo = Object.fromEntries(
   Object.entries(gruposMaterial).map(([valor, { titulo }]) => [valor, titulo]),
 )
 
-const ordenCampos = ['grupo', 'nombre', 'medida', 'cantidad', 'notas']
+const ordenCampos = ['grupo', 'nombre', 'medida', 'cantidad', 'minimo', 'notas']
 
 // Alta y corrección de un material de la Base: quien lo usa decide a qué ruta se envía con enviar
 export default function FormularioMaterial({ inicial, textoBoton, enviar, onGuardado, onCancelar }) {
@@ -17,6 +17,7 @@ export default function FormularioMaterial({ inicial, textoBoton, enviar, onGuar
     nombre: inicial?.nombre ?? '',
     medida: inicial?.medida ?? '',
     cantidad: inicial?.cantidad ?? '',
+    minimo: inicial?.minimo ?? '',
     notas: inicial?.notas ?? '',
   })
   const [errores, setErrores] = useState({})
@@ -120,6 +121,20 @@ export default function FormularioMaterial({ inicial, textoBoton, enviar, onGuar
         onChange={cambiar}
         ayuda="En unidades. La cera, por láminas."
         error={errores.cantidad}
+      />
+
+      <Campo
+        id="minimo"
+        name="minimo"
+        etiqueta="Avisar cuando queden"
+        type="number"
+        inputMode="numeric"
+        min={0}
+        max={999999}
+        value={datos.minimo}
+        onChange={cambiar}
+        ayuda="Opcional. Con esa cantidad o menos, la Base marca «Queda poco»."
+        error={errores.minimo}
       />
 
       <div>

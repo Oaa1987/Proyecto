@@ -194,6 +194,7 @@ CREATE TABLE materiales (
     nombre     VARCHAR(100) NOT NULL,               -- libre: "Cuadros", "Botes de cristal"...
     medida     VARCHAR(50) NULL,                    -- "Layens", "500 g"...
     cantidad   INT UNSIGNED NOT NULL,               -- en unidades enteras
+    minimo     INT UNSIGNED NULL,                   -- aviso de «queda poco»; NULL = sin aviso
     notas      TEXT NULL,
     created_at TIMESTAMP NULL,
     updated_at TIMESTAMP NULL,

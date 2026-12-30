@@ -31,6 +31,7 @@ class Material extends Model
         'nombre',
         'medida',
         'cantidad',
+        'minimo',
         'notas',
     ];
 
@@ -43,6 +44,7 @@ class Material extends Model
     {
         return [
             'cantidad' => 'integer',
+            'minimo' => 'integer',
         ];
     }
 

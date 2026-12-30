@@ -26,6 +26,7 @@ class MaterialResource extends JsonResource
             'nombre' => $this->nombre,
             'medida' => $this->medida,
             'cantidad' => $this->cantidad,
+            'minimo' => $this->minimo,
             'notas' => $this->notas,
         ];
     }

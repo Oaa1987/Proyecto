@@ -13,6 +13,9 @@ const nombreCompleto = ({ nombre, medida }) => (medida ? `${nombre} ${medida}` :
 // numeric: 250 g va antes que 1000 g
 const porNombre = (a, b) => nombreCompleto(a).localeCompare(nombreCompleto(b), 'es', { numeric: true })
 
+// Sin mínimo (null) nunca avisa
+const quedaPoco = ({ cantidad, minimo }) => minimo !== null && cantidad <= minimo
+
 const claseCantidad =
   'flex size-12 items-center justify-center rounded-lg border border-pizarra bg-white hover:bg-pizarra/5 aria-disabled:opacity-40'
 
@@ -147,6 +150,11 @@ export default function Base() {
                         <div className="min-w-0 flex-1 basis-40 wrap-anywhere">
                           <h3 className="text-lg">{material.nombre}</h3>
                           {material.medida && <p className="text-sm font-semibold">{material.medida}</p>}
+                          {quedaPoco(material) && (
+                            <p className="mt-1 inline-block rounded-md bg-miel-claro px-2 py-0.5 text-sm font-bold text-miel-oscuro">
+                              Queda poco (aviso en {material.minimo})
+                            </p>
+                          )}
                           {material.notas && (
                             <p className="text-sm whitespace-pre-line text-gris">{material.notas}</p>
                           )}
