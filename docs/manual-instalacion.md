@@ -146,6 +146,7 @@ Vite reenvía todo lo que empieza por `/api` a Laravel (`http://127.0.0.1:8000`)
 | Pasar los tests | `php artisan test` |
 | Formatear el PHP | `vendor\bin\pint` |
 | Revisar el JavaScript | `npm run lint` |
+| Comprobar los tipos de TypeScript | `npm run typecheck` |
 | Pasar las pruebas del JavaScript | `npm test` |
 
 Para ver la versión compilada servida por Laravel, en PowerShell:
@@ -234,7 +235,7 @@ Son pruebas de PHPUnit (265, en 29 archivos) que comprueban la API: registro e i
 
 Los tests usan una base de datos SQLite en memoria (lo indica `backend/phpunit.xml`): **no tocan** la base de datos de MySQL.
 
-GitHub repite las comprobaciones en cada push a `main` y en cada *pull request* (`.github/workflows/pruebas.yml`): Pint y las pruebas de la API con PHP 8.2 y 8.5, y ESLint, las pruebas de JavaScript y la compilación del frontend. El resultado se ve en la pestaña **Actions** del repositorio. Solo avisa: no impide que Laravel Cloud despliegue ese push.
+GitHub repite las comprobaciones en cada push a `main` y en cada *pull request* (`.github/workflows/pruebas.yml`): Pint y las pruebas de la API con PHP 8.2 y 8.5, y ESLint, los tipos de TypeScript, las pruebas de JavaScript y la compilación del frontend. El resultado se ve en la pestaña **Actions** del repositorio. Solo avisa: no impide que Laravel Cloud despliegue ese push.
 
 Dependabot (`.github/dependabot.yml`) revisa una vez al mes los paquetes de Composer, los de npm del frontend y las acciones de GitHub, y propone las versiones nuevas en *pull requests*, que pasan las mismas pruebas. Ninguno se acepta solo, y aceptar uno despliega en producción. `config.platform.php` de `backend/composer.json` hace que Composer elija solo paquetes compatibles con PHP 8.2, aunque se ejecute con una versión más nueva. Los avisos de seguridad no salen de ese archivo: se activan en el repositorio, en **Settings → Advanced Security → Dependabot alerts** y **Dependabot security updates**.
 
