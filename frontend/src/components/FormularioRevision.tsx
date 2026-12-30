@@ -1,12 +1,24 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
+import { isAxiosError } from 'axios'
 import api from '../api/client'
-import { mensajeDeError } from '../api/errores'
+import { erroresPorCampo, mensajeDeError } from '../api/errores'
 import { nivelesVarroa, temperamentos, estadosGenerales, hoy, datosIniciales } from '../datos/revisiones'
-import Campo from './Campo'
+import Campo, { type EventoCampo } from './Campo'
 import Desplegable from './Desplegable'
+import type { Revision } from '../tipos'
 
 // Es una función y no una constante para que hoy() se calcule cada vez que se vacía el formulario
-function formularioVacio() {
+function formularioVacio(): {
+  fecha: string
+  reina_vista: boolean
+  hay_puesta: boolean
+  cuadros_cria: string | number
+  cuadros_miel: string | number
+  nivel_varroa: string
+  temperamento: string
+  estado_general: string
+  observaciones: string
+} {
   return {
     fecha: hoy(),
     reina_vista: false,
@@ -21,20 +33,30 @@ function formularioVacio() {
 }
 
 // Alta de una revisión desde la ficha de su colmena (FU-08) o, con inicial, corrección de una ya guardada
-export default function FormularioRevision({ colmenaId, inicial, onCreada, onCancelar }) {
+export default function FormularioRevision({
+  colmenaId,
+  inicial,
+  onCreada,
+  onCancelar,
+}: {
+  colmenaId?: number
+  inicial?: Revision
+  onCreada: (revision: Revision) => void
+  onCancelar?: () => void
+}) {
   const [datos, setDatos] = useState(() => datosIniciales(formularioVacio(), inicial))
-  const [errores, setErrores] = useState({})
+  const [errores, setErrores] = useState<Record<string, string>>({})
   const [errorGeneral, setErrorGeneral] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  function cambiar(e) {
+  function cambiar(e: EventoCampo) {
     const { name, type } = e.target
     // En una casilla lo que cuenta es si está marcada (true/false), no su value
-    const value = type === 'checkbox' ? e.target.checked : e.target.value
+    const value = type === 'checkbox' ? (e.target as HTMLInputElement).checked : e.target.value
     setDatos({ ...datos, [name]: value })
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setErrorGeneral('')
     setErrores({})
@@ -43,18 +65,14 @@ export default function FormularioRevision({ colmenaId, inicial, onCreada, onCan
     try {
       // La ficha añade (o sustituye) la revisión en el historial; al crear, el formulario queda vacío para anotar otra
       const { data } = inicial
-        ? await api.put(`/revisiones/${inicial.id}`, datos)
-        : await api.post(`/colmenas/${colmenaId}/revisiones`, datos)
+        ? await api.put<Revision>(`/revisiones/${inicial.id}`, datos)
+        : await api.post<Revision>(`/colmenas/${colmenaId}/revisiones`, datos)
       onCreada(data)
       if (!inicial) setDatos(formularioVacio())
     } catch (err) {
-      if (err.response?.status === 422) {
+      if (isAxiosError(err) && err.response?.status === 422) {
         // Laravel devuelve { campo: [mensajes] }: mostramos el primero de cada campo
-        const porCampo = {}
-        for (const [campo, mensajes] of Object.entries(err.response.data.errors)) {
-          porCampo[campo] = mensajes[0]
-        }
-        setErrores(porCampo)
+        setErrores(erroresPorCampo(err))
         setErrorGeneral('Revisa los campos marcados.')
       } else {
         setErrorGeneral(mensajeDeError(err))

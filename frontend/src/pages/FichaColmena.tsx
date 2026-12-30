@@ -415,13 +415,7 @@ export default function FichaColmena() {
 
       {modal === 'revision' && (
         <Modal titulo="Nueva revisión" onCerrar={cerrarModal}>
-          {/* inicial y colmenaId explícitos: FormularioRevision sigue en JS y TypeScript ve todas sus props obligatorias */}
-          <FormularioRevision
-            colmenaId={colmena.id}
-            inicial={undefined}
-            onCreada={anadirRevision}
-            onCancelar={cerrarModal}
-          />
+          <FormularioRevision colmenaId={colmena.id} onCreada={anadirRevision} onCancelar={cerrarModal} />
         </Modal>
       )}
 
@@ -480,7 +474,6 @@ export default function FichaColmena() {
           {/* as en los formularios: el panal de cada tipo solo da registros de ese tipo */}
           {registro.tipo === 'revision' && (
             <FormularioRevision
-              colmenaId={undefined}
               inicial={registro.dato as Revision}
               onCreada={guardarCorreccion}
               onCancelar={cerrarModal}
