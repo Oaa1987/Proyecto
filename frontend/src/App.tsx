@@ -31,7 +31,8 @@ import VerificarCorreo from './pages/VerificarCorreo'
 function SeguirRuta() {
   const { pathname } = useLocation()
   useEffect(() => {
-    document.querySelector('link[rel="canonical"]').href = `https://nectara.es${pathname}`
+    // !: la etiqueta canonical está siempre en index.html
+    document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href = `https://nectara.es${pathname}`
     recordarAcceso(pathname)
   }, [pathname])
   return null

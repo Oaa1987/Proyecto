@@ -145,9 +145,9 @@ Vite reenvía todo lo que empieza por `/api` a Laravel (`http://127.0.0.1:8000`)
 | Volver a la base de datos de demo | `php artisan migrate:fresh --seed` (borra todo) |
 | Pasar los tests | `php artisan test` |
 | Formatear el PHP | `vendor\bin\pint` |
-| Revisar el JavaScript | `npm run lint` |
+| Revisar el código del frontend | `npm run lint` |
 | Comprobar los tipos de TypeScript | `npm run typecheck` |
-| Pasar las pruebas del JavaScript | `npm test` |
+| Pasar las pruebas del frontend | `npm test` |
 
 Para ver la versión compilada servida por Laravel, en PowerShell:
 
@@ -235,7 +235,7 @@ Son pruebas de PHPUnit (265, en 29 archivos) que comprueban la API: registro e i
 
 Los tests usan una base de datos SQLite en memoria (lo indica `backend/phpunit.xml`): **no tocan** la base de datos de MySQL.
 
-GitHub repite las comprobaciones en cada push a `main` y en cada *pull request* (`.github/workflows/pruebas.yml`): Pint y las pruebas de la API con PHP 8.2 y 8.5, y ESLint, los tipos de TypeScript, las pruebas de JavaScript y la compilación del frontend. El resultado se ve en la pestaña **Actions** del repositorio. Solo avisa: no impide que Laravel Cloud despliegue ese push.
+GitHub repite las comprobaciones en cada push a `main` y en cada *pull request* (`.github/workflows/pruebas.yml`): Pint y las pruebas de la API con PHP 8.2 y 8.5, y ESLint, los tipos de TypeScript, las pruebas del frontend y la compilación del frontend. El resultado se ve en la pestaña **Actions** del repositorio. Solo avisa: no impide que Laravel Cloud despliegue ese push.
 
 Dependabot (`.github/dependabot.yml`) revisa una vez al mes los paquetes de Composer, los de npm del frontend y las acciones de GitHub, y propone las versiones nuevas en *pull requests*, que pasan las mismas pruebas. Ninguno se acepta solo, y aceptar uno despliega en producción. `config.platform.php` de `backend/composer.json` hace que Composer elija solo paquetes compatibles con PHP 8.2, aunque se ejecute con una versión más nueva. Los avisos de seguridad no salen de ese archivo: se activan en el repositorio, en **Settings → Advanced Security → Dependabot alerts** y **Dependabot security updates**.
 
@@ -243,7 +243,7 @@ Dependabot (`.github/dependabot.yml`) revisa una vez al mes los paquetes de Comp
 
 La aplicación se publica como **una sola app** de Laravel Cloud: Laravel sirve la API y también la web de React ya compilada. Cualquier dirección que no sea de `/api` ni de `/assets` devuelve el `index.html` de React, guardado como `backend/resources/spa.html` (ruta de `backend/routes/web.php`), así funcionan las recargas y los enlaces directos. Esa página sale con `Cache-Control: no-cache` y sin `Last-Modified`, para que el navegador pida siempre la última versión después de un despliegue.
 
-El build genera también `sw.js`, un *service worker* que guarda en el navegador una copia de la aplicación (no de los datos) para que se abra sin red. La página se pide siempre primero al servidor, y la copia solo se usa si no hay conexión o tarda más de 5 segundos. El código está en `frontend/src/sw.js`, y `frontend/vite.config.js` le añade la lista de archivos de cada versión. No funciona con `npm run dev`: hace falta la versión compilada, y en un móvil, HTTPS.
+El build genera también `sw.js`, un *service worker* que guarda en el navegador una copia de la aplicación (no de los datos) para que se abra sin red. La página se pide siempre primero al servidor, y la copia solo se usa si no hay conexión o tarda más de 5 segundos. El código está en `frontend/src/sw.js`, y `frontend/vite.config.js` le añade la lista de archivos de cada versión. No funciona con `npm run dev`: hace falta la versión compilada, y en un móvil, HTTPS. Es uno de los dos archivos del frontend que siguen en JavaScript: se sirve al navegador tal cual, sin compilar (el otro es `FormularioRevision.jsx`).
 
 ### 7.1. Crear la aplicación
 
