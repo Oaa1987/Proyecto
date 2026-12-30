@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown, CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import api from '../api/client'
+import type { Alerta, NivelAlerta } from '../tipos'
 
 // Cada nivel con su icono y sus colores. El texto del nivel también va escrito (sr-only),
 // para no depender solo del color (WCAG 1.4.1)
@@ -12,10 +13,13 @@ const NIVELES = {
 }
 
 // El nivel se ordena por urgencia, no por orden alfabético
-const PESO_NIVEL = { alta: 0, media: 1, baja: 2 }
+const PESO_NIVEL: Record<NivelAlerta, number> = { alta: 0, media: 1, baja: 2 }
 
 // En el móvil no caben las cuatro: Apiario se oculta y su nombre pasa debajo de la colmena
-const COLUMNAS = [
+type CampoOrden = 'apiario' | 'colmena' | 'texto' | 'nivel'
+type Orden = { campo: CampoOrden; sentido: 'asc' | 'desc' }
+
+const COLUMNAS: { campo: CampoOrden; titulo: string; clases?: string }[] = [
   { campo: 'apiario', titulo: 'Apiario', clases: 'hidden sm:table-cell' },
   { campo: 'colmena', titulo: 'Colmena' },
   { campo: 'texto', titulo: 'Alerta generada' },
@@ -24,15 +28,17 @@ const COLUMNAS = [
 
 // Copia ordenada (sort cambia el array original y el estado de React no se toca a mano).
 // Los vacíos («—») van siempre al final; los empates conservan el orden del servidor (sort es estable)
-function ordenar(lista, { campo, sentido }) {
+function ordenar(lista: Alerta[], { campo, sentido }: Orden): Alerta[] {
   const signo = sentido === 'asc' ? 1 : -1
   return [...lista].sort((a, b) => {
     const x = a[campo]
     const y = b[campo]
-    if (x == null || y == null) return (x == null) - (y == null)
+    if (x == null || y == null) return Number(x == null) - Number(y == null)
     // numeric: S-2 va antes que S-10
     const resultado =
-      campo === 'nivel' ? PESO_NIVEL[x] - PESO_NIVEL[y] : x.localeCompare(y, 'es', { numeric: true })
+      campo === 'nivel'
+        ? PESO_NIVEL[a.nivel] - PESO_NIVEL[b.nivel]
+        : x.localeCompare(y, 'es', { numeric: true })
     return resultado * signo
   })
 }
@@ -42,15 +48,15 @@ const VISIBLES = 5
 
 // Alertas del panel: lo que conviene mirar hoy (GET /api/alertas). Cada alerta lleva a la ficha que toca.
 export default function AlertasPanel() {
-  const [alertas, setAlertas] = useState(null) // null = aún no han llegado
+  const [alertas, setAlertas] = useState<Alerta[] | null>(null) // null = aún no han llegado
   const [error, setError] = useState('')
   const [abierta, setAbierta] = useState(false) // plegada: solo las VISIBLES primeras
-  const titulo = useRef(null)
-  const [orden, setOrden] = useState(null) // null = el orden del servidor (de más a menos urgente)
+  const titulo = useRef<HTMLElement>(null)
+  const [orden, setOrden] = useState<Orden | null>(null) // null = el orden del servidor (de más a menos urgente)
 
   useEffect(() => {
     api
-      .get('/alertas')
+      .get<Alerta[]>('/alertas')
       .then(({ data }) => setAlertas(data))
       .catch(() => setError('No se pudieron cargar las alertas.'))
   }, [])
@@ -67,7 +73,7 @@ export default function AlertasPanel() {
   if (!alertas) return null
 
   // Primer clic en una columna: ascendente; otro clic en la misma: descendente
-  function ordenarPor(campo) {
+  function ordenarPor(campo: CampoOrden) {
     setOrden(
       orden?.campo === campo && orden.sentido === 'asc'
         ? { campo, sentido: 'desc' }
@@ -82,7 +88,7 @@ export default function AlertasPanel() {
   // «Cerrar alertas» del fondo: pliega y devuelve el foco al título, para no perderse al final de la página
   function cerrar() {
     setAbierta(false)
-    titulo.current.focus()
+    titulo.current?.focus()
   }
 
   // Sin alertas no hay nada que desplegar: título normal y «Todo en orden»

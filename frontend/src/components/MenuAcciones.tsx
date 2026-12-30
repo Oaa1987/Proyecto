@@ -5,13 +5,25 @@ import { ChevronDown, Ellipsis } from 'lucide-react'
 // Botón "⋯" con un desplegable de acciones; con `texto`, es un botón con nombre ("Editar perfil ▾").
 // acciones: [{ texto, onClick }] o [{ texto, to }] para enlaces; peligro: true la pinta en rojo y separada.
 // etiqueta: nombre del botón "⋯" para el lector de pantalla (con texto no hace falta).
+type Accion = { texto: string; peligro?: boolean; onClick?: () => void; to?: string }
+
 // claseBoton: otro aspecto para el botón con texto (por ejemplo, el título de un panal del historial)
-export default function MenuAcciones({ etiqueta, texto, claseBoton, acciones }) {
+export default function MenuAcciones({
+  etiqueta,
+  texto,
+  claseBoton,
+  acciones,
+}: {
+  etiqueta?: string
+  texto?: string
+  claseBoton?: string
+  acciones: Accion[]
+}) {
   const [abierto, setAbierto] = useState(false)
   // Posición del desplegable respecto al botón, calculada al abrir para que nunca se salga de la pantalla
   const [izquierda, setIzquierda] = useState(0)
-  const contenedor = useRef(null)
-  const boton = useRef(null)
+  const contenedor = useRef<HTMLDivElement>(null)
+  const boton = useRef<HTMLButtonElement>(null)
   const idLista = useId()
 
   // Abierto, se cierra al pulsar fuera o con Esc (y el foco vuelve al botón)
@@ -19,15 +31,15 @@ export default function MenuAcciones({ etiqueta, texto, claseBoton, acciones }) 
     if (!abierto) {
       return
     }
-    function pulsarFuera(e) {
-      if (!contenedor.current.contains(e.target)) {
+    function pulsarFuera(e: PointerEvent) {
+      if (!contenedor.current?.contains(e.target as Node)) {
         setAbierto(false)
       }
     }
-    function teclaEsc(e) {
+    function teclaEsc(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         setAbierto(false)
-        boton.current.focus()
+        boton.current?.focus()
       }
     }
     document.addEventListener('pointerdown', pulsarFuera)
@@ -44,8 +56,8 @@ export default function MenuAcciones({ etiqueta, texto, claseBoton, acciones }) 
   // shortcut: se calcula al abrir; si la ventana cambia de tamaño con el menú abierto, no se recoloca
   function alternar() {
     if (!abierto) {
-      const boton = contenedor.current.getBoundingClientRect()
-      const zona = contenedor.current.closest('main')?.getBoundingClientRect() ?? {
+      const boton = contenedor.current!.getBoundingClientRect()
+      const zona = contenedor.current!.closest('main')?.getBoundingClientRect() ?? {
         left: 0,
         right: window.innerWidth,
       }
@@ -61,10 +73,10 @@ export default function MenuAcciones({ etiqueta, texto, claseBoton, acciones }) 
   }
 
   // El foco pasa al botón antes de la acción: si abre una ficha, al cerrarla el foco vuelve aquí
-  function elegir(accion) {
+  function elegir(accion: Accion) {
     setAbierto(false)
-    boton.current.focus()
-    accion.onClick()
+    boton.current?.focus()
+    accion.onClick?.()
   }
 
   const claseOpcion = 'flex min-h-12 w-full items-center px-4 text-left font-semibold hover:bg-pizarra/5'
@@ -75,7 +87,7 @@ export default function MenuAcciones({ etiqueta, texto, claseBoton, acciones }) 
       // w-fit: el menú se alinea con el botón aunque el contenedor sea un bloque (un título, por ejemplo)
       className="relative w-fit"
       // Al salir con el tabulador del menú, se cierra
-      onBlur={(e) => !contenedor.current.contains(e.relatedTarget) && setAbierto(false)}
+      onBlur={(e) => !contenedor.current?.contains(e.relatedTarget) && setAbierto(false)}
     >
       <button
         ref={boton}

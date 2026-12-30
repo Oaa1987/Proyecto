@@ -133,6 +133,19 @@ export interface Material {
   notas: string | null
 }
 
+export type NivelAlerta = 'alta' | 'media' | 'baja'
+
+/** Una alerta del panel (AlertaController, que no usa Resource: es un array) */
+export interface Alerta {
+  tipo: string
+  nivel: NivelAlerta
+  /** null en las que no son de una colmena (tareas, límites de la cuenta) */
+  apiario: string | null
+  colmena: string | null
+  texto: string
+  enlace: string
+}
+
 /** El modelo User tal cual (sin password ni remember_token, que están en $hidden) */
 export interface Usuario {
   id: number

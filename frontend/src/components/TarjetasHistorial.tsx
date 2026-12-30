@@ -1,15 +1,20 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
+import { isAxiosError } from 'axios'
 import api from '../api/client'
-import { mensajeDeError } from '../api/errores'
+import { mensajeDeError, type ErrorApi } from '../api/errores'
 import { estadosGenerales, formatearFecha, hoy, nivelesVarroa, temperamentos } from '../datos/revisiones'
 import { motivosTratamiento } from '../datos/tratamientos'
 import { coloresMarca, origenesReina } from '../datos/reinas'
 import { tiposAlimentacion, unidadesAlimentacion } from '../datos/alimentaciones'
+import type { Alimentacion, Reina, Revision, Tratamiento } from '../tipos'
 
 // Las tarjetas de cada tipo de registro en el historial de una colmena (HistorialColmena)
 
+/** Un registro que puede ser uno anotado sin conexión que sigue en la cola (api/cola.ts) */
+export type ConPendiente<T> = T & { pendiente?: true; error?: string }
+
 // Marca lo anotado sin conexión que aún no está en el servidor, o que el servidor ha rechazado
-function AvisoPendiente({ registro }) {
+function AvisoPendiente({ registro }: { registro: ConPendiente<object> }) {
   if (!registro.pendiente) return null
   return (
     <p className={`text-sm font-bold ${registro.error ? 'text-rojo' : 'text-gris'}`}>
@@ -19,7 +24,7 @@ function AvisoPendiente({ registro }) {
 }
 
 // Una revisión del historial. Solo muestra los datos que se anotaron
-export function TarjetaRevision({ revision }) {
+export function TarjetaRevision({ revision }: { revision: ConPendiente<Revision> }) {
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm">
       <p className="font-bold">{formatearFecha(revision.fecha)}</p>
@@ -42,23 +47,32 @@ export function TarjetaRevision({ revision }) {
 }
 
 // Pone fecha de fin a un tratamiento en curso (RF-22). Por defecto hoy, pero se puede elegir otro día
-function FinalizarTratamiento({ tratamiento, onFinalizado }) {
+function FinalizarTratamiento({
+  tratamiento,
+  onFinalizado,
+}: {
+  tratamiento: Tratamiento
+  onFinalizado: (tratamiento: Tratamiento) => void
+}) {
   const [fechaFin, setFechaFin] = useState(hoy())
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  async function finalizar(e) {
+  async function finalizar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError('')
     setCargando(true)
     try {
-      const { data } = await api.patch(`/tratamientos/${tratamiento.id}/finalizar`, { fecha_fin: fechaFin })
+      const { data } = await api.patch<Tratamiento>(`/tratamientos/${tratamiento.id}/finalizar`, {
+        fecha_fin: fechaFin,
+      })
       onFinalizado(data)
     } catch (err) {
       // 422: fecha no válida (viene en errors) o ya finalizado (solo en message)
+      const respuesta = isAxiosError(err) ? (err as ErrorApi).response : undefined
       setError(
-        err.response?.status === 422
-          ? (err.response.data.errors?.fecha_fin?.[0] ?? err.response.data.message)
+        respuesta?.status === 422
+          ? (respuesta.data.errors?.fecha_fin?.[0] ?? respuesta.data.message ?? '')
           : mensajeDeError(err),
       )
     } finally {
@@ -108,7 +122,14 @@ function FinalizarTratamiento({ tratamiento, onFinalizado }) {
 
 // Un tratamiento está "en curso" (RF-21) si no tiene fin o si su fin previsto aún no ha llegado.
 // Las fechas "2026-11-05" se comparan bien como texto
-export function TarjetaTratamiento({ tratamiento, onFinalizado }) {
+// onFinalizado: sin él (en el aviso de lo no enviado) no se ofrece finalizar
+export function TarjetaTratamiento({
+  tratamiento,
+  onFinalizado,
+}: {
+  tratamiento: ConPendiente<Tratamiento>
+  onFinalizado?: (tratamiento: Tratamiento) => void
+}) {
   const { fecha_inicio, fecha_fin } = tratamiento
   const enCurso = !fecha_fin || fecha_fin > hoy()
 
@@ -133,7 +154,7 @@ export function TarjetaTratamiento({ tratamiento, onFinalizado }) {
       {tratamiento.observaciones && <p className="mt-2 whitespace-pre-line">{tratamiento.observaciones}</p>}
 
       {/* Mientras está pendiente no existe en el servidor: no hay nada que finalizar */}
-      {enCurso && !tratamiento.pendiente && (
+      {enCurso && !tratamiento.pendiente && onFinalizado && (
         <FinalizarTratamiento tratamiento={tratamiento} onFinalizado={onFinalizado} />
       )}
     </li>
@@ -141,7 +162,7 @@ export function TarjetaTratamiento({ tratamiento, onFinalizado }) {
 }
 
 // Una alimentación del historial; la cantidad llega como "2.50" y se muestra como "2,5"
-export function TarjetaAlimentacion({ alimentacion }) {
+export function TarjetaAlimentacion({ alimentacion }: { alimentacion: ConPendiente<Alimentacion> }) {
   const { fecha, tipo, cantidad, unidad, observaciones } = alimentacion
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm">
@@ -157,15 +178,17 @@ export function TarjetaAlimentacion({ alimentacion }) {
 }
 
 // Una reina en el historial (RF-17 y RF-18)
-export function TarjetaReina({ reina }) {
+export function TarjetaReina({ reina }: { reina: Reina }) {
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm">
       <p className="font-bold">
         {reina.anio_nacimiento ? `Nacida en ${reina.anio_nacimiento}` : 'Año de nacimiento desconocido'}
       </p>
       <p className="text-sm text-gris">
-        {reina.marcada ? `Marcada en ${coloresMarca[reina.color_marca]?.toLowerCase()}` : 'Sin marcar'} ·
-        Origen: {origenesReina[reina.origen].toLowerCase()}
+        {reina.marcada && reina.color_marca
+          ? `Marcada en ${coloresMarca[reina.color_marca].toLowerCase()}`
+          : 'Sin marcar'}{' '}
+        · Origen: {origenesReina[reina.origen].toLowerCase()}
       </p>
       {reina.fecha_retirada && (
         <p className="text-sm text-gris">Sustituida el {formatearFecha(reina.fecha_retirada)}</p>

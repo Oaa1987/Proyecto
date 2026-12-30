@@ -1,24 +1,42 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CloudOff } from 'lucide-react'
-import { quitarDeCola } from '../api/cola'
+import { quitarDeCola, type RegistroPendiente } from '../api/cola'
+import type { Alimentacion, Revision, Tratamiento } from '../tipos'
+import type { usePendientes } from '../api/usePendientes'
 import Modal from './Modal'
 import { TarjetaAlimentacion, TarjetaRevision, TarjetaTratamiento } from './TarjetasHistorial'
 
-// La clave es el nombre de la lista en la ficha de la colmena
-const tipos = {
-  revisiones: { nombre: 'Revisión', tarjeta: (dato) => <TarjetaRevision revision={dato} /> },
-  tratamientos: { nombre: 'Tratamiento', tarjeta: (dato) => <TarjetaTratamiento tratamiento={dato} /> },
-  alimentaciones: { nombre: 'Alimentación', tarjeta: (dato) => <TarjetaAlimentacion alimentacion={dato} /> },
+// La clave es el nombre de la lista en la ficha de la colmena.
+// La cola guarda lo que se escribió en el formulario, con los mismos campos que el registro: de ahí los as
+const tipos: Record<string, { nombre: string; tarjeta: (dato: RegistroPendiente) => ReactNode }> = {
+  revisiones: {
+    nombre: 'Revisión',
+    tarjeta: (dato) => <TarjetaRevision revision={dato as unknown as Revision} />,
+  },
+  tratamientos: {
+    nombre: 'Tratamiento',
+    tarjeta: (dato) => <TarjetaTratamiento tratamiento={dato as unknown as Tratamiento} />,
+  },
+  alimentaciones: {
+    nombre: 'Alimentación',
+    tarjeta: (dato) => <TarjetaAlimentacion alimentacion={dato as unknown as Alimentacion} />,
+  },
 }
 
-const registros = (n) => `${n} ${n === 1 ? 'registro' : 'registros'}`
+const registros = (n: number) => `${n} ${n === 1 ? 'registro' : 'registros'}`
 // -mx-2: el texto del botón queda alineado con el resto aunque pase a la línea de abajo
 const claseBoton = '-mx-2 min-h-11 rounded-lg px-2 font-bold underline hover:bg-pizarra/5'
 
 // Franja sobre el contenido: avisa de que se ven datos de la copia y de lo que falta por enviar.
 // Los rechazados se descartan aquí y no en su tarjeta: si la colmena se borró, su ficha ya no se puede abrir
-export default function AvisoSinConexion({ userId, pendientes }) {
+export default function AvisoSinConexion({
+  userId,
+  pendientes,
+}: {
+  userId: number
+  pendientes: ReturnType<typeof usePendientes>
+}) {
   const [deCopia, setDeCopia] = useState(false)
   const [revisando, setRevisando] = useState(false)
   const rechazados = pendientes.filter(({ registro }) => registro.error)
@@ -26,12 +44,12 @@ export default function AvisoSinConexion({ userId, pendientes }) {
 
   // client.js avisa de si los datos han venido del servidor o de la copia
   useEffect(() => {
-    const alCambiar = (e) => setDeCopia(e.detail)
+    const alCambiar = (e: Event) => setDeCopia((e as CustomEvent<boolean>).detail)
     window.addEventListener('copia', alCambiar)
     return () => window.removeEventListener('copia', alCambiar)
   }, [])
 
-  function descartar(registro) {
+  function descartar(registro: RegistroPendiente) {
     quitarDeCola(userId, registro.id)
     window.dispatchEvent(new Event('pendientes')) // la ficha abierta deja de mostrarlo
     if (rechazados.length === 1) setRevisando(false)

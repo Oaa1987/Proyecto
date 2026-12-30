@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import celdas from '../assets/panal-celdas.svg'
 import { tiposAlimentacion } from '../datos/alimentaciones'
 import { estadosGenerales, formatearFecha } from '../datos/revisiones'
@@ -6,6 +6,8 @@ import Campo from './Campo'
 import Desplegable from './Desplegable'
 import MenuAcciones from './MenuAcciones'
 import { TarjetaAlimentacion, TarjetaReina, TarjetaRevision, TarjetaTratamiento } from './TarjetasHistorial'
+import type { ConPendiente } from './TarjetasHistorial'
+import type { Alimentacion, Colmena, Reina, Revision, Tratamiento } from '../tipos'
 
 // Mismo orden que los panales del historial
 const tiposHistorial = {
@@ -15,11 +17,28 @@ const tiposHistorial = {
   tratamiento: 'Tratamientos',
   alimentacion: 'Alimentación',
 }
+export type TipoHistorial = Exclude<keyof typeof tiposHistorial, 'todo'>
+
+/** Lo que tienen en común los registros de los cuatro panales */
+export type Registro = { id: number | string; pendiente?: true }
+export type OpcionHistorial = { dato: Registro; texto: string }
+
+// Lo que necesita cada panal para filtrar, ordenar y pintar sus registros.
+// Métodos y no propiedades flecha: así un Panal<Reina> vale como Panal<Registro> en la lista de los cuatro
+interface Panal<T extends Registro = Registro> {
+  tipo: TipoHistorial
+  titulo: string
+  vacio: string
+  datos: T[]
+  fecha(dato: T): string
+  resumen(dato: T): string
+  tarjeta(dato: T): ReactNode
+}
 
 // Cada tipo de dato va en su cuadro de panal, como los que se sacan de la colmena al revisarla.
 // La barra de arriba sobresale un poco por los lados: son las orejetas por donde se sujeta el cuadro
 // menu: el título convertido en botón que despliega corregir y borrar (no lo hay si el panal está vacío)
-function CuadroPanal({ titulo, menu, children }) {
+function CuadroPanal({ titulo, menu, children }: { titulo: string; menu: ReactNode; children: ReactNode }) {
   return (
     <section>
       <h3 className="mb-2 text-lg font-bold">{menu || titulo}</h3>
@@ -38,52 +57,61 @@ function CuadroPanal({ titulo, menu, children }) {
 // onFinalizado(tratamiento): un tratamiento en curso se acaba de finalizar.
 // onCorregirOBorrar(accion, tipo, opciones): se ha elegido "Corregir" o "Borrar" en el título de un panal;
 // opciones son sus registros visibles, [{ dato, texto }]. Los modales los pone la ficha
-export default function HistorialColmena({ colmena, onFinalizado, onCorregirOBorrar }) {
+export default function HistorialColmena({
+  colmena,
+  onFinalizado,
+  onCorregirOBorrar,
+}: {
+  colmena: Colmena
+  onFinalizado: (tratamiento: Tratamiento) => void
+  onCorregirOBorrar: (accion: 'corregir' | 'borrar', tipo: TipoHistorial, opciones: OpcionHistorial[]) => void
+}) {
   const [filtroTipo, setFiltroTipo] = useState('todo')
   const [desde, setDesde] = useState('')
   const [hasta, setHasta] = useState('')
 
   // RF-27: un panal por tipo de dato, cada uno de lo más reciente a lo más antiguo.
   // fecha: el campo por el que se filtra y se ordena cada tipo
-  const panales = [
+  const todos: Panal[] = [
     {
       tipo: 'reina',
       titulo: 'Reinas',
       vacio: 'No hay reinas registradas.',
-      datos: colmena.reinas,
+      datos: colmena.reinas ?? [],
       // La API ya manda created_at sin hora ("2026-11-05"), así que se compara tal cual con "Desde" y "Hasta"
       fecha: (dato) => dato.created_at,
       resumen: (dato) => (dato.anio_nacimiento ? `nacida en ${dato.anio_nacimiento}` : 'año desconocido'),
       tarjeta: (dato) => <TarjetaReina key={dato.id} reina={dato} />,
-    },
+    } satisfies Panal<Reina>,
     {
       tipo: 'revision',
       titulo: 'Revisiones',
       vacio: 'No hay revisiones registradas.',
-      datos: colmena.revisiones,
+      datos: colmena.revisiones ?? [],
       fecha: (dato) => dato.fecha,
       resumen: (dato) => `estado ${estadosGenerales[dato.estado_general].toLowerCase()}`,
       tarjeta: (dato) => <TarjetaRevision key={dato.id} revision={dato} />,
-    },
+    } satisfies Panal<ConPendiente<Revision>>,
     {
       tipo: 'tratamiento',
       titulo: 'Tratamientos',
       vacio: 'No hay tratamientos registrados.',
-      datos: colmena.tratamientos,
+      datos: colmena.tratamientos ?? [],
       fecha: (dato) => dato.fecha_inicio,
       resumen: (dato) => dato.producto,
       tarjeta: (dato) => <TarjetaTratamiento key={dato.id} tratamiento={dato} onFinalizado={onFinalizado} />,
-    },
+    } satisfies Panal<ConPendiente<Tratamiento>>,
     {
       tipo: 'alimentacion',
       titulo: 'Alimentación',
       vacio: 'No hay alimentaciones registradas.',
-      datos: colmena.alimentaciones,
+      datos: colmena.alimentaciones ?? [],
       fecha: (dato) => dato.fecha,
       resumen: (dato) => tiposAlimentacion[dato.tipo],
       tarjeta: (dato) => <TarjetaAlimentacion key={dato.id} alimentacion={dato} />,
-    },
+    } satisfies Panal<ConPendiente<Alimentacion>>,
   ]
+  const panales = todos
     .filter((panal) => filtroTipo === 'todo' || panal.tipo === filtroTipo)
     .map((panal) => ({
       ...panal,

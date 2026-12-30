@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { CircleUser, Hexagon, House, LogOut, ShieldCheck, Sparkles, Warehouse } from 'lucide-react'
 import { usePendientes } from '../api/usePendientes'
@@ -33,7 +33,7 @@ const seccionesAdmin = [
 ]
 
 // Paisaje de fondo de cada página, al pie del contenido. Para otra página, otra línea
-const fondos = {
+const fondos: Record<string, string> = {
   '/': fondoPanel,
   '/apiarios': fondoApiarios,
   '/base': fondoApiarios,
@@ -46,7 +46,9 @@ const sinFondoEnMovil = ['/asistente-ia']
 // Estructura de las páginas con sesión iniciada: cabecera, menú y, en <Outlet />, la página
 // de la ruta actual. En móvil el menú va abajo, al alcance del pulgar; desde 768 px, a la izquierda
 export default function EstructuraApp() {
-  const { user, logout } = useAuth()
+  const { user: conSesion, logout } = useAuth()
+  // ! : esta estructura solo se pinta dentro de <RutaPrivada>, que ya exige sesión
+  const user = conSesion!
   const { pathname } = useLocation()
   const pendientes = usePendientes(user.id)
   const [confirmarSalida, setConfirmarSalida] = useState(false)
@@ -193,7 +195,7 @@ export default function EstructuraApp() {
             // En pantallas estrechas el dibujo no cabe y se recorta: se ve su parte derecha, donde están
             // MaIA, el gráfico del panel y el sol. En el móvil, más grande para que no quede diminuto
             // La imagen va en una variable CSS: así cada tamaño de pantalla decide si la usa
-            style={fondo ? { '--fondo': `url("${fondo}")` } : undefined}
+            style={fondo ? ({ '--fondo': `url("${fondo}")` } as CSSProperties) : undefined}
           >
             {/* min-h-full + flex-1: el pie móvil queda al fondo y no salta cuando llegan los datos */}
             <div className="flex min-h-full flex-col">
