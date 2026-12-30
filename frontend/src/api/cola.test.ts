@@ -10,22 +10,26 @@ import {
   registrosDeCola,
   seEncola,
   textoDeCola,
-} from './cola.js'
+} from './cola.ts'
 
-// localStorage de mentira, en memoria
+// localStorage de mentira, en memoria. as Storage: solo tiene los tres métodos que usa cola.ts
 beforeEach(() => {
-  const guardado = new Map()
+  const guardado = new Map<string, string>()
   globalThis.localStorage = {
     getItem: (clave) => guardado.get(clave) ?? null,
     setItem: (clave, valor) => void guardado.set(clave, valor),
     removeItem: (clave) => void guardado.delete(clave),
-  }
+  } as Storage
 })
 
 const ruta = '/colmenas/7/revisiones'
-const ficha = { id: 7, revisiones: [{ id: 1 }] }
-const ids = (userId) => conPendientes(userId, '/colmenas/7', ficha).revisiones.map(({ id }) => id)
-const fallo = (status, data) => Object.assign(new Error(), { response: status && { status, data } })
+const ficha: { id: number; revisiones: { id: number | string; error?: string }[] } = {
+  id: 7,
+  revisiones: [{ id: 1 }],
+}
+const ids = (userId: number) => conPendientes(userId, '/colmenas/7', ficha).revisiones.map(({ id }) => id)
+const fallo = (status?: number, data?: unknown) =>
+  Object.assign(new Error(), { response: status && { status, data } })
 
 test('solo se encolan las revisiones, tratamientos y alimentaciones nuevos de una colmena', () => {
   for (const alta of [ruta, '/colmenas/7/tratamientos', '/colmenas/7/alimentaciones']) {
@@ -69,7 +73,7 @@ test('lo encolado sale en la ficha de su colmena, y solo a su usuario', () => {
 test('se envía en orden y sale de la cola, sin perder lo anotado mientras tanto', async () => {
   encolar(1, ruta, { envio_id: 'a' })
   encolar(1, ruta, { envio_id: 'b' })
-  const enviados = []
+  const enviados: string[] = []
   const cambio = await enviarCola(1, async ({ datos }) => {
     if (enviados.length === 0) encolar(1, ruta, { envio_id: 'c' })
     enviados.push(datos.envio_id)
@@ -104,7 +108,7 @@ test('sin red, con la sesión caducada o con demasiadas peticiones se para y no 
 
 test('lo rechazado se conserva con su motivo, no se repite y no frena al resto', async () => {
   for (const id of ['a', 'b', 'c', 'd']) encolar(1, ruta, { envio_id: id })
-  const respuestas = {
+  const respuestas: Record<string, Error> = {
     a: fallo(422, { errors: { fecha: ['La fecha no es válida.'] } }),
     b: fallo(404),
     c: fallo(500),
@@ -123,13 +127,13 @@ test('lo rechazado se conserva con su motivo, no se repite y no frena al resto',
     ],
   )
 
-  const repetidos = []
+  const repetidos: string[] = []
   await enviarCola(1, async ({ datos }) => void repetidos.push(datos.envio_id))
   assert.deepEqual(repetidos, ['c'])
 })
 
 test('descartar quita solo ese registro y avisa a quien muestra la cola', () => {
-  globalThis.window = new EventTarget()
+  globalThis.window = new EventTarget() as Window & typeof globalThis
   encolar(1, ruta, { envio_id: 'a' })
   encolar(1, '/colmenas/8/tratamientos', { envio_id: 'b' })
   let avisos = 0
