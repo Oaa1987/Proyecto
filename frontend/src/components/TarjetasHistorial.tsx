@@ -97,7 +97,7 @@ function FinalizarTratamiento({
           onChange={(e) => setFechaFin(e.target.value)}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `fecha-fin-${tratamiento.id}-error` : undefined}
-          className="mt-1 block min-h-12 rounded-lg border border-borde-control bg-white px-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra aria-[invalid=true]:border-rojo"
+          className="mt-1 block min-h-12 rounded-lg border border-borde-control bg-white px-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra aria-invalid:border-rojo"
         />
       </div>
       <button

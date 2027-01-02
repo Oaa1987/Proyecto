@@ -140,7 +140,7 @@ export default function FormularioReina({
         <button
           type="submit"
           disabled={cargando}
-          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-13"
         >
           {cargando ? 'Guardando…' : 'Guardar reina'}
         </button>
@@ -149,7 +149,7 @@ export default function FormularioReina({
           <button
             type="button"
             onClick={onCancelar}
-            className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-[52px]"
+            className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-13"
           >
             Cancelar
           </button>

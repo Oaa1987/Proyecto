@@ -445,14 +445,14 @@ export default function FichaApiario() {
               <button
                 type="button"
                 onClick={cerrarModal}
-                className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-[52px]"
+                className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-13"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={borrando}
-                className="min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+                className="min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60 md:min-h-13"
               >
                 {borrando ? 'Eliminando…' : 'Eliminar apiario'}
               </button>

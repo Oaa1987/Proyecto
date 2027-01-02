@@ -137,7 +137,7 @@ export default function FormularioAlimentacion<R = Alimentacion>({
           onChange={cambiar}
           aria-invalid={errores.observaciones ? true : undefined}
           aria-describedby={errores.observaciones ? 'observaciones-alimentacion-error' : undefined}
-          className="mt-1 block w-full rounded-lg border border-borde-control bg-white p-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra aria-[invalid=true]:border-rojo"
+          className="mt-1 block w-full rounded-lg border border-borde-control bg-white p-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra aria-invalid:border-rojo"
         />
         {errores.observaciones && (
           <p id="observaciones-alimentacion-error" className="mt-1 text-sm font-semibold text-rojo">
@@ -159,7 +159,7 @@ export default function FormularioAlimentacion<R = Alimentacion>({
         <button
           type="submit"
           disabled={cargando}
-          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-13"
         >
           {cargando ? 'Guardando…' : 'Guardar alimentación'}
         </button>
@@ -169,7 +169,7 @@ export default function FormularioAlimentacion<R = Alimentacion>({
           <button
             type="button"
             onClick={onCancelar}
-            className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-[52px]"
+            className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-13"
           >
             Cancelar
           </button>

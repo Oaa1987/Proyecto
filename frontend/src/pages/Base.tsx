@@ -108,7 +108,7 @@ export default function Base() {
           ref={botonNuevo}
           type="button"
           onClick={() => abrir({ accion: 'crear' })}
-          className="flex min-h-12 shrink-0 items-center gap-2 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 md:min-h-[52px]"
+          className="flex min-h-12 shrink-0 items-center gap-2 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 md:min-h-13"
         >
           <Plus size={20} aria-hidden="true" />
           Nuevo material
@@ -243,7 +243,7 @@ export default function Base() {
             <button
               type="button"
               onClick={() => setModal(null)}
-              className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-[52px]"
+              className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-13"
             >
               Cancelar
             </button>
@@ -251,7 +251,7 @@ export default function Base() {
               type="button"
               onClick={() => borrar(modal.material)}
               disabled={guardando !== null}
-              className="min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+              className="min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60 md:min-h-13"
             >
               Borrar
             </button>

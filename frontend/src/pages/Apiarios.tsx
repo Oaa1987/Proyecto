@@ -32,7 +32,7 @@ export default function Apiarios() {
         <button
           type="button"
           onClick={() => setCreando(true)}
-          className="flex min-h-12 shrink-0 items-center gap-2 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 md:min-h-[52px]"
+          className="flex min-h-12 shrink-0 items-center gap-2 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 md:min-h-13"
         >
           <Plus size={20} aria-hidden="true" />
           Nuevo apiario

@@ -200,7 +200,7 @@ export default function Registro() {
         <button
           type="submit"
           disabled={cargando}
-          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-13"
         >
           {cargando ? 'Creando la cuenta…' : 'Crear cuenta'}
         </button>

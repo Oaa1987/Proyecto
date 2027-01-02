@@ -7,7 +7,7 @@ export type EventoCampo = ChangeEvent<HTMLInputElement | HTMLTextAreaElement | H
 const claseInput =
   'mt-1 block w-full min-h-12 rounded-lg border border-borde-control bg-white px-3 text-base text-pizarra ' +
   'focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra ' +
-  'aria-[invalid=true]:border-rojo'
+  'aria-invalid:border-rojo'
 
 // Campo de formulario con su etiqueta, un texto de ayuda opcional y su mensaje de error.
 // Si es de contraseña, añade un botón para mostrarla (útil con guantes o con sol en la pantalla).

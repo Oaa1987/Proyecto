@@ -22,7 +22,7 @@ class ErrorDeCarga extends Component<{ children: ReactNode }, { fallo: boolean }
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="mt-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 md:min-h-[52px]"
+          className="mt-4 min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 md:min-h-13"
         >
           Recargar la página
         </button>

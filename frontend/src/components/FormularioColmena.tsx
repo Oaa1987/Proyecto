@@ -41,7 +41,7 @@ function codigosQueSeCrean(codigo: string, cantidad: number | string): string {
 
 const claseControl =
   'mt-1 block w-full min-h-12 rounded-lg border border-borde-control bg-white px-3 text-base text-pizarra ' +
-  'focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra aria-[invalid=true]:border-rojo'
+  'focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra aria-invalid:border-rojo'
 
 // Alta y edición de una colmena: quien lo usa decide a qué ruta se envía con enviar.
 // R: lo que devuelve la API (al crear, la lista de colmenas nuevas; al editar, la colmena)
@@ -186,7 +186,7 @@ export default function FormularioColmena<R>({
           onChange={cambiar}
           aria-invalid={errores.notas ? true : undefined}
           aria-describedby={errores.notas ? 'notas-error' : undefined}
-          className="mt-1 block w-full rounded-lg border border-borde-control bg-white p-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra aria-[invalid=true]:border-rojo"
+          className="mt-1 block w-full rounded-lg border border-borde-control bg-white p-3 text-base text-pizarra focus:border-miel focus:outline-none focus:ring-2 focus:ring-pizarra aria-invalid:border-rojo"
         />
         {errores.notas && (
           <p id="notas-error" className="mt-1 text-sm font-semibold text-rojo">
@@ -208,7 +208,7 @@ export default function FormularioColmena<R>({
         <button
           type="submit"
           disabled={cargando}
-          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+          className="min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-13"
         >
           {cargando ? 'Guardando…' : textoBoton}
         </button>
@@ -217,7 +217,7 @@ export default function FormularioColmena<R>({
           <button
             type="button"
             onClick={onCancelar}
-            className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-[52px]"
+            className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-13"
           >
             Cancelar
           </button>

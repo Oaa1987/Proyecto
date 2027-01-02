@@ -9,9 +9,9 @@ import api from '../api/client'
 import { formatearFecha } from '../datos/revisiones'
 
 const claseBotonPrincipal =
-  'min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-[52px]'
+  'min-h-12 rounded-lg bg-miel px-4 font-bold text-pizarra hover:brightness-95 disabled:opacity-60 md:min-h-13'
 const claseBotonCancelar =
-  'min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-[52px]'
+  'min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5 md:min-h-13'
 
 // Datos de la cuenta, solo para leer. Salen del usuario de la sesión: al guardar cambios se actualizan solos
 function DatosCuenta() {
@@ -283,7 +283,7 @@ function EliminarCuenta({ onCancelar }: Pick<PropsFicha, 'onCancelar'>) {
         <button
           type="submit"
           disabled={cargando}
-          className="min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60 md:min-h-[52px]"
+          className="min-h-12 rounded-lg bg-rojo px-4 font-bold text-white hover:brightness-95 disabled:opacity-60 md:min-h-13"
         >
           {cargando ? 'Eliminando…' : 'Eliminar mi cuenta'}
         </button>
