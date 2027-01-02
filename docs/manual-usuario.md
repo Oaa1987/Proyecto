@@ -432,7 +432,7 @@ MaIA solo contesta dudas de apicultura. Si preguntas otra cosa, responde **en ro
 
 ### Qué datos ve MaIA
 
-Para proponer tareas y para contestar, MaIA recibe los datos de tus apiarios y colmenas (nombres, colmenas, revisiones, tratamientos…), pero **nunca tu nombre, tu email ni la ubicación de tus apiarios**. Tampoco ve el inventario de la Base, así que no puede decirte cuánto material te queda.
+Para proponer tareas y para contestar, MaIA recibe los datos de tus apiarios y colmenas (nombres, colmenas, revisiones, tratamientos…), pero **nunca tu nombre, tu email ni la ubicación de tus apiarios**. Al contestar tus preguntas también ve el inventario de la Base (cada material, cuánto queda y su aviso, sin tus notas), así que puedes preguntarle, por ejemplo, «¿cuántos botes de 500 g me quedan?». Para proponer tareas no lo usa.
 
 Las respuestas las genera una inteligencia artificial y son **orientativas**: pueden contener errores. Para decisiones sanitarias, consulta con tu veterinario o tu asociación.
 

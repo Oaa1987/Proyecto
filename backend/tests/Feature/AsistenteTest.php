@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Apiario;
 use App\Models\Colmena;
+use App\Models\Material;
 use App\Models\User;
 use App\Services\AsistenteIAService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -170,6 +171,29 @@ class AsistenteTest extends TestCase
                 && ! str_contains($contexto, 'AJENA-99')
                 && ! str_contains($contexto, $user->email)
                 && ! str_contains($contexto, 'Ribeira Sacra');
+        });
+    }
+
+    public function test_la_ia_recibe_mi_inventario_sin_notas_pero_no_el_de_otros(): void
+    {
+        config(['services.openrouter.key' => 'clave-de-prueba']);
+        Http::fake(['*' => Http::response(['choices' => [['message' => ['content' => 'Vale.']]]])]);
+
+        $user = User::factory()->create();
+        Material::factory()->for($user)->create(['nombre' => 'Botes de cristal', 'cantidad' => 40, 'notas' => 'En el garaje']);
+        Material::factory()->create(['nombre' => 'Material ajeno']); // de otro usuario
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/asistente', ['pregunta' => '¿Cuántos botes me quedan?'])
+            ->assertOk();
+
+        Http::assertSent(function (Request $peticion): bool {
+            $contexto = $peticion['messages'][0]['content'];
+
+            return str_contains($contexto, 'Botes de cristal')
+                && str_contains($contexto, '"cantidad":40')
+                && ! str_contains($contexto, 'En el garaje')
+                && ! str_contains($contexto, 'Material ajeno');
         });
     }
 

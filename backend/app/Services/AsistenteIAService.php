@@ -20,7 +20,9 @@ class AsistenteIAService
         .'Solo respondes dudas de apicultura; si te preguntan otra cosa, empieza tu respuesta exactamente con '
         .'"Lo siento, pero solo puedo ayudarte con dudas de apicultura." y no contestes a lo que te han preguntado. '
         .'Al final tienes los datos del usuario en JSON: sus apiarios y colmenas, con la última revisión, '
-        .'los tratamientos en curso y la última alimentación de cada una. Si te preguntan por ellos, responde solo '
+        .'los tratamientos en curso y la última alimentación de cada una; y después, el inventario de su material guardado '
+        .'(la Base: la cantidad de cada material y "minimo", la cantidad a la que quiere el aviso "Queda poco", o null si no tiene aviso). '
+        .'Si te preguntan por ellos, responde solo '
         .'con esos datos, sin inventar colmenas, fechas ni cifras. Nombra cada colmena por su código y su apiario, nunca por su id. '
         .'Si la respuesta depende de la zona o de la época del año, indícalo. '
         .'Para tratamientos veterinarios, recuerda que hay que seguir la etiqueta del producto y la normativa.';
@@ -361,5 +363,17 @@ class AsistenteIAService
             ->get();
 
         return $apiarios->toJson(JSON_UNESCAPED_UNICODE);
+    }
+
+    /**
+     * Inventario de la Base para que la IA responda sobre el material que le queda.
+     * Sin las notas: son texto libre y pueden decir dónde se guarda el material.
+     */
+    public function inventarioDe(User $user): string
+    {
+        return $user->materiales()
+            ->orderBy('nombre')->orderBy('medida')
+            ->get(['grupo', 'nombre', 'medida', 'cantidad', 'minimo'])
+            ->toJson(JSON_UNESCAPED_UNICODE);
     }
 }
