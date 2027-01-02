@@ -58,6 +58,20 @@ class MovimientosMaterialTest extends TestCase
         $this->assertSame([], $this->historialDe($material));
     }
 
+    public function test_editar_material_tiene_limite_por_minuto(): void
+    {
+        $material = Material::factory()->create(['cantidad' => 0]);
+        $datos = $material->only(['grupo', 'nombre', 'medida']);
+        $this->actingAs($material->user, 'sanctum');
+
+        for ($i = 1; $i <= 60; $i++) {
+            $this->putJson("/api/materiales/{$material->id}", [...$datos, 'cantidad' => $i])->assertOk();
+        }
+
+        $this->putJson("/api/materiales/{$material->id}", [...$datos, 'cantidad' => 99])->assertTooManyRequests();
+        $this->assertSame(60, $material->movimientos()->count());
+    }
+
     public function test_origen_solo_admite_ajuste(): void
     {
         $material = Material::factory()->create();

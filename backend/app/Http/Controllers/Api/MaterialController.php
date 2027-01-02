@@ -40,16 +40,22 @@ class MaterialController extends Controller
 
     public function update(UpdateMaterialRequest $request, Material $material): MaterialResource
     {
-        $antes = $material->cantidad;
-        $material->update($request->safe()->except('origen'));
+        // Releer con bloqueo: si un envasado llega a la vez, espera y el historial no se descuadra
+        $material = DB::transaction(function () use ($request, $material): Material {
+            $material = Material::query()->lockForUpdate()->findOrFail($material->getKey());
+            $antes = $material->cantidad;
+            $material->update($request->safe()->except('origen'));
 
-        if ($material->wasChanged('cantidad')) {
-            $material->movimientos()->create([
-                'cambio' => $material->cantidad - $antes,
-                'cantidad_final' => $material->cantidad,
-                'motivo' => $request->validated('origen') === 'ajuste' ? 'ajuste' : 'edicion',
-            ]);
-        }
+            if ($material->wasChanged('cantidad')) {
+                $material->movimientos()->create([
+                    'cambio' => $material->cantidad - $antes,
+                    'cantidad_final' => $material->cantidad,
+                    'motivo' => $request->validated('origen') === 'ajuste' ? 'ajuste' : 'edicion',
+                ]);
+            }
+
+            return $material;
+        });
 
         return MaterialResource::make($material);
     }

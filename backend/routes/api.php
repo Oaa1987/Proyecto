@@ -108,7 +108,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/materiales/{material}/movimientos', [MaterialController::class, 'movimientos']);
         Route::post('/materiales/envasar', [MaterialController::class, 'envasar'])->middleware('throttle:30,1,envasar');
         // Inventario de la Base. parameters(): Laravel saca el singular en inglés y lo llamaría {materiale}
-        Route::apiResource('materiales', MaterialController::class)->except('show')->parameters(['materiales' => 'material']);
+        Route::apiResource('materiales', MaterialController::class)->except('show')->parameters(['materiales' => 'material'])
+            ->middlewareFor('update', 'throttle:60,1,materiales'); // cada cambio de cantidad escribe en el historial
     });
 
     // Zona de administración: el Gate "administrar" (AppServiceProvider) da 403 a quien no es admin

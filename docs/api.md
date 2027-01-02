@@ -35,6 +35,7 @@ Los dos pueden gestionar su propia cuenta.
 | `ia` | 10 por minuto | preguntar a MaIA, interpretar revisiones dictadas y generar tareas (cada llamada cuesta dinero) |
 | `borrar-apiario` | 6 por minuto | borrar un apiario (pide la contraseña) |
 | `admin-borrar` | 6 por minuto | el admin borra una cuenta (pide su contraseña) |
+| `materiales` | 60 por minuto | corregir un material de la Base (cada cambio de cantidad escribe en el historial) |
 
 **Formato de las respuestas.** Los datos de la gestión apícola salen por API Resources (`app/Http/Resources/`): cada uno elige los campos que se devuelven, sin `user_id` ni `updated_at`. El objeto va sin envoltorio `{ data: ... }` y las fechas van como `AAAA-MM-DD`.
 
@@ -140,7 +141,7 @@ Los tres `POST /colmenas/{colmena}/…` de revisiones, tratamientos y alimentaci
 |---|---|---|---|
 | GET | `/materiales` | — | Inventario del usuario, por nombre y medida |
 | POST | `/materiales` | — | Añade un material (y anota el movimiento `alta`): `grupo` (`colmenar` o `envasado`), `nombre` (hasta 100 caracteres), `medida` (opcional, hasta 50), `cantidad` (entero de 0 a 999999), `minimo` (opcional, entero de 0 a 999999: con `cantidad` igual o menor, el frontend avisa de que queda poco), `precio` (opcional, euros por unidad, de 0 a 999999.99 con 2 decimales como mucho; se devuelve como texto, `"0.35"`), `proveedor` (opcional, hasta 100) y `notas` (opcional, hasta 2000). Si el usuario ya tiene uno con el mismo nombre y medida, 422 |
-| PUT / PATCH | `/materiales/{material}` | — | Corrige un material. Se envían todos los campos, también para cambiar solo la cantidad; `origen: "ajuste"` (opcional, lo mandan los botones −/+) para que el historial lo anote como ajuste y no como corrección. Si cambia la cantidad, se anota un movimiento |
+| PUT / PATCH | `/materiales/{material}` | — | Corrige un material. Se envían todos los campos, también para cambiar solo la cantidad; `origen: "ajuste"` (opcional, lo mandan los botones −/+) para que el historial lo anote como ajuste y no como corrección. Si cambia la cantidad, se anota un movimiento (en una transacción que bloquea la fila, para no descuadrarse con un envasado a la vez). Límite: 60 por minuto |
 | GET | `/materiales/{material}/movimientos` | — | Historial del material: los 50 últimos cambios de cantidad, del más reciente al más antiguo (`id`, `cambio` con signo, `cantidad_final`, `motivo`: `alta`, `ajuste`, `envasado` o `edicion`, y `fecha`). Material de otro, 404 |
 | DELETE | `/materiales/{material}` | — | Borra un material (y su historial) |
 | PUT | `/materiales/avisos` | — | Activa o desactiva el correo de los lunes con el material bajo (`activos: true/false`). Devuelve `{ "avisos_base": true/false }` |
