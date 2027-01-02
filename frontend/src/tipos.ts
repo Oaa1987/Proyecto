@@ -130,6 +130,9 @@ export interface Material {
   cantidad: number
   /** null = nunca avisa de «Queda poco» */
   minimo: number | null
+  /** Euros por unidad, como texto con 2 decimales («0.35») */
+  precio: string | null
+  proveedor: string | null
   notas: string | null
 }
 

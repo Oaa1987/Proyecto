@@ -58,7 +58,7 @@ class MaterialTest extends TestCase
             ->assertOk()
             ->assertJsonCount(2)
             ->assertJsonPath('1.id', $tapas->id)
-            ->assertExactJsonStructure([['id', 'grupo', 'nombre', 'medida', 'cantidad', 'minimo', 'notas'], ['id', 'grupo', 'nombre', 'medida', 'cantidad', 'minimo', 'notas']])
+            ->assertExactJsonStructure([['id', 'grupo', 'nombre', 'medida', 'cantidad', 'minimo', 'precio', 'proveedor', 'notas'], ['id', 'grupo', 'nombre', 'medida', 'cantidad', 'minimo', 'precio', 'proveedor', 'notas']])
             ->assertJsonPath('0.id', $bote->id)
             ->assertJsonPath('0.cantidad', 40);
     }
@@ -69,12 +69,14 @@ class MaterialTest extends TestCase
         $otro = User::factory()->create();
 
         $this->actingAs($user, 'sanctum')
-            ->postJson('/api/materiales', $this->datos(['user_id' => $otro->id, 'minimo' => 5]))
+            ->postJson('/api/materiales', $this->datos(['user_id' => $otro->id, 'minimo' => 5, 'precio' => 0.35, 'proveedor' => 'Apícola Sierra']))
             ->assertCreated()
             ->assertJsonPath('nombre', 'Cuadros')
-            ->assertJsonPath('minimo', 5);
+            ->assertJsonPath('minimo', 5)
+            ->assertJsonPath('precio', '0.35')
+            ->assertJsonPath('proveedor', 'Apícola Sierra');
 
-        $this->assertDatabaseHas('materiales', ['user_id' => $user->id, 'nombre' => 'Cuadros', 'cantidad' => 10, 'minimo' => 5]);
+        $this->assertDatabaseHas('materiales', ['user_id' => $user->id, 'nombre' => 'Cuadros', 'cantidad' => 10, 'minimo' => 5, 'proveedor' => 'Apícola Sierra']);
         $this->assertSame(0, $otro->materiales()->count());
     }
 
@@ -104,6 +106,11 @@ class MaterialTest extends TestCase
             'grupo inventado' => ['grupo', 'cocina'],
             'sin nombre' => ['nombre', ''],
             'medida que no es texto' => ['medida', ['Layens']],
+            'precio negativo' => ['precio', -1],
+            'precio con tres decimales' => ['precio', 0.355],
+            'precio que no cabe' => ['precio', 1000000],
+            'precio que no es número' => ['precio', 'barato'],
+            'proveedor demasiado largo' => ['proveedor', str_repeat('a', 101)],
         ];
     }
 
@@ -221,6 +228,6 @@ class MaterialTest extends TestCase
      */
     private function datos(array $cambios = []): array
     {
-        return [...['grupo' => 'colmenar', 'nombre' => 'Cuadros', 'medida' => null, 'cantidad' => 10, 'minimo' => null, 'notas' => null], ...$cambios];
+        return [...['grupo' => 'colmenar', 'nombre' => 'Cuadros', 'medida' => null, 'cantidad' => 10, 'minimo' => null, 'precio' => null, 'proveedor' => null, 'notas' => null], ...$cambios];
     }
 }

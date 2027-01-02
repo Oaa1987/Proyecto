@@ -22,6 +22,8 @@ const nombreCompleto = ({ nombre, medida }: Material) => (medida ? `${nombre} ${
 const porNombre = (a: Material, b: Material) =>
   nombreCompleto(a).localeCompare(nombreCompleto(b), 'es', { numeric: true })
 
+const euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })
+
 // Sin mínimo (null) nunca avisa
 const quedaPoco = ({ cantidad, minimo }: Material) => minimo !== null && cantidad <= minimo
 
@@ -92,6 +94,13 @@ export default function Base() {
     }
   }
 
+  // Solo cuentan los materiales con precio
+  const conPrecio = materiales.filter(({ precio }) => precio !== null)
+  const valorInventario = conPrecio.reduce(
+    (total, { cantidad, precio }) => total + cantidad * Number(precio),
+    0,
+  )
+
   const mensajeError = (
     <p
       role="alert"
@@ -129,6 +138,16 @@ export default function Base() {
         </p>
       )}
       {modal?.accion !== 'borrar' && mensajeError}
+
+      {!cargando && conPrecio.length > 0 && (
+        <p className="mb-4 rounded-xl bg-white p-4 shadow-sm">
+          Valor del inventario:{' '}
+          <strong className="text-lg tabular-nums">{euros.format(valorInventario)}</strong>
+          {conPrecio.length < materiales.length && (
+            <span className="block text-sm text-gris">Solo cuenta el material que tiene precio.</span>
+          )}
+        </p>
+      )}
 
       {!cargando && !errorCarga && (
         <div className="grid items-start gap-6 xl:grid-cols-2">
@@ -173,6 +192,16 @@ export default function Base() {
                           {quedaPoco(material) && (
                             <p className="mt-1 inline-block rounded-md bg-miel-claro px-2 py-0.5 text-sm font-bold text-miel-oscuro">
                               Queda poco (aviso en {material.minimo})
+                            </p>
+                          )}
+                          {(material.precio !== null || material.proveedor) && (
+                            <p className="text-sm">
+                              {[
+                                material.precio !== null && euros.format(Number(material.precio)),
+                                material.proveedor,
+                              ]
+                                .filter(Boolean)
+                                .join(' · ')}
                             </p>
                           )}
                           {material.notas && (

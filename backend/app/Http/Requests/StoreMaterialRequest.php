@@ -32,6 +32,9 @@ class StoreMaterialRequest extends FormRequest
             'medida' => ['nullable', 'string', 'max:50'],
             'cantidad' => ['required', 'integer', 'min:0', 'max:999999'],
             'minimo' => ['nullable', 'integer', 'min:0', 'max:999999'],
+            // Lo que cabe en decimal(8,2)
+            'precio' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:999999.99'],
+            'proveedor' => ['nullable', 'string', 'max:100'],
             'notas' => ['nullable', 'string', 'max:2000'],
         ];
     }

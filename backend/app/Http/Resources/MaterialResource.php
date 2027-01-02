@@ -27,6 +27,8 @@ class MaterialResource extends JsonResource
             'medida' => $this->medida,
             'cantidad' => $this->cantidad,
             'minimo' => $this->minimo,
+            'precio' => $this->precio,
+            'proveedor' => $this->proveedor,
             'notas' => $this->notas,
         ];
     }

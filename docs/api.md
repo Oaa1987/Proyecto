@@ -139,7 +139,7 @@ Los tres `POST /colmenas/{colmena}/…` de revisiones, tratamientos y alimentaci
 | Método | Ruta | Límite | Qué hace |
 |---|---|---|---|
 | GET | `/materiales` | — | Inventario del usuario, por nombre y medida |
-| POST | `/materiales` | — | Añade un material: `grupo` (`colmenar` o `envasado`), `nombre` (hasta 100 caracteres), `medida` (opcional, hasta 50), `cantidad` (entero de 0 a 999999), `minimo` (opcional, entero de 0 a 999999: con `cantidad` igual o menor, el frontend avisa de que queda poco) y `notas` (opcional, hasta 2000). Si el usuario ya tiene uno con el mismo nombre y medida, 422 |
+| POST | `/materiales` | — | Añade un material: `grupo` (`colmenar` o `envasado`), `nombre` (hasta 100 caracteres), `medida` (opcional, hasta 50), `cantidad` (entero de 0 a 999999), `minimo` (opcional, entero de 0 a 999999: con `cantidad` igual o menor, el frontend avisa de que queda poco), `precio` (opcional, euros por unidad, de 0 a 999999.99 con 2 decimales como mucho; se devuelve como texto, `"0.35"`), `proveedor` (opcional, hasta 100) y `notas` (opcional, hasta 2000). Si el usuario ya tiene uno con el mismo nombre y medida, 422 |
 | PUT / PATCH | `/materiales/{material}` | — | Corrige un material. Se envían todos los campos, también para cambiar solo la cantidad |
 | DELETE | `/materiales/{material}` | — | Borra un material |
 | POST | `/materiales/envasar` | — | Descuenta al envasar: `botes` (entero de 1 a 10000) y `materiales` (ids de materiales propios del grupo `envasado`, sin repetir). Resta `botes` a cada uno en un solo UPDATE; si alguno no llega, 422 y no cambia nada. Devuelve el inventario, como `GET /materiales` |

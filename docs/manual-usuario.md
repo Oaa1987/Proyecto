@@ -326,11 +326,17 @@ Las colmenas y los núcleos de la Base son **material vacío**: no aparecen en t
 | **Tipo o tamaño** | Opcional. Por ejemplo «Layens» o «500 g» |
 | **Cantidad** | Un número entero, en unidades. La cera, por láminas |
 | **Avisar cuando queden** | Opcional. Con esa cantidad o menos, el material sale marcado con **Queda poco** |
+| **Precio por unidad (€)** | Opcional. Lo que te cuesta cada unidad, con dos decimales como mucho |
+| **Proveedor** | Opcional. Dónde lo compras |
 | **Notas** | Opcional. Por ejemplo, dónde está guardado |
 
 3. Pulsa **Guardar material**.
 
 Cada tamaño se apunta por separado: los botes de 500 g son un material y los de 1 kg, otro. Si ya tienes uno con el mismo nombre y el mismo tamaño, Nectara te avisa y no lo repite.
+
+### Valor del inventario
+
+Si pones precio a algún material, arriba de la Base sale el **Valor del inventario**: la suma de cantidad × precio. Solo cuenta el material que tiene precio, y se actualiza solo al cambiar las cantidades. El precio y el proveedor salen debajo de cada material. MaIA no ve los precios.
 
 ### Cambiar la cantidad
 

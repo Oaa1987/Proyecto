@@ -10,7 +10,7 @@ const opcionesGrupo = Object.fromEntries(
   Object.entries(gruposMaterial).map(([valor, { titulo }]) => [valor, titulo]),
 )
 
-const ordenCampos = ['grupo', 'nombre', 'medida', 'cantidad', 'minimo', 'notas']
+const ordenCampos = ['grupo', 'nombre', 'medida', 'cantidad', 'minimo', 'precio', 'proveedor', 'notas']
 
 // Alta y corrección de un material de la Base: quien lo usa decide a qué ruta se envía con enviar
 // Los números llegan de los campos como texto; '' en mínimo = nunca avisa
@@ -20,6 +20,8 @@ type DatosMaterial = {
   medida: string
   cantidad: number | string
   minimo: number | string
+  precio: string
+  proveedor: string
   notas: string
 }
 
@@ -42,6 +44,8 @@ export default function FormularioMaterial({
     medida: inicial?.medida ?? '',
     cantidad: inicial?.cantidad ?? '',
     minimo: inicial?.minimo ?? '',
+    precio: inicial?.precio ?? '',
+    proveedor: inicial?.proveedor ?? '',
     notas: inicial?.notas ?? '',
   })
   const [errores, setErrores] = useState<Record<string, string>>({})
@@ -159,6 +163,32 @@ export default function FormularioMaterial({
         onChange={cambiar}
         ayuda="Opcional. Con esa cantidad o menos, la Base marca «Queda poco»."
         error={errores.minimo}
+      />
+
+      <Campo
+        id="precio"
+        name="precio"
+        etiqueta="Precio por unidad (€)"
+        type="number"
+        inputMode="decimal"
+        min={0}
+        max={999999.99}
+        step={0.01}
+        value={datos.precio}
+        onChange={cambiar}
+        ayuda="Opcional. Sirve para calcular el valor del inventario."
+        error={errores.precio}
+      />
+
+      <Campo
+        id="proveedor"
+        name="proveedor"
+        etiqueta="Proveedor"
+        maxLength={100}
+        value={datos.proveedor}
+        onChange={cambiar}
+        ayuda="Opcional. Dónde lo compras."
+        error={errores.proveedor}
       />
 
       <div>

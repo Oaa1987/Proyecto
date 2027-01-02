@@ -32,6 +32,8 @@ class Material extends Model
         'medida',
         'cantidad',
         'minimo',
+        'precio',
+        'proveedor',
         'notas',
     ];
 
@@ -45,6 +47,8 @@ class Material extends Model
         return [
             'cantidad' => 'integer',
             'minimo' => 'integer',
+            // Se devuelve como texto («0.35») para no perder exactitud
+            'precio' => 'decimal:2',
         ];
     }
 
