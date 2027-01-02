@@ -350,6 +350,10 @@ Al llenar botes, pulsa **Envasar** (junto al título del grupo Envasado), escrib
 
 Si le pusiste un aviso, en cuanto la cantidad llega a ese número (o baja de él) aparece la marca **Queda poco**, y el material sale también en el panel, en el bloque **Queda poco en la Base**. Desaparece sola al reponer. Para quitar el aviso, corrige el material y deja el campo vacío.
 
+### Avisos por correo
+
+Si marcas **Avisarme por correo cuando quede poco** (arriba de la Base), cada lunes a las 7:30 te llega un correo con el material que está en su mínimo o por debajo, y un botón para abrir la Base. Si no falta nada, no se envía. Solo llega si has confirmado tu email. Viene apagado: lo apagas igual que lo encendiste.
+
 ### Corregir o borrar un material
 
 Pulsa **⋯** junto al material y elige **Corregir** o **Borrar**. **Borrar** pide confirmación y no se puede deshacer. Si solo se te ha acabado, déjalo a 0 y así no tendrás que volver a crearlo.

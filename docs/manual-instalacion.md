@@ -231,7 +231,7 @@ cd backend
 php artisan test
 ```
 
-Son pruebas de PHPUnit (277, en 29 archivos) que comprueban la API: registro e inicio de sesión, confirmar el email, recuperar la contraseña, que cada usuario solo ve sus propios apiarios y colmenas, corregir y borrar el historial, el inventario de la Base, validaciones, el asistente, el resumen del panel, la cabecera HSTS, etc.
+Son pruebas de PHPUnit (283, en 30 archivos) que comprueban la API: registro e inicio de sesión, confirmar el email, recuperar la contraseña, que cada usuario solo ve sus propios apiarios y colmenas, corregir y borrar el historial, el inventario de la Base, validaciones, el asistente, el resumen del panel, la cabecera HSTS, etc.
 
 Los tests usan una base de datos SQLite en memoria (lo indica `backend/phpunit.xml`): **no tocan** la base de datos de MySQL.
 
@@ -293,14 +293,15 @@ php artisan db:seed --force
 
 En el lienzo del entorno, abrir la caja **App**, activar **Scheduler**, **Save** y **Deploy**.
 
-Cloud ejecuta entonces cada minuto `php artisan schedule:run`, y Laravel lanza las tareas de `backend/routes/console.php`. Ahora mismo hay dos:
+Cloud ejecuta entonces cada minuto `php artisan schedule:run`, y Laravel lanza las tareas de `backend/routes/console.php`. Ahora mismo hay tres:
 
 | Comando | Cuándo | Qué hace |
 |---|---|---|
 | `sanctum:prune-expired --hours=24` | Cada día | Borra los tokens de sesión caducados |
 | `tareas:semanales` | Los lunes a las 7:00 (hora de Madrid) | MaIA prepara las tareas de la semana a quien tiene activadas las tareas automáticas |
+| `base:avisos` | Los lunes a las 7:30 | Manda el correo con el material de la Base en su mínimo o por debajo a quien tiene activado el aviso (y el email confirmado) |
 
-Sin el scheduler activado, las tareas automáticas de los lunes no se generan.
+Sin el scheduler activado, las tareas automáticas de los lunes no se generan ni llegan los avisos de la Base.
 
 ### 7.6. Dominio
 
@@ -401,6 +402,6 @@ El plan gratuito permite 100 correos al día y 3.000 al mes. Aunque la región d
 | En producción, MaIA dice «no está disponible» siempre | Falta la clave (el log dice `Falta OPENROUTER_API_KEY`), la clave es incorrecta (401), no quedan créditos (402) o el modelo ya no existe (404) | Revisar en **Logs** de Cloud el mensaje `Asistente IA:`, corregir la variable y volver a desplegar |
 | MaIA responde «confirma antes tu email» (403) | La cuenta no ha confirmado su email. Las que ya existían las confirma una migración | Abrir el enlace del correo o pulsar **Reenviar correo**. Si la cuenta es anterior a esta función, falta `php artisan migrate` |
 | MaIA tarda mucho o da error de tiempo | El modelo está saturado o es demasiado lento | Volver a preguntar pasado un rato, o cambiar `OPENROUTER_MODEL` por uno más rápido |
-| No llega el correo de bienvenida, el de confirmar el email o el de recuperar la contraseña | En local es lo normal (`MAIL_MAILER=log`): el enlace está en `backend/storage/logs/laravel.log`. En producción: está en spam, el email no tiene cuenta, se pidió otro hace menos de un minuto, se agotó el cupo diario o falta configurar Resend | Mirar **Emails** en Resend y **Logs** en Cloud, y repasar el [apartado 7.10](#710-correo-resend) |
+| No llega el correo de bienvenida, el de confirmar el email, el de recuperar la contraseña o el aviso de la Base | En local es lo normal (`MAIL_MAILER=log`): el enlace está en `backend/storage/logs/laravel.log`. En producción: está en spam, el email no tiene cuenta, se pidió otro hace menos de un minuto, se agotó el cupo diario o falta configurar Resend | Mirar **Emails** en Resend y **Logs** en Cloud, y repasar el [apartado 7.10](#710-correo-resend) |
 | Demasiados intentos al iniciar sesión | Límite de 6 intentos por minuto | Esperar un minuto |
 | El dictado por voz no aparece | El navegador no lo admite | Usar Chrome o Edge |

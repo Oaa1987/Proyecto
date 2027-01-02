@@ -7,6 +7,7 @@ import FormularioEnvasar from '../components/FormularioEnvasar'
 import FormularioMaterial from '../components/FormularioMaterial'
 import MenuAcciones from '../components/MenuAcciones'
 import Modal from '../components/Modal'
+import { useAuth } from '../context/useAuth'
 import { gruposMaterial } from '../datos/materiales'
 import type { Material } from '../tipos'
 
@@ -39,6 +40,10 @@ export default function Base() {
   const [modal, setModal] = useState<FichaAbierta | null>(null)
   const [guardando, setGuardando] = useState<number | null>(null) // id del material que se está guardando
   const botonNuevo = useRef<HTMLButtonElement>(null)
+  const { user, refrescarUsuario } = useAuth()
+  // null = sin tocar: sigue al usuario, que AuthProvider refresca al abrir la app
+  const [avisosElegidos, setAvisos] = useState<boolean | null>(null)
+  const avisos = avisosElegidos ?? user?.avisos_base ?? false
 
   useEffect(() => {
     document.title = 'Base · Nectara'
@@ -91,6 +96,19 @@ export default function Base() {
       setError(mensajeDeError(err))
     } finally {
       setGuardando(null)
+    }
+  }
+
+  // El interruptor cambia al momento; si el servidor falla, vuelve a como estaba
+  async function cambiarAvisos(activos: boolean) {
+    setError('')
+    setAvisos(activos)
+    try {
+      await api.put('/materiales/avisos', { activos })
+      refrescarUsuario() // la sesión guardada también, para que no vuelva al valor viejo al recargar
+    } catch (err) {
+      setError(mensajeDeError(err))
+      setAvisos(!activos)
     }
   }
 
@@ -147,6 +165,30 @@ export default function Base() {
             <span className="block text-sm text-gris">Solo cuenta el material que tiene precio.</span>
           )}
         </p>
+      )}
+
+      {!cargando && !errorCarga && (
+        <div className="mb-4 flex items-start gap-3 rounded-xl bg-white p-4 shadow-sm">
+          {/* Igual que el de las tareas de MaIA: switch="" lo pinta como interruptor donde el navegador lo admite */}
+          <input
+            id="avisos-base"
+            type="checkbox"
+            {...{ switch: '' }}
+            checked={avisos}
+            onChange={(e) => cambiarAvisos(e.target.checked)}
+            aria-describedby="avisos-base-ayuda"
+            className="mt-0.5 size-6 shrink-0"
+          />
+          <div>
+            <label htmlFor="avisos-base" className="block font-bold">
+              Avisarme por correo cuando quede poco
+            </label>
+            <p id="avisos-base-ayuda" className="text-sm text-gris">
+              Cada lunes a las 7:30, si algún material está en su mínimo o por debajo, te llega un correo con
+              la lista. Si no falta nada, no se envía.
+            </p>
+          </div>
+        </div>
       )}
 
       {!cargando && !errorCarga && (

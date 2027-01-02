@@ -66,7 +66,7 @@ Los dos pueden gestionar su propia cuenta.
 
 | Método | Ruta | Límite | Qué hace |
 |---|---|---|---|
-| GET | `/user` | — | Datos del usuario de la sesión (incluidos su rol, su `email_verified_at` —`null` si falta confirmar el email—, su `plan` —`gratis` o `premium`—, `usos_ia`, `usos_ia_restantes`, que es `null` en premium, y `apiarios_count` y `colmenas_count`) |
+| GET | `/user` | — | Datos del usuario de la sesión (incluidos su rol, su `email_verified_at` —`null` si falta confirmar el email—, su `plan` —`gratis` o `premium`—, `usos_ia`, `usos_ia_restantes`, que es `null` en premium, `avisos_base`, y `apiarios_count` y `colmenas_count`) |
 | POST | `/logout` | — | Revoca el token de esta sesión |
 | POST | `/email/reenviar` | `reenviar` | Envía otra vez el enlace para confirmar el email. Si ya está confirmado, responde 204 sin enviar nada |
 | PUT | `/user` | `cuenta` | Cambia el nombre o el email. Pide `current_password`. Un email nuevo queda sin confirmar (`email_verified_at: null`) y recibe el enlace, con un máximo de 3 correos por hora |
@@ -142,6 +142,7 @@ Los tres `POST /colmenas/{colmena}/…` de revisiones, tratamientos y alimentaci
 | POST | `/materiales` | — | Añade un material: `grupo` (`colmenar` o `envasado`), `nombre` (hasta 100 caracteres), `medida` (opcional, hasta 50), `cantidad` (entero de 0 a 999999), `minimo` (opcional, entero de 0 a 999999: con `cantidad` igual o menor, el frontend avisa de que queda poco), `precio` (opcional, euros por unidad, de 0 a 999999.99 con 2 decimales como mucho; se devuelve como texto, `"0.35"`), `proveedor` (opcional, hasta 100) y `notas` (opcional, hasta 2000). Si el usuario ya tiene uno con el mismo nombre y medida, 422 |
 | PUT / PATCH | `/materiales/{material}` | — | Corrige un material. Se envían todos los campos, también para cambiar solo la cantidad |
 | DELETE | `/materiales/{material}` | — | Borra un material |
+| PUT | `/materiales/avisos` | — | Activa o desactiva el correo de los lunes con el material bajo (`activos: true/false`). Devuelve `{ "avisos_base": true/false }` |
 | POST | `/materiales/envasar` | — | Descuenta al envasar: `botes` (entero de 1 a 10000) y `materiales` (ids de materiales propios del grupo `envasado`, sin repetir, como mucho 50). Resta `botes` a cada uno en un solo UPDATE que vuelve a comprobar la cantidad; si alguno no llega (o otra petición lo gastó a la vez), 422 y no cambia nada. Límite: 30 por minuto. Devuelve el inventario, como `GET /materiales` |
 
 El inventario no tiene relación con las colmenas de los apiarios: no cuenta para el límite de la cuenta `gratis`, no va en `/copia` y MaIA no lo recibe.

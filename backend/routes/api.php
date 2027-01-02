@@ -104,6 +104,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::apiResource('apiarios', ApiarioController::class)->middlewareFor('destroy', 'throttle:6,1,borrar-apiario');
 
+        Route::put('/materiales/avisos', [MaterialController::class, 'avisos']);
         Route::post('/materiales/envasar', [MaterialController::class, 'envasar'])->middleware('throttle:30,1,envasar');
         // Inventario de la Base. parameters(): Laravel saca el singular en inglés y lo llamaría {materiale}
         Route::apiResource('materiales', MaterialController::class)->except('show')->parameters(['materiales' => 'material']);

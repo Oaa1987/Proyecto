@@ -161,6 +161,8 @@ export interface Usuario {
   /** null en premium: sin límite */
   usos_ia_restantes: number | null
   tareas_automaticas: boolean
+  /** Correo de los lunes con el material de la Base que se acaba */
+  avisos_base: boolean
   created_at: string
   updated_at: string
   // Solo en GET /user (loadCount): los contadores de la cuenta gratis

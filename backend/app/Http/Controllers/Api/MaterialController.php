@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\EnvasarRequest;
 use App\Http\Requests\StoreMaterialRequest;
+use App\Http\Requests\UpdateAvisosBaseRequest;
 use App\Http\Requests\UpdateMaterialRequest;
 use App\Http\Resources\MaterialResource;
 use App\Models\Material;
@@ -64,6 +65,19 @@ class MaterialController extends Controller
         });
 
         return $this->index($request);
+    }
+
+    /**
+     * Enciende o apaga el correo de los lunes con el material que se acaba (comando base:avisos).
+     */
+    public function avisos(UpdateAvisosBaseRequest $request): JsonResponse
+    {
+        // Asignado a mano y no por $fillable: así ningún otro formulario de la cuenta puede cambiarlo
+        $user = $request->user();
+        $user->avisos_base = $request->validated('activos');
+        $user->save();
+
+        return response()->json(['avisos_base' => $user->avisos_base]);
     }
 
     public function destroy(Material $material): Response

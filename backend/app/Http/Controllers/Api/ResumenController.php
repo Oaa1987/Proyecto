@@ -31,7 +31,7 @@ class ResumenController extends Controller
 
             // Lo mismo que marca «Queda poco» en la Base: cantidad en su mínimo o por debajo
             'materiales_bajos' => MaterialResource::collection(
-                $user->materiales()->whereNotNull('minimo')->whereColumn('cantidad', '<=', 'minimo')
+                $user->materiales()->bajos()
                     ->orderBy('nombre')->orderBy('medida')->get()
             ),
         ]);

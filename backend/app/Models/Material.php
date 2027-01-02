@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Database\Factories\MaterialFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -50,6 +52,17 @@ class Material extends Model
             // Se devuelve como texto («0.35») para no perder exactitud
             'precio' => 'decimal:2',
         ];
+    }
+
+    /**
+     * Lo que marca «Queda poco»: cantidad en su mínimo o por debajo (sin mínimo nunca avisa).
+     *
+     * @param  Builder<Material>  $query
+     */
+    #[Scope]
+    protected function bajos(Builder $query): void
+    {
+        $query->whereNotNull('minimo')->whereColumn('cantidad', '<=', 'minimo');
     }
 
     /**

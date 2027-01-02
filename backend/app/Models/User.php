@@ -39,6 +39,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'plan' => 'gratis',
         'usos_ia' => 0,
         'tareas_automaticas' => false,
+        'avisos_base' => false,
         'email_verified_at' => null,
     ];
 
@@ -82,6 +83,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'tareas_automaticas' => 'boolean',
+            'avisos_base' => 'boolean',
             'usos_ia' => 'integer',
         ];
     }
