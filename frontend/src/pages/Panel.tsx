@@ -5,6 +5,7 @@ import api from '../api/client'
 import { useAuth } from '../context/useAuth'
 import TarjetaResumen from '../components/TarjetaResumen'
 import AlertasPanel from '../components/AlertasPanel'
+import type { Material } from '../tipos'
 
 // Lo que devuelve GET /resumen (ResumenController)
 type Resumen = {
@@ -12,6 +13,7 @@ type Resumen = {
   colmenas: number
   activas: number
   tratamientos_en_curso: number
+  materiales_bajos: Material[]
 }
 
 // El primer return que se cumple corta la función: nunca salen dos saludos juntos
@@ -58,6 +60,27 @@ export default function Panel() {
         <p role="status" className="mt-6 text-gris">
           Cargando el resumen…
         </p>
+      )}
+
+      {/* La Base no depende de los apiarios: el aviso sale aunque aún no haya ninguno */}
+      {resumen && resumen.materiales_bajos.length > 0 && (
+        <section className="mt-6 max-w-xl rounded-xl bg-miel-claro p-6 shadow-sm">
+          <h2 className="text-xl">Queda poco en la Base</h2>
+          <ul className="mt-2 space-y-1">
+            {resumen.materiales_bajos.map((material) => (
+              <li key={material.id} className="wrap-anywhere">
+                <span className="font-semibold">
+                  {material.nombre}
+                  {material.medida && ` ${material.medida}`}
+                </span>
+                : {material.cantidad} <span className="text-gris">(aviso en {material.minimo})</span>
+              </li>
+            ))}
+          </ul>
+          <Link to="/base" className="mt-3 inline-block font-bold text-miel-oscuro underline">
+            Ir a la Base
+          </Link>
+        </section>
       )}
 
       {/* Cuenta nueva: en vez de tres ceros, el primer paso */}

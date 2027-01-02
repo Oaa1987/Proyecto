@@ -97,6 +97,8 @@ En las fichas, el enlace con la flecha **←** de arriba te devuelve a la págin
 
 Es lo primero que ves al entrar.
 
+Si algún material de la Base ha llegado a su aviso (ver el apartado 8), arriba sale el bloque **Queda poco en la Base** con cada material, la cantidad que queda y su aviso, y el enlace **Ir a la Base**. Sale aunque todavía no tengas apiarios y desaparece solo al reponer.
+
 ![Panel](img/manual/panel.png)
 
 Debajo de las cifras está el bloque **Alertas**: lo que conviene mirar hoy, de lo más urgente a lo menos, en una tabla con cuatro columnas: **Apiario**, **Colmena**, **Alerta generada** y **Nivel de alerta** (un icono; al pasar el ratón por encima sale su nombre). Las alertas de tareas no son de una colmena, así que sus dos primeras columnas muestran «—». Pulsa el texto de una alerta para ir a la ficha de la colmena o a tus tareas. Para ordenar la tabla, pulsa el título de una columna: la primera vez la ordena de menor a mayor (en **Nivel de alerta**, de lo más urgente a lo menos) y la segunda, al revés; una flecha junto al título indica el orden. Si no hay nada pendiente, verás «Todo en orden». Se muestran las 5 primeras; si hay más, pulsa el título **▶ Alertas (n)** para verlas todas y **Cerrar alertas**, al final de la tabla, para volver a las 5. En el móvil, la columna **Apiario** no se muestra: el nombre del apiario sale en gris debajo de la colmena; si aun así no cabe, la tabla se desplaza de lado.
@@ -336,7 +338,7 @@ Los botones **−** y **+** de cada material quitan o añaden **una** unidad. Pa
 
 Nectara no descuenta nada por su cuenta: cuando gastes material, cámbialo aquí.
 
-Si le pusiste un aviso, en cuanto la cantidad llega a ese número (o baja de él) aparece la marca **Queda poco**. Desaparece sola al reponer. Para quitar el aviso, corrige el material y deja el campo vacío.
+Si le pusiste un aviso, en cuanto la cantidad llega a ese número (o baja de él) aparece la marca **Queda poco**, y el material sale también en el panel, en el bloque **Queda poco en la Base**. Desaparece sola al reponer. Para quitar el aviso, corrige el material y deja el campo vacío.
 
 ### Corregir o borrar un material
 

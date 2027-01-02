@@ -79,7 +79,7 @@ Los dos pueden gestionar su propia cuenta.
 
 | Método | Ruta | Límite | Qué hace |
 |---|---|---|---|
-| GET | `/resumen` | — | Cifras del panel: apiarios, colmenas, colmenas activas y tratamientos en curso |
+| GET | `/resumen` | — | Cifras del panel: apiarios, colmenas, colmenas activas y tratamientos en curso; y `materiales_bajos`, los materiales de la Base en su mínimo o por debajo (como en `GET /materiales`) |
 | GET | `/copia` | — | Todos los apiarios del usuario con sus colmenas y los historiales de cada una, en una sola petición. La aplicación los guarda en el navegador para verlos sin conexión |
 | GET | `/alertas` | — | Alertas del panel, de más a menos urgentes. Lista de `{tipo, nivel, apiario, colmena, texto, enlace}`: `nivel` es `alta`, `media` o `baja`; `apiario` y `colmena` son el nombre del apiario y el código de la colmena (`null` en `tareas_vencidas`); `enlace` es la ruta del frontend adonde lleva |
 
