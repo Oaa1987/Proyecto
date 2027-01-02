@@ -168,6 +168,53 @@ class MaterialTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_envasar_resta_un_bote_tapa_y_etiqueta_por_cada_bote_llenado(): void
+    {
+        $user = User::factory()->create();
+        $botes = Material::factory()->for($user)->create(['grupo' => 'envasado', 'nombre' => 'Botes de cristal', 'cantidad' => 40]);
+        $tapas = Material::factory()->for($user)->create(['grupo' => 'envasado', 'nombre' => 'Tapas', 'cantidad' => 30]);
+        $etiquetas = Material::factory()->for($user)->create(['grupo' => 'envasado', 'nombre' => 'Etiquetas', 'cantidad' => 100]);
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/materiales/envasar', ['botes' => 12, 'materiales' => [$botes->id, $tapas->id]])
+            ->assertOk()
+            ->assertJsonCount(3);
+
+        $this->assertSame(28, $botes->fresh()->cantidad);
+        $this->assertSame(18, $tapas->fresh()->cantidad);
+        $this->assertSame(100, $etiquetas->fresh()->cantidad);
+    }
+
+    public function test_envasar_sin_bastante_material_no_descuenta_nada(): void
+    {
+        $user = User::factory()->create();
+        $botes = Material::factory()->for($user)->create(['grupo' => 'envasado', 'nombre' => 'Botes de cristal', 'medida' => '500 g', 'cantidad' => 40]);
+        $tapas = Material::factory()->for($user)->create(['grupo' => 'envasado', 'nombre' => 'Tapas', 'medida' => null, 'cantidad' => 5]);
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/materiales/envasar', ['botes' => 12, 'materiales' => [$botes->id, $tapas->id]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['botes' => 'No hay bastante: Tapas (quedan 5).']);
+
+        $this->assertSame(40, $botes->fresh()->cantidad);
+        $this->assertSame(5, $tapas->fresh()->cantidad);
+    }
+
+    public function test_envasar_rechaza_material_de_otro_o_del_colmenar(): void
+    {
+        $user = User::factory()->create();
+        $ajeno = Material::factory()->create(['grupo' => 'envasado', 'cantidad' => 50]);
+        $cuadros = Material::factory()->for($user)->create(['cantidad' => 50]); // colmenar
+
+        foreach ([$ajeno, $cuadros] as $material) {
+            $this->actingAs($user, 'sanctum')
+                ->postJson('/api/materiales/envasar', ['botes' => 1, 'materiales' => [$material->id]])
+                ->assertJsonValidationErrors('materiales.0');
+
+            $this->assertSame(50, $material->fresh()->cantidad);
+        }
+    }
+
     /**
      * @param  array<string, mixed>  $cambios
      * @return array<string, mixed>

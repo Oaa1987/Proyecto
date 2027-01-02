@@ -336,7 +336,11 @@ Cada tamaño se apunta por separado: los botes de 500 g son un material y los de
 
 Los botones **−** y **+** de cada material quitan o añaden **una** unidad. Para un cambio grande (por ejemplo, al comprar 200 botes), pulsa **⋯**, elige **Corregir** y escribe la cantidad nueva.
 
-Nectara no descuenta nada por su cuenta: cuando gastes material, cámbialo aquí.
+Nectara no descuenta nada por su cuenta: cuando gastes material, cámbialo aquí o usa **Envasar**.
+
+### Envasar
+
+Al llenar botes, pulsa **Envasar** (junto al título del grupo Envasado), escribe cuántos **botes llenados** y marca lo que has gastado: el bote de ese tamaño, la tapa, la etiqueta… Al pulsar **Descontar**, a cada material marcado se le resta **uno por bote**. Si de alguno no queda bastante, Nectara te dice cuánto queda y no descuenta nada.
 
 Si le pusiste un aviso, en cuanto la cantidad llega a ese número (o baja de él) aparece la marca **Queda poco**, y el material sale también en el panel, en el bloque **Queda poco en la Base**. Desaparece sola al reponer. Para quitar el aviso, corrige el material y deja el campo vacío.
 

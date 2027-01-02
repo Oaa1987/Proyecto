@@ -3,15 +3,18 @@ import { flushSync } from 'react-dom'
 import { Minus, Plus } from 'lucide-react'
 import api from '../api/client'
 import { mensajeDeError } from '../api/errores'
+import FormularioEnvasar from '../components/FormularioEnvasar'
 import FormularioMaterial from '../components/FormularioMaterial'
 import MenuAcciones from '../components/MenuAcciones'
 import Modal from '../components/Modal'
 import { gruposMaterial } from '../datos/materiales'
 import type { Material } from '../tipos'
 
-// La ficha abierta: crear no lleva material; corregir y borrar, el de la fila
+// La ficha abierta: crear y envasar no llevan material; corregir y borrar, el de la fila
 type FichaAbierta =
-  { accion: 'crear'; material?: undefined } | { accion: 'corregir' | 'borrar'; material: Material }
+  | { accion: 'crear'; material?: undefined }
+  | { accion: 'envasar'; material?: undefined }
+  | { accion: 'corregir' | 'borrar'; material: Material }
 
 const nombreCompleto = ({ nombre, medida }: Material) => (medida ? `${nombre} ${medida}` : nombre)
 
@@ -134,9 +137,20 @@ export default function Base() {
 
             return (
               <section key={grupo} aria-labelledby={`grupo-${grupo}`}>
-                <h2 id={`grupo-${grupo}`} className="mb-2 text-xl">
-                  {titulo}
-                </h2>
+                <div className="mb-2 flex items-center justify-between gap-4">
+                  <h2 id={`grupo-${grupo}`} className="text-xl">
+                    {titulo}
+                  </h2>
+                  {grupo === 'envasado' && delGrupo.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => abrir({ accion: 'envasar' })}
+                      className="min-h-12 rounded-lg border border-pizarra bg-white px-4 font-bold text-pizarra hover:bg-pizarra/5"
+                    >
+                      Envasar
+                    </button>
+                  )}
+                </div>
                 {delGrupo.length === 0 && (
                   <p className="rounded-xl bg-white p-4 text-gris shadow-sm">
                     Nada anotado. Aquí van, por ejemplo: {nombres.join(', ').toLowerCase()}.
@@ -225,6 +239,19 @@ export default function Base() {
             }
             onGuardado={(material) => {
               poner(material)
+              setModal(null)
+            }}
+            onCancelar={() => setModal(null)}
+          />
+        </Modal>
+      )}
+
+      {modal?.accion === 'envasar' && (
+        <Modal titulo="Envasar" onCerrar={() => setModal(null)}>
+          <FormularioEnvasar
+            envasado={materiales.filter(({ grupo }) => grupo === 'envasado').sort(porNombre)}
+            onGuardado={(lista) => {
+              setMateriales(lista)
               setModal(null)
             }}
             onCancelar={() => setModal(null)}
