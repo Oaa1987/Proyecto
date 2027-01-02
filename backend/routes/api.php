@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\AsistenteController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ColmenaController;
 use App\Http\Controllers\Api\CopiaController;
+use App\Http\Controllers\Api\MaterialController;
 use App\Http\Controllers\Api\ReinaController;
 use App\Http\Controllers\Api\ResumenController;
 use App\Http\Controllers\Api\RevisionController;
@@ -102,6 +103,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/tareas/{tarea}', [TareaController::class, 'destroy']);
 
         Route::apiResource('apiarios', ApiarioController::class)->middlewareFor('destroy', 'throttle:6,1,borrar-apiario');
+
+        Route::put('/materiales/avisos', [MaterialController::class, 'avisos']);
+        Route::get('/materiales/{material}/movimientos', [MaterialController::class, 'movimientos']);
+        Route::post('/materiales/envasar', [MaterialController::class, 'envasar'])->middleware('throttle:30,1,envasar');
+        // Inventario de la Base. parameters(): Laravel saca el singular en inglés y lo llamaría {materiale}
+        Route::apiResource('materiales', MaterialController::class)->except('show')->parameters(['materiales' => 'material'])
+            ->middlewareFor('update', 'throttle:60,1,materiales'); // cada cambio de cantidad escribe en el historial
     });
 
     // Zona de administración: el Gate "administrar" (AppServiceProvider) da 403 a quien no es admin

@@ -11,6 +11,9 @@ Schedule::command('sanctum:prune-expired --hours=24')->daily();
 // a quien tiene encendido el interruptor en la página de MaIA
 Schedule::command('tareas:semanales')->weeklyOn(1, '7:00');
 
+// Cada lunes a las 7:30, el correo con el material de la Base que se acaba (solo a quien lo ha pedido)
+Schedule::command('base:avisos')->weeklyOn(1, '7:30');
+
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');

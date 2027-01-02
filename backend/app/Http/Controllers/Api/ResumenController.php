@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\MaterialResource;
 use App\Models\Tratamiento;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,12 @@ class ResumenController extends Controller
             'tratamientos_en_curso' => Tratamiento::whereHas('colmena.apiario', fn ($query) => $query->where('user_id', $user->id))
                 ->where(fn ($query) => $query->whereNull('fecha_fin')->orWhere('fecha_fin', '>', today()->toDateString()))
                 ->count(),
+
+            // Lo mismo que marca «Queda poco» en la Base: cantidad en su mínimo o por debajo
+            'materiales_bajos' => MaterialResource::collection(
+                $user->materiales()->bajos()
+                    ->orderBy('nombre')->orderBy('medida')->get()
+            ),
         ]);
     }
 }

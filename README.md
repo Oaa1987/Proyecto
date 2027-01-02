@@ -9,7 +9,7 @@ Aplicación web para la gestión de apiarios: colmenas, reinas, revisiones, alim
 ```
 Nectara_app/
 ├── backend/    API REST con Laravel 12 y Sanctum (autenticación por token)
-├── frontend/   Aplicación React + Vite + Tailwind que consume la API
+├── frontend/   Aplicación React + TypeScript + Vite + Tailwind que consume la API
 └── docs/       Manuales, imágenes, prototipo y script SQL de la base de datos
 ```
 

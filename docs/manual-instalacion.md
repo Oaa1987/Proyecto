@@ -145,8 +145,9 @@ Vite reenvía todo lo que empieza por `/api` a Laravel (`http://127.0.0.1:8000`)
 | Volver a la base de datos de demo | `php artisan migrate:fresh --seed` (borra todo) |
 | Pasar los tests | `php artisan test` |
 | Formatear el PHP | `vendor\bin\pint` |
-| Revisar el JavaScript | `npm run lint` |
-| Pasar las pruebas del JavaScript | `npm test` |
+| Revisar el código del frontend | `npm run lint` |
+| Comprobar los tipos de TypeScript | `npm run typecheck` |
+| Pasar las pruebas del frontend | `npm test` |
 
 Para ver la versión compilada servida por Laravel, en PowerShell:
 
@@ -230,11 +231,11 @@ cd backend
 php artisan test
 ```
 
-Son pruebas de PHPUnit (246, en 28 archivos) que comprueban la API: registro e inicio de sesión, confirmar el email, recuperar la contraseña, que cada usuario solo ve sus propios apiarios y colmenas, corregir y borrar el historial, validaciones, el asistente, el resumen del panel, la cabecera HSTS, etc.
+Son pruebas de PHPUnit (293, en 31 archivos) que comprueban la API: registro e inicio de sesión, confirmar el email, recuperar la contraseña, que cada usuario solo ve sus propios apiarios y colmenas, corregir y borrar el historial, el inventario de la Base y su historial, validaciones, el asistente, el resumen del panel, la cabecera HSTS, etc.
 
 Los tests usan una base de datos SQLite en memoria (lo indica `backend/phpunit.xml`): **no tocan** la base de datos de MySQL.
 
-GitHub repite las comprobaciones en cada push a `main` y en cada *pull request* (`.github/workflows/pruebas.yml`): Pint y las pruebas de la API con PHP 8.2 y 8.5, y ESLint, las pruebas de JavaScript y la compilación del frontend. El resultado se ve en la pestaña **Actions** del repositorio. Solo avisa: no impide que Laravel Cloud despliegue ese push.
+GitHub repite las comprobaciones en cada push a `main` y en cada *pull request* (`.github/workflows/pruebas.yml`): Pint y las pruebas de la API con PHP 8.2 y 8.5, y ESLint, los tipos de TypeScript, las pruebas del frontend y la compilación del frontend. El resultado se ve en la pestaña **Actions** del repositorio. Solo avisa: no impide que Laravel Cloud despliegue ese push.
 
 Dependabot (`.github/dependabot.yml`) revisa una vez al mes los paquetes de Composer, los de npm del frontend y las acciones de GitHub, y propone las versiones nuevas en *pull requests*, que pasan las mismas pruebas. Ninguno se acepta solo, y aceptar uno despliega en producción. `config.platform.php` de `backend/composer.json` hace que Composer elija solo paquetes compatibles con PHP 8.2, aunque se ejecute con una versión más nueva. Los avisos de seguridad no salen de ese archivo: se activan en el repositorio, en **Settings → Advanced Security → Dependabot alerts** y **Dependabot security updates**.
 
@@ -242,7 +243,7 @@ Dependabot (`.github/dependabot.yml`) revisa una vez al mes los paquetes de Comp
 
 La aplicación se publica como **una sola app** de Laravel Cloud: Laravel sirve la API y también la web de React ya compilada. Cualquier dirección que no sea de `/api` ni de `/assets` devuelve el `index.html` de React, guardado como `backend/resources/spa.html` (ruta de `backend/routes/web.php`), así funcionan las recargas y los enlaces directos. Esa página sale con `Cache-Control: no-cache` y sin `Last-Modified`, para que el navegador pida siempre la última versión después de un despliegue.
 
-El build genera también `sw.js`, un *service worker* que guarda en el navegador una copia de la aplicación (no de los datos) para que se abra sin red. La página se pide siempre primero al servidor, y la copia solo se usa si no hay conexión o tarda más de 5 segundos. El código está en `frontend/src/sw.js`, y `frontend/vite.config.js` le añade la lista de archivos de cada versión. No funciona con `npm run dev`: hace falta la versión compilada, y en un móvil, HTTPS.
+El build genera también `sw.js`, un *service worker* que guarda en el navegador una copia de la aplicación (no de los datos) para que se abra sin red. La página se pide siempre primero al servidor, y la copia solo se usa si no hay conexión o tarda más de 5 segundos. El código está en `frontend/src/sw.js`, y `frontend/vite.config.js` le añade la lista de archivos de cada versión. No funciona con `npm run dev`: hace falta la versión compilada, y en un móvil, HTTPS. Es el único archivo del frontend que sigue en JavaScript (con su prueba): se sirve al navegador tal cual, sin compilar.
 
 ### 7.1. Crear la aplicación
 
@@ -292,14 +293,15 @@ php artisan db:seed --force
 
 En el lienzo del entorno, abrir la caja **App**, activar **Scheduler**, **Save** y **Deploy**.
 
-Cloud ejecuta entonces cada minuto `php artisan schedule:run`, y Laravel lanza las tareas de `backend/routes/console.php`. Ahora mismo hay dos:
+Cloud ejecuta entonces cada minuto `php artisan schedule:run`, y Laravel lanza las tareas de `backend/routes/console.php`. Ahora mismo hay tres:
 
 | Comando | Cuándo | Qué hace |
 |---|---|---|
 | `sanctum:prune-expired --hours=24` | Cada día | Borra los tokens de sesión caducados |
 | `tareas:semanales` | Los lunes a las 7:00 (hora de Madrid) | MaIA prepara las tareas de la semana a quien tiene activadas las tareas automáticas |
+| `base:avisos` | Los lunes a las 7:30 | Manda el correo con el material de la Base en su mínimo o por debajo a quien tiene activado el aviso (y el email confirmado) |
 
-Sin el scheduler activado, las tareas automáticas de los lunes no se generan.
+Sin el scheduler activado, las tareas automáticas de los lunes no se generan ni llegan los avisos de la Base.
 
 ### 7.6. Dominio
 
@@ -400,6 +402,6 @@ El plan gratuito permite 100 correos al día y 3.000 al mes. Aunque la región d
 | En producción, MaIA dice «no está disponible» siempre | Falta la clave (el log dice `Falta OPENROUTER_API_KEY`), la clave es incorrecta (401), no quedan créditos (402) o el modelo ya no existe (404) | Revisar en **Logs** de Cloud el mensaje `Asistente IA:`, corregir la variable y volver a desplegar |
 | MaIA responde «confirma antes tu email» (403) | La cuenta no ha confirmado su email. Las que ya existían las confirma una migración | Abrir el enlace del correo o pulsar **Reenviar correo**. Si la cuenta es anterior a esta función, falta `php artisan migrate` |
 | MaIA tarda mucho o da error de tiempo | El modelo está saturado o es demasiado lento | Volver a preguntar pasado un rato, o cambiar `OPENROUTER_MODEL` por uno más rápido |
-| No llega el correo de bienvenida, el de confirmar el email o el de recuperar la contraseña | En local es lo normal (`MAIL_MAILER=log`): el enlace está en `backend/storage/logs/laravel.log`. En producción: está en spam, el email no tiene cuenta, se pidió otro hace menos de un minuto, se agotó el cupo diario o falta configurar Resend | Mirar **Emails** en Resend y **Logs** en Cloud, y repasar el [apartado 7.10](#710-correo-resend) |
+| No llega el correo de bienvenida, el de confirmar el email, el de recuperar la contraseña o el aviso de la Base | En local es lo normal (`MAIL_MAILER=log`): el enlace está en `backend/storage/logs/laravel.log`. En producción: está en spam, el email no tiene cuenta, se pidió otro hace menos de un minuto, se agotó el cupo diario o falta configurar Resend | Mirar **Emails** en Resend y **Logs** en Cloud, y repasar el [apartado 7.10](#710-correo-resend) |
 | Demasiados intentos al iniciar sesión | Límite de 6 intentos por minuto | Esperar un minuto |
 | El dictado por voz no aparece | El navegador no lo admite | Usar Chrome o Edge |

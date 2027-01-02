@@ -28,7 +28,10 @@ class AsistenteController extends Controller
         }
 
         try {
-            $respuesta = $asistente->preguntar($datos['pregunta'], $asistente->resumenDe($user));
+            $respuesta = $asistente->preguntar(
+                $datos['pregunta'],
+                $asistente->resumenDe($user)."\n\nInventario de la Base:\n".$asistente->inventarioDe($user)
+            );
         } catch (Throwable $e) {
             $user->devolverUsoIa();
             // El detalle técnico va al log (storage/logs/laravel.log); al usuario, un mensaje claro

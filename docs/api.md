@@ -2,7 +2,7 @@
 
 API REST de Laravel que consume el frontend en React. Todas las rutas empiezan por `/api` y devuelven JSON.
 
-*Generada a partir de `php artisan route:list --path=api` (41 rutas). Si se añade una ruta, hay que añadirla aquí.*
+*Generada a partir de `php artisan route:list --path=api` (56 rutas). Si se añade una ruta, hay que añadirla aquí.*
 
 ---
 
@@ -35,6 +35,7 @@ Los dos pueden gestionar su propia cuenta.
 | `ia` | 10 por minuto | preguntar a MaIA, interpretar revisiones dictadas y generar tareas (cada llamada cuesta dinero) |
 | `borrar-apiario` | 6 por minuto | borrar un apiario (pide la contraseña) |
 | `admin-borrar` | 6 por minuto | el admin borra una cuenta (pide su contraseña) |
+| `materiales` | 60 por minuto | corregir un material de la Base (cada cambio de cantidad escribe en el historial) |
 
 **Formato de las respuestas.** Los datos de la gestión apícola salen por API Resources (`app/Http/Resources/`): cada uno elige los campos que se devuelven, sin `user_id` ni `updated_at`. El objeto va sin envoltorio `{ data: ... }` y las fechas van como `AAAA-MM-DD`.
 
@@ -66,7 +67,7 @@ Los dos pueden gestionar su propia cuenta.
 
 | Método | Ruta | Límite | Qué hace |
 |---|---|---|---|
-| GET | `/user` | — | Datos del usuario de la sesión (incluidos su rol, su `email_verified_at` —`null` si falta confirmar el email—, su `plan` —`gratis` o `premium`—, `usos_ia`, `usos_ia_restantes`, que es `null` en premium, y `apiarios_count` y `colmenas_count`) |
+| GET | `/user` | — | Datos del usuario de la sesión (incluidos su rol, su `email_verified_at` —`null` si falta confirmar el email—, su `plan` —`gratis` o `premium`—, `usos_ia`, `usos_ia_restantes`, que es `null` en premium, `avisos_base`, y `apiarios_count` y `colmenas_count`) |
 | POST | `/logout` | — | Revoca el token de esta sesión |
 | POST | `/email/reenviar` | `reenviar` | Envía otra vez el enlace para confirmar el email. Si ya está confirmado, responde 204 sin enviar nada |
 | PUT | `/user` | `cuenta` | Cambia el nombre o el email. Pide `current_password`. Un email nuevo queda sin confirmar (`email_verified_at: null`) y recibe el enlace, con un máximo de 3 correos por hora |
@@ -79,7 +80,7 @@ Los dos pueden gestionar su propia cuenta.
 
 | Método | Ruta | Límite | Qué hace |
 |---|---|---|---|
-| GET | `/resumen` | — | Cifras del panel: apiarios, colmenas, colmenas activas y tratamientos en curso |
+| GET | `/resumen` | — | Cifras del panel: apiarios, colmenas, colmenas activas y tratamientos en curso; y `materiales_bajos`, los materiales de la Base en su mínimo o por debajo (como en `GET /materiales`) |
 | GET | `/copia` | — | Todos los apiarios del usuario con sus colmenas y los historiales de cada una, en una sola petición. La aplicación los guarda en el navegador para verlos sin conexión |
 | GET | `/alertas` | — | Alertas del panel, de más a menos urgentes. Lista de `{tipo, nivel, apiario, colmena, texto, enlace}`: `nivel` es `alta`, `media` o `baja`; `apiario` y `colmena` son el nombre del apiario y el código de la colmena (`null` en `tareas_vencidas`); `enlace` es la ruta del frontend adonde lleva |
 
@@ -134,11 +135,25 @@ Los tres `POST /colmenas/{colmena}/…` de revisiones, tratamientos y alimentaci
 | PUT | `/reinas/{reina}` | — | Corrige los datos de una reina |
 | DELETE | `/reinas/{reina}` | — | Borra un registro de reina. Si era la activa, la colmena se queda sin reina activa |
 
+### Base (inventario de material)
+
+| Método | Ruta | Límite | Qué hace |
+|---|---|---|---|
+| GET | `/materiales` | — | Inventario del usuario, por nombre y medida |
+| POST | `/materiales` | — | Añade un material (y anota el movimiento `alta`): `grupo` (`colmenar`, `envasado` o `producto`), `nombre` (hasta 100 caracteres), `medida` (opcional, hasta 50), `cantidad` (entero de 0 a 999999), `minimo` (opcional, entero de 0 a 999999: con `cantidad` igual o menor, el frontend avisa de que queda poco), `precio` (opcional, euros por unidad, de 0 a 999999.99 con 2 decimales como mucho; se devuelve como texto, `"0.35"`), `proveedor` (opcional, hasta 100) y `notas` (opcional, hasta 2000). Si el usuario ya tiene uno con el mismo nombre y medida, 422 |
+| PUT / PATCH | `/materiales/{material}` | — | Corrige un material. Se envían todos los campos, también para cambiar solo la cantidad; `origen: "ajuste"` (opcional, lo mandan los botones −/+) para que el historial lo anote como ajuste y no como corrección. Si cambia la cantidad, se anota un movimiento (en una transacción que bloquea la fila, para no descuadrarse con un envasado a la vez). Límite: 60 por minuto |
+| GET | `/materiales/{material}/movimientos` | — | Historial del material: los 50 últimos cambios de cantidad, del más reciente al más antiguo (`id`, `cambio` con signo, `cantidad_final`, `motivo`: `alta`, `ajuste`, `envasado` o `edicion`, y `fecha`). Material de otro, 404 |
+| DELETE | `/materiales/{material}` | — | Borra un material (y su historial) |
+| PUT | `/materiales/avisos` | — | Activa o desactiva el correo de los lunes con el material bajo (`activos: true/false`). Devuelve `{ "avisos_base": true/false }` |
+| POST | `/materiales/envasar` | — | Descuenta al envasar: `botes` (entero de 1 a 10000) y `materiales` (ids de materiales propios del grupo `envasado`, sin repetir, como mucho 50). Resta `botes` a cada uno en un solo UPDATE que vuelve a comprobar la cantidad, y anota un movimiento `envasado` por material; si alguno no llega (o otra petición lo gastó a la vez), 422 y no cambia nada. Límite: 30 por minuto. Devuelve el inventario, como `GET /materiales` |
+
+El inventario no tiene relación con las colmenas de los apiarios: no cuenta para el límite de la cuenta `gratis`, no va en `/copia` y MaIA no lo recibe.
+
 ### MaIA (asistente de IA)
 
 | Método | Ruta | Límite | Qué hace |
 |---|---|---|---|
-| POST | `/asistente` | `ia` | Pregunta a MaIA (`pregunta`, hasta 300 caracteres) sobre los datos propios. Guarda la consulta y devuelve `{ id, respuesta }` |
+| POST | `/asistente` | `ia` | Pregunta a MaIA (`pregunta`, hasta 300 caracteres) sobre los datos propios: apiarios, colmenas y el inventario de la Base (sin las notas). Guarda la consulta y devuelve `{ id, respuesta }` |
 | GET | `/asistente` | — | Las 10 últimas consultas del usuario |
 | POST | `/asistente/revision` | `ia` | MaIA interpreta una revisión dictada (`dictado`, hasta 300 caracteres). **No guarda nada**: devuelve `{ propuesta, colmenas }`, con la propuesta ya revisada (una colmena ajena o un valor fuera de lista se quedan en `null`) y las colmenas propias para elegir. Se guarda después con `POST /colmenas/{colmena}/revisiones` |
 | DELETE | `/asistente/{id}` | — | Borra una consulta propia (204). Si es de otro usuario, 404 |
