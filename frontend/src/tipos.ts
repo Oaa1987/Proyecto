@@ -136,6 +136,16 @@ export interface Material {
   notas: string | null
 }
 
+/** Un cambio de cantidad del historial de un material (GET /materiales/{id}/movimientos) */
+export interface MovimientoMaterial {
+  id: number
+  /** Con signo: +5 entró, -2 salió */
+  cambio: number
+  cantidad_final: number
+  motivo: 'alta' | 'ajuste' | 'envasado' | 'edicion'
+  fecha: string
+}
+
 export type NivelAlerta = 'alta' | 'media' | 'baja'
 
 /** Una alerta del panel (AlertaController, que no usa Resource: es un array) */

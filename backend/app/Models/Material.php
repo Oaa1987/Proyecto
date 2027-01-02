@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Material guardado en la Base (inventario). Una colmena de aquí es una caja vacía:
@@ -71,5 +72,13 @@ class Material extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Historial de cambios de cantidad (MovimientoMaterial).
+     */
+    public function movimientos(): HasMany
+    {
+        return $this->hasMany(MovimientoMaterial::class);
     }
 }

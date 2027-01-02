@@ -8,7 +8,9 @@ use App\Http\Requests\StoreMaterialRequest;
 use App\Http\Requests\UpdateAvisosBaseRequest;
 use App\Http\Requests\UpdateMaterialRequest;
 use App\Http\Resources\MaterialResource;
+use App\Http\Resources\MovimientoMaterialResource;
 use App\Models\Material;
+use App\Models\MovimientoMaterial;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -31,13 +33,23 @@ class MaterialController extends Controller
     {
         // La relación pone el user_id: así nadie puede crear material a nombre de otro
         $material = $request->user()->materiales()->create($request->validated());
+        $material->movimientos()->create(['cambio' => $material->cantidad, 'cantidad_final' => $material->cantidad, 'motivo' => 'alta']);
 
         return MaterialResource::make($material)->response()->setStatusCode(201);
     }
 
     public function update(UpdateMaterialRequest $request, Material $material): MaterialResource
     {
-        $material->update($request->validated());
+        $antes = $material->cantidad;
+        $material->update($request->safe()->except('origen'));
+
+        if ($material->wasChanged('cantidad')) {
+            $material->movimientos()->create([
+                'cambio' => $material->cantidad - $antes,
+                'cantidad_final' => $material->cantidad,
+                'motivo' => $request->validated('origen') === 'ajuste' ? 'ajuste' : 'edicion',
+            ]);
+        }
 
         return MaterialResource::make($material);
     }
@@ -62,9 +74,29 @@ class MaterialController extends Controller
                     'botes' => 'Otro cambio acaba de gastar ese material. Vuelve a intentarlo.',
                 ]);
             }
+
+            // Un solo INSERT para todos; las filas siguen bloqueadas por el UPDATE hasta el final de la transacción
+            MovimientoMaterial::insert($request->user()->materiales()->whereIn('id', $datos['materiales'])->get(['id', 'cantidad'])
+                ->map(fn (Material $material): array => [
+                    'material_id' => $material->id,
+                    'cambio' => -$datos['botes'],
+                    'cantidad_final' => $material->cantidad,
+                    'motivo' => 'envasado',
+                    'created_at' => now(),
+                ])->all());
         });
 
         return $this->index($request);
+    }
+
+    /**
+     * Los 50 últimos movimientos del material, del más reciente al más antiguo.
+     */
+    public function movimientos(Material $material): AnonymousResourceCollection
+    {
+        Gate::authorize('view', $material);
+
+        return MovimientoMaterialResource::collection($material->movimientos()->latest('id')->limit(50)->get());
     }
 
     /**

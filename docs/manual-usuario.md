@@ -354,6 +354,10 @@ Si le pusiste un aviso, en cuanto la cantidad llega a ese número (o baja de él
 
 Si marcas **Avisarme por correo cuando quede poco** (arriba de la Base), cada lunes a las 7:30 te llega un correo con el material que está en su mínimo o por debajo, y un botón para abrir la Base. Si no falta nada, no se envía. Solo llega si has confirmado tu email. Viene apagado: lo apagas igual que lo encendiste.
 
+### Historial de un material
+
+Pulsa **⋯** junto al material y elige **Historial**: verás los últimos 50 cambios de cantidad, del más reciente al más antiguo, con la fecha, cuánto entró o salió y cuánto quedó. Cada cambio dice de dónde vino: **Alta** (al crearlo), **Ajuste** (los botones − y +), **Envasado** o **Corrección** (con **Corregir**). Si corriges otra cosa (el nombre, las notas…) sin tocar la cantidad, no se apunta nada. El historial se empieza a anotar desde que existe esta función, y se borra junto con el material.
+
 ### Corregir o borrar un material
 
 Pulsa **⋯** junto al material y elige **Corregir** o **Borrar**. **Borrar** pide confirmación y no se puede deshacer. Si solo se te ha acabado, déjalo a 0 y así no tendrás que volver a crearlo.

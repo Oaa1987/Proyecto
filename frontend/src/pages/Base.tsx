@@ -5,17 +5,18 @@ import api from '../api/client'
 import { mensajeDeError } from '../api/errores'
 import FormularioEnvasar from '../components/FormularioEnvasar'
 import FormularioMaterial from '../components/FormularioMaterial'
+import HistorialMaterial from '../components/HistorialMaterial'
 import MenuAcciones from '../components/MenuAcciones'
 import Modal from '../components/Modal'
 import { useAuth } from '../context/useAuth'
 import { gruposMaterial } from '../datos/materiales'
 import type { Material } from '../tipos'
 
-// La ficha abierta: crear y envasar no llevan material; corregir y borrar, el de la fila
+// La ficha abierta: crear y envasar no llevan material; corregir, historial y borrar, el de la fila
 type FichaAbierta =
   | { accion: 'crear'; material?: undefined }
   | { accion: 'envasar'; material?: undefined }
-  | { accion: 'corregir' | 'borrar'; material: Material }
+  | { accion: 'corregir' | 'historial' | 'borrar'; material: Material }
 
 const nombreCompleto = ({ nombre, medida }: Material) => (medida ? `${nombre} ${medida}` : nombre)
 
@@ -72,7 +73,11 @@ export default function Base() {
     setError('')
     setGuardando(material.id)
     try {
-      const { data } = await api.put<Material>(`/materiales/${material.id}`, { ...material, cantidad })
+      const { data } = await api.put<Material>(`/materiales/${material.id}`, {
+        ...material,
+        cantidad,
+        origen: 'ajuste',
+      })
       poner(data)
     } catch (err) {
       setError(mensajeDeError(err))
@@ -277,6 +282,7 @@ export default function Base() {
                             etiqueta={`Acciones de ${nombre}`}
                             acciones={[
                               { texto: 'Corregir', onClick: () => abrir({ accion: 'corregir', material }) },
+                              { texto: 'Historial', onClick: () => abrir({ accion: 'historial', material }) },
                               {
                                 texto: 'Borrar',
                                 onClick: () => abrir({ accion: 'borrar', material }),
@@ -327,6 +333,12 @@ export default function Base() {
             }}
             onCancelar={() => setModal(null)}
           />
+        </Modal>
+      )}
+
+      {modal?.accion === 'historial' && (
+        <Modal titulo={`Historial de ${nombreCompleto(modal.material)}`} onCerrar={() => setModal(null)}>
+          <HistorialMaterial materialId={modal.material.id} />
         </Modal>
       )}
 
