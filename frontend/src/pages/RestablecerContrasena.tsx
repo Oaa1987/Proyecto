@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type SubmitEvent } from 'react'
 import { isAxiosError } from 'axios'
 import { Link } from 'react-router-dom'
 import api from '../api/client'
@@ -36,7 +36,7 @@ export default function RestablecerContrasena() {
     document.getElementById(Object.keys(errores)[0])?.focus()
   }, [errores])
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     setErrorGeneral('')
 

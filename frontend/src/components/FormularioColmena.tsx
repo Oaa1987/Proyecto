@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { isAxiosError } from 'axios'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
 import { tiposColmena, estadosColmena } from '../datos/colmenas'
@@ -68,7 +68,7 @@ export default function FormularioColmena<R>({
     setDatos({ ...datos, [name]: value })
   }
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     setErrorGeneral('')
     setErrores({})

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../api/client'
 import { mensajeDeError } from '../api/errores'
@@ -18,7 +18,7 @@ export default function OlvidarContrasena() {
     document.title = 'Recuperar la contraseña · Nectara'
   }, [])
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     setError('')
     setEnviado(false)

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { mensajeDeError } from '../api/errores'
@@ -240,7 +240,7 @@ export default function FichaApiario() {
     setModal(cual)
   }
 
-  async function borrarApiario(e: FormEvent<HTMLFormElement>) {
+  async function borrarApiario(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault() // sin esto, el <form> recargaría la página
     setErrorBorrar('')
     setBorrando(true)

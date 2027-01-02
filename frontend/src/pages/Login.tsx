@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { mensajeDeError } from '../api/errores'
 import { leerEmailRecordado } from '../api/sesion'
@@ -26,7 +26,7 @@ export default function Login() {
     return <Navigate to="/" replace />
   }
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     setError('')
     setCargando(true)

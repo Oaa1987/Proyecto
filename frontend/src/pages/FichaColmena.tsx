@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { isAxiosError } from 'axios'
@@ -93,7 +93,7 @@ function ConfirmarBorrado({
   textoBoton: string
   error: string
   borrando: boolean
-  onConfirmar: (e: FormEvent<HTMLFormElement>) => void
+  onConfirmar: (e: SubmitEvent<HTMLFormElement>) => void
   onCancelar: () => void
 }) {
   return (
@@ -190,7 +190,7 @@ export default function FichaColmena() {
     return () => window.removeEventListener('pendientes', recargar)
   }, [id])
 
-  async function borrarColmena(e: FormEvent<HTMLFormElement>) {
+  async function borrarColmena(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     setErrorBorrar('')
     setBorrando(true)
@@ -267,7 +267,7 @@ export default function FichaColmena() {
     cerrarModal()
   }
 
-  async function borrarRegistro(e: FormEvent<HTMLFormElement>) {
+  async function borrarRegistro(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     // !: solo se borra desde la ficha 'borrar', que ya tiene el registro elegido
     const { tipo, dato } = registro!

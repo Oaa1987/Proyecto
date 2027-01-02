@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { ListChecks, LoaderCircle } from 'lucide-react'
 import api from '../api/client'
 import { mensajeDeError } from '../api/errores'
@@ -73,7 +73,7 @@ export default function TareasMaIA() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al montar y desmontar
   }, [])
 
-  async function pedir(e: FormEvent<HTMLFormElement>) {
+  async function pedir(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     if (generando) return
     enviarBorrado()

@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type SubmitEvent, type ReactNode } from 'react'
 import { isAxiosError } from 'axios'
 import api from '../api/client'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
@@ -46,7 +46,7 @@ export default function FormularioAlimentacion<R = Alimentacion>({
     setDatos({ ...datos, [e.target.name]: e.target.value })
   }
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     setErrorGeneral('')
     setErrores({})

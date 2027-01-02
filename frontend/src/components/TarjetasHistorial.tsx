@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { isAxiosError } from 'axios'
 import api from '../api/client'
 import { mensajeDeError, type ErrorApi } from '../api/errores'
@@ -58,7 +58,7 @@ function FinalizarTratamiento({
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  async function finalizar(e: FormEvent<HTMLFormElement>) {
+  async function finalizar(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     setError('')
     setCargando(true)

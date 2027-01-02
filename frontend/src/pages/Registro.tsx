@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type SubmitEvent } from 'react'
 import { isAxiosError } from 'axios'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { erroresPorCampo, mensajeDeError } from '../api/errores'
@@ -51,7 +51,7 @@ export default function Registro() {
     setDatos({ ...datos, [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value })
   }
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     setErrorGeneral('')
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Trash2 } from 'lucide-react'
 import { isAxiosError } from 'axios'
@@ -32,7 +32,7 @@ function BorrarCuenta({
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     setError('')
     setCargando(true)

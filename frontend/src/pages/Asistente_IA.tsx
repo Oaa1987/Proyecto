@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type SubmitEvent, type KeyboardEvent } from 'react'
 import { CornerDownLeft, LoaderCircle, Mic, MicOff, Trash2 } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import Markdown from 'react-markdown'
@@ -244,7 +244,7 @@ function Consultas() {
     }
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     enviar(pregunta)
   }

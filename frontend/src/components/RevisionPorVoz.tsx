@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type SubmitEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { LoaderCircle, Mic, MicOff } from 'lucide-react'
 import api from '../api/client'
@@ -86,7 +86,7 @@ export default function RevisionPorVoz() {
     dictar()
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     interpretar(dictado)
   }
@@ -116,7 +116,7 @@ export default function RevisionPorVoz() {
     }
   }
 
-  async function guardar(e: FormEvent<HTMLFormElement>) {
+  async function guardar(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!propuesta) return
     const { colmena_id: colmenaId, ...datos } = propuesta
