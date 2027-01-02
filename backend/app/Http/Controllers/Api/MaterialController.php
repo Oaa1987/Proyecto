@@ -12,7 +12,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Inventario de la Base: material del colmenar y de envasado.
@@ -46,8 +48,20 @@ class MaterialController extends Controller
     {
         $datos = $request->validated();
 
-        // Un solo UPDATE: se descuentan todos o ninguno
-        $request->user()->materiales()->whereIn('id', $datos['materiales'])->decrement('cantidad', $datos['botes']);
+        // El WHERE vuelve a comprobar la cantidad en el mismo UPDATE: si otra petición gastó
+        // material entre la validación y aquí, esa fila no cambia y se deshace todo
+        DB::transaction(function () use ($request, $datos): void {
+            $cambiados = $request->user()->materiales()
+                ->whereIn('id', $datos['materiales'])
+                ->where('cantidad', '>=', $datos['botes'])
+                ->decrement('cantidad', $datos['botes']);
+
+            if ($cambiados !== count($datos['materiales'])) {
+                throw ValidationException::withMessages([
+                    'botes' => 'Otro cambio acaba de gastar ese material. Vuelve a intentarlo.',
+                ]);
+            }
+        });
 
         return $this->index($request);
     }

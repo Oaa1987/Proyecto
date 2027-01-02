@@ -20,7 +20,7 @@ class EnvasarRequest extends FormRequest
     {
         return [
             'botes' => ['required', 'integer', 'min:1', 'max:10000'],
-            'materiales' => ['required', 'array', 'min:1'],
+            'materiales' => ['required', 'array', 'min:1', 'max:50'],
             // Cada id, una vez y solo material de envasado PROPIO: impide restar del inventario de otro
             'materiales.*' => [
                 'integer', 'distinct',

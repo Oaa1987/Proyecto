@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Requests\EnvasarRequest;
 use App\Models\Material;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -205,6 +206,32 @@ class MaterialTest extends TestCase
 
         $this->assertSame(40, $botes->fresh()->cantidad);
         $this->assertSame(5, $tapas->fresh()->cantidad);
+    }
+
+    public function test_envasar_no_descuenta_nada_si_otra_peticion_gasta_el_material_tras_validar(): void
+    {
+        $user = User::factory()->create();
+        $botes = Material::factory()->for($user)->create(['grupo' => 'envasado', 'cantidad' => 40]);
+        $tapas = Material::factory()->for($user)->create(['grupo' => 'envasado', 'cantidad' => 30]);
+
+        // Se ejecuta justo después de validar: simula otra petición que gasta las tapas
+        $this->app->afterResolving(EnvasarRequest::class, fn () => $tapas->update(['cantidad' => 5]));
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/materiales/envasar', ['botes' => 12, 'materiales' => [$botes->id, $tapas->id]])
+            ->assertJsonValidationErrors(['botes' => 'Otro cambio acaba de gastar ese material. Vuelve a intentarlo.']);
+
+        $this->assertSame(40, $botes->fresh()->cantidad);
+        $this->assertSame(5, $tapas->fresh()->cantidad);
+    }
+
+    public function test_envasar_admite_como_mucho_50_materiales(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/materiales/envasar', ['botes' => 1, 'materiales' => range(1, 51)])
+            ->assertJsonValidationErrors('materiales');
     }
 
     public function test_envasar_rechaza_material_de_otro_o_del_colmenar(): void
