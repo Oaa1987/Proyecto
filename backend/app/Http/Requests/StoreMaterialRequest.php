@@ -18,7 +18,7 @@ class StoreMaterialRequest extends FormRequest
 
         return [
             // Los mismos valores que el enum de la migración
-            'grupo' => ['required', Rule::in(['colmenar', 'envasado'])],
+            'grupo' => ['required', Rule::in(['colmenar', 'envasado', 'producto'])],
             'nombre' => [
                 'required', 'string', 'max:100',
                 // El mismo nombre y medida, una sola vez por usuario. Sin medida, where() busca medida IS NULL.

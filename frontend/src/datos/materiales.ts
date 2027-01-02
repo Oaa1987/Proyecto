@@ -14,4 +14,10 @@ export const gruposMaterial: Record<GrupoMaterial, { titulo: string; nombres: st
       nombres: ['Botes de cristal', 'Tapas', 'Etiquetas'],
       medidas: ['250 g', '500 g', '1 kg'],
     },
+    // Lo que se vende: cada formato, una fila («Miel 500 g», «Miel 1 kg»)
+    producto: {
+      titulo: 'Productos',
+      nombres: ['Miel', 'Polen', 'Jalea real', 'Propóleo'],
+      medidas: ['250 g', '500 g', '1 kg', '10 g', 'Tintura'],
+    },
   }

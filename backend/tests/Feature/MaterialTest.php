@@ -81,6 +81,22 @@ class MaterialTest extends TestCase
         $this->assertSame(0, $otro->materiales()->count());
     }
 
+    public function test_guarda_productos_pero_no_se_pueden_gastar_al_envasar(): void
+    {
+        $user = User::factory()->create();
+
+        $miel = $this->actingAs($user, 'sanctum')
+            ->postJson('/api/materiales', $this->datos(['grupo' => 'producto', 'nombre' => 'Miel', 'medida' => '500 g', 'cantidad' => 40, 'precio' => 6.5]))
+            ->assertCreated()
+            ->assertJsonPath('grupo', 'producto')
+            ->json('id');
+
+        $this->postJson('/api/materiales/envasar', ['botes' => 1, 'materiales' => [$miel]])
+            ->assertJsonValidationErrors('materiales.0');
+
+        $this->assertDatabaseHas('materiales', ['id' => $miel, 'cantidad' => 40]);
+    }
+
     #[DataProvider('datosNoValidos')]
     public function test_rechaza_datos_no_validos(string $campo, mixed $valor): void
     {

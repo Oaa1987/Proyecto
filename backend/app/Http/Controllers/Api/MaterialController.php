@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Inventario de la Base: material del colmenar y de envasado.
+ * Inventario de la Base: material del colmenar, de envasado y productos para vender.
  */
 class MaterialController extends Controller
 {

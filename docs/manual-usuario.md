@@ -307,10 +307,11 @@ La hoja impresa lleva el apiario, el titular y el periodo, sin menús ni botones
 
 ## 8. La Base: inventario de material
 
-En la **Base** apuntas el material que tienes guardado y cuánto queda de cada cosa. Está en dos grupos:
+En la **Base** apuntas el material que tienes guardado y cuánto queda de cada cosa. Está en tres grupos:
 
 - **Colmenar:** láminas de cera, cuadros, colmenas y núcleos vacíos, alzas…
 - **Envasado:** botes de cristal de cada tamaño, tapas, etiquetas…
+- **Productos:** lo que tienes para vender, cada formato por separado: miel de 500 g, miel de 1 kg, polen, jalea real, propóleo…
 
 Las colmenas y los núcleos de la Base son **material vacío**: no aparecen en tus apiarios ni cuentan para el límite de 20 colmenas de la cuenta gratuita. La Base funciona igual en la cuenta gratuita y en la premium.
 
@@ -321,7 +322,7 @@ Las colmenas y los núcleos de la Base son **material vacío**: no aparecen en t
 
 | Campo | Qué poner |
 |---|---|
-| **Grupo** | Colmenar o Envasado |
+| **Grupo** | Colmenar, Envasado o Productos |
 | **Material** | Qué es. Nectara sugiere los más habituales, pero puedes escribir cualquier otro |
 | **Tipo o tamaño** | Opcional. Por ejemplo «Layens» o «500 g» |
 | **Cantidad** | Un número entero, en unidades. La cera, por láminas |
@@ -334,9 +335,15 @@ Las colmenas y los núcleos de la Base son **material vacío**: no aparecen en t
 
 Cada tamaño se apunta por separado: los botes de 500 g son un material y los de 1 kg, otro. Si ya tienes uno con el mismo nombre y el mismo tamaño, Nectara te avisa y no lo repite.
 
-### Valor del inventario
+### Resumen de la Base
 
-Si pones precio a algún material, arriba de la Base sale el **Valor del inventario**: la suma de cantidad × precio. Solo cuenta el material que tiene precio, y se actualiza solo al cambiar las cantidades. El precio y el proveedor salen debajo de cada material. MaIA no ve los precios.
+Arriba de la Base salen tres tarjetas, que se actualizan solas al cambiar las cantidades:
+
+- **Quedan poco**: cuántos materiales (también productos) están en su aviso o por debajo.
+- **Valor del inventario**: la suma de cantidad × precio de todo, material y productos. En un producto, pon como precio el de venta por unidad. Solo cuenta lo que tiene precio; si nada lo tiene, sale «—».
+- **Productos disponibles**: el total de unidades del grupo Productos, sumando todos sus formatos. Debajo sale el desglose por producto, por ejemplo «Miel: 100 · Polen: 15».
+
+Se calculan sin pedir nada más al servidor. El precio y el proveedor salen debajo de cada material. MaIA no ve los precios.
 
 ### Cambiar la cantidad
 

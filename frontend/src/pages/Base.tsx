@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Minus, Plus } from 'lucide-react'
+import { Euro, Minus, PackageCheck, Plus, TriangleAlert } from 'lucide-react'
 import api from '../api/client'
 import { mensajeDeError } from '../api/errores'
 import FormularioEnvasar from '../components/FormularioEnvasar'
@@ -8,6 +8,7 @@ import FormularioMaterial from '../components/FormularioMaterial'
 import HistorialMaterial from '../components/HistorialMaterial'
 import MenuAcciones from '../components/MenuAcciones'
 import Modal from '../components/Modal'
+import TarjetaResumen from '../components/TarjetaResumen'
 import { useAuth } from '../context/useAuth'
 import { gruposMaterial } from '../datos/materiales'
 import type { Material } from '../tipos'
@@ -32,7 +33,7 @@ const quedaPoco = ({ cantidad, minimo }: Material) => minimo !== null && cantida
 const claseCantidad =
   'flex size-12 items-center justify-center rounded-lg border border-pizarra bg-white hover:bg-pizarra/5 aria-disabled:opacity-40'
 
-// La Base: inventario del material guardado, en dos grupos (colmenar y envasado)
+// La Base: inventario del material guardado y de los productos, en tres grupos (colmenar, envasado y productos)
 export default function Base() {
   const [materiales, setMateriales] = useState<Material[]>([])
   const [cargando, setCargando] = useState(true)
@@ -124,6 +125,14 @@ export default function Base() {
     0,
   )
 
+  // Unidades de producto por nombre, sumando sus formatos: { Miel: 40, Polen: 10 }
+  const productos = materiales
+    .filter(({ grupo, cantidad }) => grupo === 'producto' && cantidad > 0)
+    .reduce<Record<string, number>>(
+      (suma, { nombre, cantidad }) => ({ ...suma, [nombre]: (suma[nombre] ?? 0) + cantidad }),
+      {},
+    )
+
   const mensajeError = (
     <p
       role="alert"
@@ -162,14 +171,42 @@ export default function Base() {
       )}
       {modal?.accion !== 'borrar' && mensajeError}
 
-      {!cargando && conPrecio.length > 0 && (
-        <p className="mb-4 rounded-xl bg-white p-4 shadow-sm">
-          Valor del inventario:{' '}
-          <strong className="text-lg tabular-nums">{euros.format(valorInventario)}</strong>
-          {conPrecio.length < materiales.length && (
-            <span className="block text-sm text-gris">Solo cuenta el material que tiene precio.</span>
+      {!cargando && materiales.length > 0 && (
+        <div className="mb-4">
+          {/* Tres columnas solo desde lg: más estrecho, un valor de cuatro cifras no cabe */}
+          <div className="grid gap-4 lg:grid-cols-3">
+            <TarjetaResumen
+              icono={TriangleAlert}
+              valor={materiales.filter(quedaPoco).length}
+              texto="Quedan poco"
+            />
+            <TarjetaResumen
+              icono={Euro}
+              // Sin ningún precio no hay valor que sumar: «—» en vez de un 0,00 € engañoso
+              valor={
+                <span className="tabular-nums">{conPrecio.length ? euros.format(valorInventario) : '—'}</span>
+              }
+              texto="Valor del inventario"
+            />
+            <TarjetaResumen
+              icono={PackageCheck}
+              // Solo el grupo Productos: unidades listas para vender, de todos los formatos
+              valor={Object.values(productos).reduce((total, cantidad) => total + cantidad, 0)}
+              texto="Productos disponibles"
+            />
+          </div>
+          {Object.keys(productos).length > 0 && (
+            <p className="mt-2 text-sm text-gris">
+              {Object.entries(productos)
+                .sort(([a], [b]) => a.localeCompare(b, 'es'))
+                .map(([nombre, cantidad]) => `${nombre}: ${cantidad}`)
+                .join(' · ')}
+            </p>
           )}
-        </p>
+          {conPrecio.length < materiales.length && (
+            <p className="mt-2 text-sm text-gris">El valor solo cuenta lo que tiene precio.</p>
+          )}
+        </div>
       )}
 
       {!cargando && !errorCarga && (

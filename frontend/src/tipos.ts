@@ -120,7 +120,7 @@ export interface Tarea {
   colmena?: ColmenaConApiario | null
 }
 
-export type GrupoMaterial = 'colmenar' | 'envasado'
+export type GrupoMaterial = 'colmenar' | 'envasado' | 'producto'
 
 export interface Material {
   id: number
