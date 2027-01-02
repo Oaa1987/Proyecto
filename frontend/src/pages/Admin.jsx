@@ -38,7 +38,8 @@ function BorrarCuenta({ cuenta, onBorrada, onCancelar }) {
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <p className="text-gris">
         Se borrarán la cuenta de <strong className="text-pizarra">{cuenta.name}</strong> ({cuenta.email}) y
-        todos sus apiarios, colmenas e historial, y se cerrarán sus sesiones. No se puede deshacer.
+        todos sus apiarios, colmenas, historial e inventario, y se cerrarán sus sesiones. No se puede
+        deshacer.
       </p>
       <Campo
         id="password-admin"

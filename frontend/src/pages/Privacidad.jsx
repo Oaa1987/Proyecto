@@ -34,7 +34,8 @@ export default function Privacidad() {
         </li>
         <li>
           <strong>Datos de tu actividad apícola:</strong> apiarios (nombre y, si quieres, una ubicación
-          descriptiva), colmenas, reinas, inspecciones, tratamientos y alimentaciones.
+          descriptiva), colmenas, reinas, inspecciones, tratamientos y alimentaciones, y el inventario de tu
+          material.
         </li>
         <li>
           <strong>Consultas al asistente:</strong> las preguntas que haces y sus respuestas.
@@ -58,7 +59,7 @@ export default function Privacidad() {
             <tr>
               <td>
                 Crear y gestionar tu cuenta, enviarte los correos para darte la bienvenida, confirmar tu email
-                y recuperar la contraseña, y guardar los datos de tus apiarios y colmenas
+                y recuperar la contraseña, y guardar los datos de tus apiarios, colmenas e inventario
               </td>
               <td>Ejecución del contrato: las condiciones que aceptas al registrarte (6.1.b)</td>
             </tr>
@@ -168,10 +169,10 @@ export default function Privacidad() {
 
       <h2>6. Cuánto tiempo los conservamos</h2>
       <p>
-        Mientras tu cuenta exista. Al eliminarla se borran tu cuenta y todos sus apiarios, colmenas, historial
-        y consultas, también lo que quedara por enviar en el dispositivo desde el que la eliminas. Pueden
-        permanecer en las copias de seguridad hasta que estas se renueven en su ciclo habitual, sin que se
-        usen para nada más.
+        Mientras tu cuenta exista. Al eliminarla se borran tu cuenta y todos sus apiarios, colmenas,
+        historial, inventario y consultas, también lo que quedara por enviar en el dispositivo desde el que la
+        eliminas. Pueden permanecer en las copias de seguridad hasta que estas se renueven en su ciclo
+        habitual, sin que se usen para nada más.
       </p>
       <p>
         Lo mismo ocurre si el administrador elimina tu cuenta por incumplir las condiciones de uso. De ese
@@ -225,8 +226,8 @@ export default function Privacidad() {
         <li>Cada usuario solo puede ver y modificar sus propios datos.</li>
         <li>
           El administrador solo ve el nombre, el email, la fecha de alta, el tipo de cuenta y los usos de MaIA
-          de cada cuenta, nunca sus apiarios, colmenas ni consultas al asistente, y confirma con su contraseña
-          antes de eliminar una cuenta.
+          de cada cuenta, nunca sus apiarios, colmenas, inventario ni consultas al asistente, y confirma con
+          su contraseña antes de eliminar una cuenta.
         </li>
         <li>El inicio de sesión limita los intentos para frenar ataques.</li>
       </ul>

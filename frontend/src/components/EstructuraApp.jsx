@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { CircleUser, Hexagon, House, LogOut, ShieldCheck, Sparkles } from 'lucide-react'
+import { CircleUser, Hexagon, House, LogOut, ShieldCheck, Sparkles, Warehouse } from 'lucide-react'
 import { usePendientes } from '../api/usePendientes'
 import { useAuth } from '../context/useAuth'
 import icono from '../assets/nectara-icono.webp'
@@ -21,6 +21,7 @@ import { version } from '../../package.json'
 const secciones = [
   { ruta: '/', texto: 'Panel', Icono: House },
   { ruta: '/apiarios', texto: 'Apiarios', Icono: Hexagon },
+  { ruta: '/base', texto: 'Base', Icono: Warehouse },
   { ruta: '/asistente-ia', texto: 'Asistente', Icono: Sparkles },
   { ruta: '/perfil', texto: 'Perfil', Icono: CircleUser },
 ]
@@ -35,6 +36,7 @@ const seccionesAdmin = [
 const fondos = {
   '/': fondoPanel,
   '/apiarios': fondoApiarios,
+  '/base': fondoApiarios,
   '/asistente-ia': fondoAsistente,
   '/perfil': fondoPerfil,
 }
@@ -123,7 +125,7 @@ export default function EstructuraApp() {
           aria-label="Principal"
           className="shrink-0 border-t border-borde bg-white md:flex md:w-24 md:flex-col md:border-t-0 md:border-r lg:w-56 print:hidden"
         >
-          {/* grid-flow-col + auto-cols-fr: tantas columnas iguales como secciones (4, o 2 del admin) */}
+          {/* grid-flow-col + auto-cols-fr: tantas columnas iguales como secciones (5, o 2 del admin) */}
           <ul className="grid grid-flow-col auto-cols-fr md:flex md:flex-col md:gap-2 md:p-3">
             {(esAdmin ? seccionesAdmin : secciones).map(({ ruta, texto, Icono }) => (
               <li key={ruta}>
